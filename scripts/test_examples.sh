@@ -19,9 +19,9 @@ run_tinoc() {
   subcmd="$1"
   target="$2"
   if [ -n "$TINOC_STD" ]; then
-    "$TINOC_BIN" "$subcmd" "-std=$TINOC_STD" "$target"
+    "$TINOC_BIN" "$subcmd" "-std=$TINOC_STD" "$target" </dev/null
   else
-    "$TINOC_BIN" "$subcmd" "$target"
+    "$TINOC_BIN" "$subcmd" "$target" </dev/null
   fi
 }
 

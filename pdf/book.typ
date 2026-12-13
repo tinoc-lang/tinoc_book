@@ -9,12 +9,12 @@
 
 #part-page(
   "I",
-  "Getting Started and Core Basics",
-  "Setup, types, control flow, procedures, arrays, slices, and strings.",
+  "Getting Started and First Programs",
+  "Setup with builtin libtcc, bytes and types, variables, operators, comments, and console I/O.",
 )
 
 #include "generated/01-welcome.typ"
-#include "generated/02-variables-and-types.typ"
-#include "generated/03-operators-and-control-flow.typ"
-#include "generated/04-procedures-and-methods.typ"
-#include "generated/05-arrays-slices-and-strings.typ"
+#include "generated/02-bytes-memory-and-types.typ"
+#include "generated/03-variables-constants-and-casting.typ"
+#include "generated/04-operators-and-expressions.typ"
+#include "generated/05-comments-formatting-and-io.typ"

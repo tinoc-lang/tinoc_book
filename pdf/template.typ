@@ -152,14 +152,14 @@
   ]
 }
 
-// Pedagogical callout boxes (Go Book + Beej clean style, non-breaking)
-#let callout(label, border-col, bg-col, body) = block(
+// Pedagogical callout boxes (Go Book + Beej clean style)
+#let callout(label, border-col, bg-col, breakable: false, body) = block(
   width: 100%,
   fill: bg-col,
   stroke: (left: 3pt + border-col, rest: 0.5pt + border-col.lighten(60%)),
   inset: (x: 10pt, y: 8pt),
   radius: 3pt,
-  breakable: false,
+  breakable: breakable,
 )[
   #text(font: heading-font, size: 9pt, weight: "bold", fill: border-col)[#label]
   #v(0.25em)
@@ -169,4 +169,4 @@
 #let note(body) = callout("Note", rgb("#0284c7"), rgb("#f0f9ff"), body)
 #let pro-tip(body) = callout("Pro Tip", rgb("#059669"), rgb("#ecfdf5"), body)
 #let watch-out(body) = callout("Watch Out", rgb("#d97706"), rgb("#fffbeb"), body)
-#let try-it(body) = callout("Try It Yourself", rgb("#0f766e"), rgb("#f0fdfa"), body)
+#let try-it(body) = callout("Try It Yourself", rgb("#0f766e"), rgb("#f0fdfa"), breakable: true, body)

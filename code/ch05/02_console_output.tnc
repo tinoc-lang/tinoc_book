@@ -1,0 +1,13 @@
+import std.io;
+
+proc main(): i32 {
+    io.print("Loading");
+    io.print("... ");
+    io.println("done!");
+
+    io.printlnf("User: {}, Level: {}", "Nia", 7);
+    io.printlnf("Literal braces look like {{this}} and value = {}", 99);
+
+    io.eprintln("Note: this line goes to stderr.");
+    return 0;
+}

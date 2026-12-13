@@ -24,7 +24,7 @@ def strip_frontmatter(text: str) -> tuple[dict[str, str], str]:
 
 
 def escape_typst_inline(text: str) -> str:
-    # First replace inline code spans with placeholders so **bold** wrapping `code` works.
+    # Protect inline code spans first so **bold** and [links](...) work cleanly.
     code_spans: list[str] = []
 
     def hold_code(m: re.Match) -> str:
@@ -33,11 +33,28 @@ def escape_typst_inline(text: str) -> str:
         return f"\x00CODE{idx}\x00"
 
     protected = re.sub(r"`[^`]+`", hold_code, text)
+
+    # Convert internal chapter links [Chapter 8](./08-foo.md) -> *Chapter 8* in print PDF.
+    protected = re.sub(r"\[([^\]]+)\]\(\./[a-z0-9-]+\.md\)", r"**\1**", protected)
+    # Convert external links [Text](https://...) -> #link("https://...")[Text]
+    ext_links: list[str] = []
+
+    def hold_link(m: re.Match) -> str:
+        idx = len(ext_links)
+        label = m.group(1)
+        url = m.group(2)
+        ext_links.append(f'#link("{url}")[{label}]')
+        return f"\x00LINK{idx}\x00"
+
+    protected = re.sub(r"\[([^\]]+)\]\((https?://[^)]+)\)", hold_link, protected)
+
     protected = protected.replace("\\", "\\\\")
     protected = protected.replace("#", "\\#").replace("$", "\\$").replace("@", "\\@")
     protected = protected.replace("<", "\\<").replace(">", "\\>")
     protected = re.sub(r"\*\*([^*]+)\*\*", r"*\1*", protected)
 
+    for idx, link_expr in enumerate(ext_links):
+        protected = protected.replace(f"\x00LINK{idx}\x00", link_expr)
     for idx, span in enumerate(code_spans):
         protected = protected.replace(f"\x00CODE{idx}\x00", span)
     return protected
@@ -57,12 +74,10 @@ def md_to_typst(md_text: str, title: str) -> str:
     while i < n:
         line = lines[i]
 
-        # Skip top-level H1 if already emitted from frontmatter
         if line.startswith("# "):
             i += 1
             continue
 
-        # Callouts :::note / :::pro-tip / :::watch-out / :::try-it
         m_call = re.match(r"^:::(note|pro-tip|watch-out|try-it)\s*$", line)
         if m_call:
             kind = m_call.group(1)
@@ -71,10 +86,12 @@ def md_to_typst(md_text: str, title: str) -> str:
             while i < n and lines[i].strip() != ":::":
                 body_lines.append(lines[i])
                 i += 1
-            i += 1  # skip closing :::
+            i += 1
             rendered = []
             for bl in body_lines:
-                if bl.startswith("- "):
+                if bl.startswith("### "):
+                    rendered.append(f"*{escape_typst_inline(bl[4:])}*")
+                elif bl.startswith("- "):
                     rendered.append(f"- {escape_typst_inline(bl[2:])}")
                 elif re.match(r"^\d+\.\s+", bl):
                     rendered.append(re.sub(r"^(\d+)\.\s+", r"+ ", escape_typst_inline(bl)))
@@ -86,7 +103,6 @@ def md_to_typst(md_text: str, title: str) -> str:
             out.append("")
             continue
 
-        # Fenced code blocks
         if line.startswith("```"):
             lang = line[3:].strip().split()[0] if len(line) > 3 else ""
             code_lines = []
@@ -101,7 +117,6 @@ def md_to_typst(md_text: str, title: str) -> str:
             out.append("")
             continue
 
-        # Markdown tables
         if line.startswith("|") and i + 1 < n and lines[i + 1].startswith("|"):
             rows = []
             while i < n and lines[i].startswith("|"):
@@ -122,7 +137,6 @@ def md_to_typst(md_text: str, title: str) -> str:
                 out.append("")
             continue
 
-        # Headings
         if line.startswith("### "):
             out.append(f"=== {escape_typst_inline(line[4:])}")
             out.append("")
@@ -134,7 +148,6 @@ def md_to_typst(md_text: str, title: str) -> str:
             i += 1
             continue
 
-        # Bullet / numbered lists
         if line.startswith("- "):
             out.append(f"- {escape_typst_inline(line[2:])}")
             i += 1
@@ -155,6 +168,9 @@ def md_to_typst(md_text: str, title: str) -> str:
 
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    for old in OUT_DIR.glob("*.typ"):
+        old.unlink()
+
     count = 0
     for md_file in sorted(SRC_DIR.glob("*.md")):
         raw = md_file.read_text(encoding="utf-8")

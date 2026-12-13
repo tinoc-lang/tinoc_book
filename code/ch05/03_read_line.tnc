@@ -1,0 +1,22 @@
+import std.io;
+import std.string;
+
+proc main(): i32 {
+    io.print("Enter your name: ");
+    io.flush();
+
+    let maybe_line = io.read_line() catch {
+        io.eprintln("Could not read input.");
+        return 1;
+    };
+
+    if maybe_line.is_some() {
+        mut line = maybe_line.unwrap();
+        defer line.deinit();
+        let name = string.trim(line.as_str());
+        io.printlnf("Hello, {}!", name);
+    } else {
+        io.println("(no input)");
+    }
+    return 0;
+}

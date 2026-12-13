@@ -1,0 +1,7 @@
+import std.io;
+
+proc main(): i32 {
+    io.println("Step 1: program started.");
+    io.println("Step 2: everything worked.");
+    return 0;
+}

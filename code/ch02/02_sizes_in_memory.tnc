@@ -1,0 +1,15 @@
+import std.io;
+
+proc main(): i32 {
+    io.printlnf("bool  : {} byte", @size_of(bool));
+    io.printlnf("char  : {} byte", @size_of(char));
+    io.printlnf("i8/u8 : {} / {} byte", @size_of(i8), @size_of(u8));
+    io.printlnf("i16   : {} bytes", @size_of(i16));
+    io.printlnf("i32   : {} bytes", @size_of(i32));
+    io.printlnf("i64   : {} bytes (align {})", @size_of(i64), @align_of(i64));
+    io.printlnf("usize : {} bytes", @size_of(usize));
+    io.printlnf("f32   : {} bytes", @size_of(f32));
+    io.printlnf("f64   : {} bytes", @size_of(f64));
+    io.printlnf("str   : {} bytes", @size_of(str));
+    return 0;
+}

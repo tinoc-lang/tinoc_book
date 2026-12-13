@@ -1,0 +1,23 @@
+import std.io;
+
+proc main(): i32 {
+    let players: i32 = 42;
+    let balance: i64 = -1_500_000;
+    let byte_val: u8 = 255;
+
+    let hex_color: u32 = 0xFF_88_00;
+    let flags: u8 = 0b1010_0101;
+    let perms: u16 = 0o755;
+
+    let pi: f64 = 3.14159;
+    let speed: f32 = 12.5;
+    let is_ready: bool = true;
+    let grade: char = 'A';
+    let title: str = "Tinoc";
+
+    io.printlnf("players={}, balance={}, byte_val={}", players, balance, byte_val);
+    io.printlnf("hex={}, bin={}, oct={}", hex_color, flags, perms);
+    io.printlnf("pi={}, speed={}, ready={}, grade={}, title={}",
+        pi, speed, is_ready, grade, title);
+    return 0;
+}

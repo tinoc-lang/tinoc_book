@@ -1,0 +1,18 @@
+//! Chapter 5 demo: comments and doc comments.
+
+import std.io;
+
+/// Returns twice the input number.
+proc twice(x: i32): i32 {
+    /* Nested block comments work in Tinoc:
+       /* inner comment does not break the outer one */
+    */
+    return x * 2;
+}
+
+proc main(): i32 {
+    // Single-line comment
+    let ans = twice(21);
+    io.printlnf("twice(21) = {}", ans);
+    return 0;
+}

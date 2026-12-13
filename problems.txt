@@ -1,0 +1,15 @@
+chapter 1.
+you gavent included proper info and also havent said that tinoc includes tje builtin c compiler whicu is tcc and default.
+
+also The Expeted output is good but show the exact one like the tinoc procees output too.
+
+also Please read th3 aourcd code for info and understanding. and Few other Minor info that is incomplete not the incorrect.
+
+Also i want to make tinoc_book best for both complete begginers and Already programmers.
+
+this is very good of already programmars but not for the complete begginer.
+
+also I Recommed that keep chapters Connected and if you use something that havent covered before and will be coverd in future chapter so Tell that we will see this in X Chapter and woth the oink to jump directly.
+
+
+also, It is fine to have some plwceholders as book is not complete.

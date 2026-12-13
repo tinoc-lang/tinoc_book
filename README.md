@@ -1,25 +1,28 @@
 # The Tinoc Programming Book
 
-A short, hands-on book for learning **Tinoc** (`beta-v1.0-p1` -> `v1.0-p1`).
+A hands-on book for learning **Tinoc** (`beta-v1.0-p1` -> `v1.0-p1`), written for both complete beginners and experienced programmers.
 
 Every code example in this book is a real `.tnc` file under `code/`, compiled and tested against the real Tinoc compiler.
 
-## Book Progress
+## Book Progress (7 Parts, 35 Chapters + 4 Appendices)
 
-- **Part I: Getting Started and Core Basics (Chapters 1–5)** — Complete
-- **Part II: Data, Pointers, Errors, and Generics (Chapters 6–9)** — Coming next
-- **Part III: Memory and Explicit Allocators (Chapters 10–12)** — Planned
-- **Part IV: Real Projects, Standard Library, and C Interop (Chapters 13–17)** — Planned
-- **Part V: Capstone Project and Roadmap (Chapters 18–20 + Appendices)** — Planned
+- **Part I: Getting Started and First Programs (Chapters 1–5)** — Complete
+- **Part II: Control Flow and Procedures (Chapters 6–10)** — Coming next
+- **Part III: Compound Data and Text (Chapters 11–15)** — Planned
+- **Part IV: Pointers, Safety, and Error Handling (Chapters 16–20)** — Planned
+- **Part V: Generics, Compile-Time Code, and Allocators (Chapters 21–25)** — Planned
+- **Part VI: Projects, Standard Library, Tooling, and C Interop (Chapters 26–30)** — Planned
+- **Part VII: Real Projects and the Tinoc Roadmap (Chapters 31–35)** — Planned
+- **Appendices A–D: Complete Language, Stdlib, CLI/`tinoc.tncc`, and Migration Reference** — Planned
 
 ## Repo Layout
 
-- `chapters/` — Source Markdown files for each chapter.
+- `chapters/` — Source Markdown files for all 35 chapters + 4 appendices.
 - `code/` — Real, runnable `.tnc` files for every listing in the book.
 - `grammars/` — Syntax highlighting grammars for Tinoc (`tinoc.tmLanguage.json` for web/VS Code and `tinoc.sublime-syntax` for Typst PDF).
 - `site/` — Astro Starlight web book (Newsreader + Bricolage Grotesque + Cascadia Code).
 - `pdf/` — Typst 0.15+ print/PDF book template and build entry.
-- `scripts/` — POSIX `sh` and Python 3 scripts (tested on Linux, macOS, and Termux).
+- `scripts/` — Strict POSIX `sh` and Python 3 scripts (tested on Linux, macOS, and Termux).
 
 ## Quick Commands
 
@@ -27,19 +30,19 @@ All shell scripts use strict POSIX `sh`, so `sh scripts/...` and `./scripts/...`
 
 ### 1. Test Every Code Example
 
-```bash
+```sh
 sh scripts/test_examples.sh
 ```
 
 If `tinoc` is not in your `PATH`, pass the binary path:
 
-```bash
+```sh
 TINOC_BIN=/path/to/tinoc sh scripts/test_examples.sh
 ```
 
 ### 2. Run the Web Book Locally
 
-```bash
+```sh
 python3 scripts/sync_site.py
 cd site
 npm install
@@ -48,14 +51,14 @@ npm run dev
 
 ### 3. Build the PDF (Typst 0.15+)
 
-```bash
+```sh
 sh scripts/fetch_fonts.sh
 sh scripts/build_pdf.sh
 ```
 
 On **Termux**, install the tools first with:
 
-```bash
+```sh
 pkg install curl python typst nodejs
 ```
 

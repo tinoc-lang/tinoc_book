@@ -1,0 +1,12 @@
+import std.io;
+
+const MAX_SCORE: i32 = 100;
+
+proc main(): i32 {
+    let player: str = "Sam";
+    mut score = 40; // Type inferred as i32
+
+    score += 15;
+    io.printlnf("player={}, score={}/{}", player, score, MAX_SCORE);
+    return 0;
+}

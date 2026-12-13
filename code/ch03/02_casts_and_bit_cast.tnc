@@ -1,0 +1,24 @@
+import std.io;
+
+proc main(): i32 {
+    // Widening cast (safe, no data lost)
+    let small: i16 = 300;
+    let wide: i64 = @cast(i64, small);
+
+    // Integer to float for exact division
+    let hits: i32 = 7;
+    let tries: i32 = 2;
+    let avg: f64 = @cast(f64, hits) / @cast(f64, tries);
+
+    // Narrowing float to integer (drops fractional part)
+    let price: f64 = 19.95;
+    let whole: i32 = @cast(i32, price);
+
+    // Reinterpreting raw IEEE 754 bits of 1.0f32 as u32
+    let f: f32 = 1.0;
+    let bits: u32 = @bit_cast(u32, f);
+
+    io.printlnf("wide={}, avg={}, whole={}, 1.0f32 bits={}",
+        wide, avg, whole, bits);
+    return 0;
+}
