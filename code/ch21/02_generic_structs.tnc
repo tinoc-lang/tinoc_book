@@ -1,0 +1,54 @@
+import std.io;
+import std.option.*;
+
+struct Pair($A, $B) {
+    first: $A;
+    second: $B;
+}
+
+// Generic type alias
+type SamePair($T) = Pair($T, $T);
+
+// Fixed-capacity stack parameterized by element type $T and capacity $N
+struct FixedStack($T, $N: usize) {
+    data: [$N]$T;
+    count: usize;
+}
+
+proc FixedStack($T, $N: usize).init(): FixedStack($T, $N) {
+    return .{};
+}
+
+proc (s: &mut FixedStack($T, $N)) push(val: $T): bool {
+    if s.&.count >= $N {
+        return false;
+    }
+    s.&.data[s.&.count] = val;
+    s.&.count += 1;
+    return true;
+}
+
+proc (s: &mut FixedStack($T, $N)) pop(): Option($T) {
+    if s.&.count == 0 {
+        return Option($T).none();
+    }
+    s.&.count -= 1;
+    return Option($T).some(s.&.data[s.&.count]);
+}
+
+proc main(): i32 {
+    let user = Pair(str, i32) { .first = "Asha", .second = 29 };
+    let coords: SamePair(f64) = .{ .first = 23.02, .second = 72.57 };
+    io.println("user: ", user.first, " (", user.second, ")");
+    io.println("coords: ", coords.first, ", ", coords.second);
+
+    mut st = FixedStack(i32, 4).init();
+    st.push(10);
+    st.push(20);
+    st.push(30);
+
+    io.println("pop 1: ", st.pop().unwrap_or(-1));
+    io.println("pop 2: ", st.pop().unwrap_or(-1));
+    io.println("remaining count: ", st.count);
+    return 0;
+}

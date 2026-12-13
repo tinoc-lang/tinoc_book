@@ -54,3 +54,15 @@
 #include "generated/18-option-missing-values.typ"
 #include "generated/19-error-unions-try-and-catch.typ"
 #include "generated/20-cleanup-defer-and-errdefer.typ"
+
+#part-page(
+  "V",
+  "Generics, Compile-Time Code, and Allocators",
+  "Generic procs and types, when/where and reflection, Allocator, Arena/FixedBuffer/Pool/Tracking, and std.collections.",
+)
+
+#include "generated/21-generic-procedures-and-types.typ"
+#include "generated/22-comptime-variadics-reflection.typ"
+#include "generated/23-stack-heap-and-allocators.typ"
+#include "generated/24-arenas-buffers-pools-tracking.typ"
+#include "generated/25-standard-collections.typ"

@@ -1,0 +1,35 @@
+import std.io;
+
+// Reusable compile-time concept (generic const boolean)
+const Numeric($T): bool = @is_int($T) or @is_float($T);
+
+// Call-site `where` constraint checked before body instantiation
+proc double_num(val: $T): $T
+    where Numeric($T)
+{
+    return val + val;
+}
+
+// Compile-time branching with `when` — untaken branches are not type-checked
+proc describe_type(val: $T): void {
+    io.print(@type_name($T), " -> ");
+    when @is_int($T) {
+        io.println("integer (", @size_of($T), " bytes), value = ", val);
+    } else when @is_float($T) {
+        io.println("float (", @size_of($T), " bytes), value = ", val);
+    } else when $T == str {
+        io.println("string (len = ", val.len, "), value = \"", val, "\"");
+    } else {
+        @compile_error("describe_type only supports ints, floats, and str");
+    }
+}
+
+proc main(): i32 {
+    io.println("double_num(21)  = ", double_num(21));
+    io.println("double_num(2.5) = ", double_num(2.5));
+
+    describe_type(@cast(i32, 42));
+    describe_type(@cast(f64, 3.14));
+    describe_type("Tinoc");
+    return 0;
+}

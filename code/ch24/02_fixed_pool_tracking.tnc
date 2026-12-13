@@ -1,0 +1,32 @@
+import std.io;
+import std.mem;
+
+proc main(): i32 {
+    // 1. FixedBufferAllocator: 100% stack memory, ZERO heap syscalls
+    mut stack_mem: [256]u8 = [];
+    mut fba = mem.FixedBufferAllocator.init(stack_mem[..]);
+    let fa: mem.Allocator = fba.allocator();
+    let buf: []mut i32 = fa.alloc_slice(i32, 8);
+    buf[0] = 77;
+    io.println("FixedBuffer used = ", fba.used(), " / ", fba.cap(), " bytes, buf[0] = ", buf[0]);
+
+    // 2. PoolAllocator: O(1) fixed-size block recycling
+    mut pool_mem: [256]u8 = [];
+    mut pool = mem.PoolAllocator.init(pool_mem[..], 32);
+    let pa: mem.Allocator = pool.allocator();
+    let b1 = pa.alloc(32, 8);
+    let b2 = pa.alloc(32, 8);
+    io.println("Pool blocks: ", pool.used_blocks(), " / ", pool.total_blocks());
+    pa.free(b1, 32, 8);
+    pa.free(b2, 32, 8);
+    io.println("Pool after free: ", pool.used_blocks(), " used");
+
+    // 3. TrackingAllocator: built-in leak detector wrapping heap_allocator()
+    mut tracker = mem.TrackingAllocator.init(mem.heap_allocator());
+    let ta: mem.Allocator = tracker.allocator();
+    let items: []mut i32 = ta.alloc_slice(i32, 10);
+    io.println("before free -> has_leaks: ", tracker.has_leaks(), ", bytes: ", tracker.leaked_bytes());
+    ta.free_slice(items);
+    io.println("after free  -> has_leaks: ", tracker.has_leaks(), ", bytes: ", tracker.leaked_bytes());
+    return 0;
+}

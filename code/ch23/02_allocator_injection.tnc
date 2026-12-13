@@ -1,0 +1,30 @@
+import std.io;
+import std.mem;
+
+// Allocator-agnostic procedure: works with heap, arena, fixed buffer, or tracker!
+proc make_squares(alloc: mem.Allocator, count: usize): mem.MemErr![]mut i32 {
+    let out: []mut i32 = try alloc.try_alloc_slice(i32, count);
+    for mut i: usize = 0; i < count; i += 1 {
+        let n: i32 = @cast(i32, i + 1);
+        out[i] = n * n;
+    }
+    return out;
+}
+
+proc main(): i32 {
+    let heap = mem.heap_allocator();
+
+    let sq = make_squares(heap, 6) catch -> e {
+        io.println("alloc failed: ", @error_name(e));
+        return 1;
+    };
+    defer heap.free_slice(sq);
+
+    io.print("squares: ");
+    for mut i: usize = 0; i < sq.len; i += 1 {
+        if i > 0 { io.print(", "); }
+        io.print(sq[i]);
+    }
+    io.println("");
+    return 0;
+}

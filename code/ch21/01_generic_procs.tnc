@@ -1,0 +1,46 @@
+import std.io;
+
+proc identity(val: $T): $T {
+    return val;
+}
+
+// Repeated $T enforces that both arguments have the exact same type
+proc swap_vals(a: &mut $T, b: &mut $T): void {
+    let tmp: $T = a.&;
+    a.& = b.&;
+    b.& = tmp;
+}
+
+proc max_of(a: $T, b: $T): $T {
+    if a > b {
+        return a;
+    }
+    return b;
+}
+
+// Const generic $N and element type $T inferred from any fixed array
+proc sum_array(arr: [$N]$T): $T {
+    mut total: $T = @cast($T, 0);
+    for 0..$N -> i {
+        total += arr[i];
+    }
+    return total;
+}
+
+proc main(): i32 {
+    io.println("identity(42)      = ", identity(42));
+    io.println("identity(\"tinoc\") = ", identity("tinoc"));
+
+    mut x: i32 = 10;
+    mut y: i32 = 25;
+    swap_vals(&mut x, &mut y);
+    io.println("swapped: x=", x, ", y=", y);
+
+    io.println("max_of(3.5, 9.2)  = ", max_of(3.5, 9.2));
+
+    let a3: [3]i32 = [10, 20, 30];
+    let a5: [5]f64 = [1.5, 2.5, 3.0, 4.0, 5.0];
+    io.println("sum [3]i32 = ", sum_array(a3));
+    io.println("sum [5]f64 = ", sum_array(a5));
+    return 0;
+}

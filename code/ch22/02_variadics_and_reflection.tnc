@@ -1,0 +1,41 @@
+import std.io;
+
+struct User {
+    id: u32;
+    name: str;
+    active: bool;
+}
+
+proc print_one(idx: usize, val: $T): void {
+    io.println("  arg[", idx, "] (", @type_name($T), ") = ", val);
+}
+
+// Type-safe variadic generic pack (zero runtime varargs overhead)
+proc print_tagged(args: ...$Args): void {
+    mut idx: usize = 0;
+    when for args -> arg {
+        print_one(idx, arg);
+        idx += 1;
+    }
+}
+
+// Zero-cost compile-time struct reflection
+proc dump_struct(val: &$T): void {
+    io.println(@type_name($T), " {");
+    when @is_struct($T) {
+        when for @fields_of($T) -> f {
+            io.println("  .", f.name, " = ", @field(val.&, f.name));
+        }
+    }
+    io.println("}");
+}
+
+proc main(): i32 {
+    io.println("Variadic pack:");
+    print_tagged(10, "hello", true, 3.5);
+
+    let u = User { .id = 7, .name = "Dev", .active = true };
+    io.println("Struct reflection:");
+    dump_struct(&u);
+    return 0;
+}

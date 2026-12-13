@@ -1,0 +1,45 @@
+import std.io;
+import std.collections : HashMap, HashSet, Deque;
+
+proc main(): i32 {
+    // 1. HashMap(str, i32): fast key-value lookup
+    mut scores = HashMap(str, i32).init();
+    defer scores.deinit();
+
+    scores.put("asha", 95);
+    scores.put("kiran", 88);
+    scores.put("dev", 91);
+
+    io.println("asha score:  ", scores.get_or("asha", 0));
+    io.println("guest score: ", scores.get_or("guest", -1));
+    io.println("has kiran:   ", scores.contains("kiran"));
+
+    // 2. HashSet(i32): unique values and set operations
+    mut a = HashSet(i32).init();
+    defer a.deinit();
+    a.insert(1);
+    a.insert(2);
+    a.insert(3);
+    a.insert(2); // duplicate ignored
+
+    mut b = HashSet(i32).init();
+    defer b.deinit();
+    b.insert(2);
+    b.insert(3);
+    b.insert(4);
+
+    mut common = a.intersect(&b);
+    defer common.deinit();
+    io.println("set a len=", a.len(), ", intersect len=", common.len(), ", has 3=", common.contains(3));
+
+    // 3. Deque(i32): O(1) push/pop at both ends
+    mut q = Deque(i32).init();
+    defer q.deinit();
+    q.push_back(20);
+    q.push_front(10);
+    q.push_back(30);
+    let front = q.pop_front().unwrap();
+    let back = q.pop_back().unwrap();
+    io.println("deque front=", front, ", back=", back, ", left=", q.len());
+    return 0;
+}

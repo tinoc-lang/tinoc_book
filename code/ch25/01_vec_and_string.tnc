@@ -1,0 +1,29 @@
+import std.io;
+import std.collections : Vec, String;
+
+proc main(): i32 {
+    // Dynamic growable array Vec(i32)
+    mut nums = Vec(i32).init();
+    defer nums.deinit();
+
+    nums.push(10);
+    nums.push(20);
+    nums.push(30);
+
+    let extra: [2]i32 = [40, 50];
+    nums.append_slice(extra[..]);
+
+    io.println("vec len=", nums.len(), ", first=", nums.first().unwrap(), ", last=", nums.last().unwrap());
+    let popped = nums.pop();
+    io.println("popped=", popped.unwrap(), ", new len=", nums.len());
+
+    // Owned, growable UTF-8 String
+    mut greeting = String.from_str("Hello, ");
+    defer greeting.deinit();
+
+    greeting.push_str("Tinoc v");
+    greeting.push_u64(1);
+    greeting.push_byte('!');
+    io.println("String: \"", greeting.as_str(), "\" (len=", greeting.len(), ")");
+    return 0;
+}

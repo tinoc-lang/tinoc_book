@@ -1,0 +1,10 @@
+import std.io;
+import std.mem;
+
+proc main(): i32 {
+    let alloc = mem.heap_allocator();
+    let p: *mut i32 = alloc.alloc_one(i32);
+    // Compile error: free_slice expects []mut $T, not *mut i32 (use destroy_one)
+    alloc.free_slice(p);
+    return 0;
+}

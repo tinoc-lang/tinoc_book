@@ -1,0 +1,11 @@
+import std.io;
+import std.collections : Vec;
+
+proc main(): i32 {
+    mut nums = Vec(i32).init();
+    defer nums.deinit();
+    // Compile error: cannot push a str into Vec(i32)
+    nums.push("not a number");
+    io.println(nums.len());
+    return 0;
+}

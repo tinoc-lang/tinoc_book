@@ -1,0 +1,30 @@
+import std.io;
+import std.mem;
+
+proc main(): i32 {
+    // 64 KB linear arena: super fast bump allocation, freed all at once!
+    mut arena = mem.Arena.create(mem.kb(64));
+    defer arena.destroy();
+
+    let perm: []mut i32 = arena.alloc_slice(i32, 4);
+    perm[0] = 10;
+    perm[1] = 20;
+    perm[2] = 30;
+    perm[3] = 40;
+    io.println("used after perm slice: ", arena.used(), " bytes");
+
+    // Temporary scratch checkpoint: everything allocated inside rolls back at end()
+    let scratch = arena.temp();
+    let tmp_buf: []mut u8 = arena.alloc_slice(u8, 1024);
+    tmp_buf[0] = 99;
+    io.println("used inside scratch:   ", arena.used(), " bytes");
+    scratch.end();
+
+    io.println("used after scratch:    ", arena.used(), " bytes");
+    io.println("perm[3] still intact:  ", perm[3]);
+
+    // Reset reuses the whole arena buffer from offset 0 without OS calls
+    arena.reset();
+    io.println("used after reset:      ", arena.used(), " bytes");
+    return 0;
+}

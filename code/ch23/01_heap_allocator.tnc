@@ -1,0 +1,32 @@
+import std.io;
+import std.mem;
+
+struct Player {
+    hp: i32;
+    level: u32;
+}
+
+proc main(): i32 {
+    let alloc: mem.Allocator = mem.heap_allocator();
+
+    // 1. Allocate a single struct on the heap
+    let p: *mut Player = alloc.alloc_one(Player);
+    defer alloc.destroy_one(p);
+    p.*.hp = 100;
+    p.*.level = 5;
+    io.println("player: hp=", p.*.hp, ", level=", p.*.level);
+
+    // 2. Allocate a dynamically sized slice on the heap
+    let nums: []mut i32 = alloc.alloc_slice(i32, 5);
+    defer alloc.free_slice(nums);
+    for mut i: usize = 0; i < nums.len; i += 1 {
+        nums[i] = @cast(i32, (i + 1) * 10);
+    }
+    io.println("heap slice[0..5]: ", nums[0], ", ", nums[2], ", ", nums[4]);
+
+    // 3. Duplicate a string onto the heap
+    let copy: str = alloc.dupe_str("tinoc-heap");
+    defer alloc.free_str(copy);
+    io.println("duped str: ", copy, " (len=", copy.len, ")");
+    return 0;
+}

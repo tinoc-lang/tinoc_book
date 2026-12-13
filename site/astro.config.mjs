@@ -91,7 +91,6 @@ export default defineConfig({
         },
         {
           label: 'Part V: Generics & Explicit Allocators',
-          collapsed: true,
           items: [
             { label: '21. Generic Procedures and Types', slug: 'chapters/21-generic-procedures-and-types' },
             { label: '22. Comptime, Variadics & Reflection', slug: 'chapters/22-comptime-variadics-reflection' },

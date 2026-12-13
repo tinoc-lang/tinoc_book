@@ -1,0 +1,15 @@
+import std.io;
+
+const Numeric($T): bool = @is_int($T) or @is_float($T);
+
+proc double_num(val: $T): $T
+    where Numeric($T)
+{
+    return val + val;
+}
+
+proc main(): i32 {
+    // Compile error: str does not satisfy `where Numeric($T)`
+    io.println(double_num("nope"));
+    return 0;
+}

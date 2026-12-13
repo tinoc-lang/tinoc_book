@@ -1,0 +1,10 @@
+import std.io;
+import std.mem;
+
+proc main(): i32 {
+    // Compile error: allocating from an Arena mutates its internal offset, so it must be `mut`
+    let arena = mem.Arena.create(mem.kb(4));
+    let p = arena.alloc_one(i32);
+    io.println(p.*);
+    return 0;
+}
