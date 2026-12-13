@@ -1,41 +1,36 @@
 (function () {
   // 1. Light / dark theme toggle
   var toggleBtn = document.getElementById('theme-toggle');
-  var lightSheet = document.getElementById('syntax-light');
-  var darkSheet = document.getElementById('syntax-dark');
-
-  function applyTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('tinoc-theme', theme);
-    if (lightSheet && darkSheet) {
-      lightSheet.disabled = theme === 'dark';
-      darkSheet.disabled = theme !== 'dark';
-    }
-  }
-
   if (toggleBtn) {
     toggleBtn.addEventListener('click', function () {
       var cur = document.documentElement.getAttribute('data-theme') || 'light';
-      applyTheme(cur === 'dark' ? 'light' : 'dark');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('tinoc-theme', next);
     });
   }
 
-  // 2. Mobile sidebar drawer
+  // 2. Mobile sidebar drawer with scroll lock & auto-close
   var menuBtn = document.getElementById('menu-toggle');
+  var menuClose = document.getElementById('menu-close');
   var sidebar = document.getElementById('sidebar');
   var backdrop = document.getElementById('sidebar-backdrop');
 
-  function closeDrawer() {
-    if (sidebar) sidebar.classList.remove('open');
-    if (backdrop) backdrop.hidden = true;
+  function setDrawer(open) {
+    if (!sidebar || !backdrop) return;
+    sidebar.classList.toggle('open', open);
+    backdrop.hidden = !open;
+    document.body.classList.toggle('no-scroll', open);
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
-  if (menuBtn && sidebar && backdrop) {
-    menuBtn.addEventListener('click', function () {
-      var willOpen = !sidebar.classList.contains('open');
-      sidebar.classList.toggle('open', willOpen);
-      backdrop.hidden = !willOpen;
+
+  if (menuBtn) menuBtn.addEventListener('click', function () { setDrawer(true); });
+  if (menuClose) menuClose.addEventListener('click', function () { setDrawer(false); });
+  if (backdrop) backdrop.addEventListener('click', function () { setDrawer(false); });
+  if (sidebar) {
+    sidebar.querySelectorAll('a').forEach(function (a) {
+      a.addEventListener('click', function () { setDrawer(false); });
     });
-    backdrop.addEventListener('click', closeDrawer);
   }
 
   // 3. Copy button on every code block
@@ -47,68 +42,123 @@
     btn.addEventListener('click', function () {
       var code = pre.querySelector('code');
       var text = code ? code.innerText : pre.innerText;
-      navigator.clipboard.writeText(text).then(function () {
-        btn.textContent = 'Copied';
-        setTimeout(function () { btn.textContent = 'Copy'; }, 1400);
-      });
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          btn.textContent = 'Copied';
+          setTimeout(function () { btn.textContent = 'Copy'; }, 1400);
+        });
+      }
     });
     pre.appendChild(btn);
   });
 
-  // 4. Instant search using Zola's built-in elasticlunr index
-  var input = document.getElementById('search-input');
+  // 4. Responsive Search Modal with lazy-loaded elasticlunr index
+  var searchOpen = document.getElementById('search-open');
+  var searchClose = document.getElementById('search-close');
+  var searchModal = document.getElementById('search-modal');
+  var searchBackdrop = document.getElementById('search-backdrop');
+  var searchInput = document.getElementById('search-input');
   var resultsBox = document.getElementById('search-results');
-  var idx = null;
 
-  function ensureIndex() {
-    if (!idx && window.elasticlunr && window.searchIndex) {
-      idx = window.elasticlunr.Index.load(window.searchIndex);
-    }
-    return idx;
+  var idx = null;
+  var loadingPromise = null;
+
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
   }
 
-  if (input && resultsBox) {
-    document.addEventListener('keydown', function (e) {
-      if (e.key === '/' && document.activeElement !== input &&
-          !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
-        e.preventDefault();
-        input.focus();
-      } else if (e.key === 'Escape') {
-        resultsBox.hidden = true;
-        input.blur();
-      }
-    });
+  function ensureIndex() {
+    if (idx) return Promise.resolve(idx);
+    if (!loadingPromise) {
+      var lunrUrl = document.body.getAttribute('data-lunr-url');
+      var idxUrl = document.body.getAttribute('data-index-url');
+      loadingPromise = loadScript(lunrUrl)
+        .then(function () { return loadScript(idxUrl); })
+        .then(function () {
+          if (window.elasticlunr && window.searchIndex) {
+            idx = window.elasticlunr.Index.load(window.searchIndex);
+          }
+          return idx;
+        });
+    }
+    return loadingPromise;
+  }
 
-    input.addEventListener('input', function () {
-      var q = input.value.trim();
+  function openSearch() {
+    if (!searchModal) return;
+    setDrawer(false);
+    searchModal.hidden = false;
+    document.body.classList.add('no-scroll');
+    if (searchInput) {
+      searchInput.focus();
+      searchInput.select();
+    }
+    ensureIndex();
+  }
+
+  function closeSearch() {
+    if (!searchModal) return;
+    searchModal.hidden = true;
+    document.body.classList.remove('no-scroll');
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  if (searchOpen) searchOpen.addEventListener('click', openSearch);
+  if (searchClose) searchClose.addEventListener('click', closeSearch);
+  if (searchBackdrop) searchBackdrop.addEventListener('click', closeSearch);
+
+  document.addEventListener('keydown', function (e) {
+    if ((e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) &&
+        !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+      e.preventDefault();
+      openSearch();
+    } else if (e.key === 'Escape') {
+      closeSearch();
+      setDrawer(false);
+    }
+  });
+
+  if (searchInput && resultsBox) {
+    searchInput.addEventListener('input', function () {
+      var q = searchInput.value.trim();
       if (!q) {
-        resultsBox.hidden = true;
-        resultsBox.innerHTML = '';
+        resultsBox.innerHTML = '<div class="search-hint">Type to search across all 35 chapters and appendices.</div>';
         return;
       }
-      var index = ensureIndex();
-      if (!index) return;
-      var hits = index.search(q, { expand: true }).slice(0, 8);
-      if (hits.length === 0) {
-        resultsBox.innerHTML = '<div class="search-item"><div class="search-item-desc">No matching chapters found.</div></div>';
-      } else {
+      resultsBox.innerHTML = '<div class="search-hint">Searching...</div>';
+      ensureIndex().then(function (index) {
+        if (!index) {
+          resultsBox.innerHTML = '<div class="search-hint">Search index unavailable.</div>';
+          return;
+        }
+        var hits = index.search(q, { expand: true }).slice(0, 10);
+        if (hits.length === 0) {
+          resultsBox.innerHTML = '<div class="search-hint">No matching chapters found.</div>';
+          return;
+        }
         resultsBox.innerHTML = hits.map(function (h) {
           var doc = index.documentStore.getDoc(h.ref);
-          var title = (doc && doc.title) ? doc.title : h.ref;
-          var desc = (doc && doc.description) ? doc.description : '';
-          return '<a class="search-item" href="' + h.ref + '">' +
+          var title = (doc && doc.title) ? escapeHtml(doc.title) : escapeHtml(h.ref);
+          var desc = (doc && doc.description) ? escapeHtml(doc.description) : '';
+          return '<a class="search-item" href="' + escapeHtml(h.ref) + '">' +
             '<div class="search-item-title">' + title + '</div>' +
             (desc ? '<div class="search-item-desc">' + desc + '</div>' : '') +
             '</a>';
         }).join('');
-      }
-      resultsBox.hidden = false;
-    });
-
-    document.addEventListener('click', function (e) {
-      if (!resultsBox.contains(e.target) && e.target !== input) {
-        resultsBox.hidden = true;
-      }
+      });
     });
   }
 })();

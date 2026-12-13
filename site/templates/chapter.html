@@ -8,6 +8,29 @@
   {% if page.extra.part_label %}
     <div class="chapter-kicker">{{ page.extra.part_label }}</div>
   {% endif %}
+
+  {% if page.toc %}
+  <details class="mobile-toc">
+    <summary>On This Page</summary>
+    <ul class="toc-list">
+      {% for h1 in page.toc %}
+        {% for h2 in h1.children %}
+          <li>
+            <a href="{{ h2.permalink | safe }}">{{ h2.title }}</a>
+            {% if h2.children %}
+              <ul>
+                {% for h3 in h2.children %}
+                  <li><a href="{{ h3.permalink | safe }}">{{ h3.title }}</a></li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </li>
+        {% endfor %}
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+
   <div class="prose">
     {{ page.content | safe }}
   </div>
@@ -19,7 +42,7 @@
         <span class="pager-title">{{ page.lower.extra.short_label | default(value=page.lower.title) }}</span>
       </a>
     {% else %}
-      <div></div>
+      <div class="pager-spacer"></div>
     {% endif %}
     {% if page.higher %}
       <a class="pager-card pager-next" href="{{ page.higher.permalink }}">

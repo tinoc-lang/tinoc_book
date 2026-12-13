@@ -1,18 +1,21 @@
 {% extends "base.html" %}
 
+{% block shell_class %}shell-no-toc{% endblock %}
 {% block title %}Table of Contents · {{ config.title }}{% endblock %}
 
 {% block content %}
 <article class="chapter-article">
-  <h1>Table of Contents</h1>
-  <p>Every chapter and reference appendix in <strong>{{ config.title }}</strong> ({{ config.extra.version }}).</p>
-  <ol class="toc-index-list">
-    {% for ch in section.pages %}
-      <li>
-        <a href="{{ ch.permalink }}"><strong>{{ ch.title }}</strong></a>
-        {% if ch.description %}<div class="toc-index-desc">{{ ch.description }}</div>{% endif %}
-      </li>
-    {% endfor %}
-  </ol>
+  <div class="prose">
+    <h1>Table of Contents</h1>
+    <p>Every chapter and reference appendix in <strong>{{ config.title }}</strong> ({{ config.extra.version }}).</p>
+    <ol class="toc-index-list">
+      {% for ch in section.pages %}
+        <li>
+          <a href="{{ ch.permalink }}"><strong>{{ ch.title }}</strong></a>
+          {% if ch.description %}<div class="toc-index-desc">{{ ch.description }}</div>{% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
 </article>
 {% endblock content %}
