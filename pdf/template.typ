@@ -1,0 +1,167 @@
+// The Tinoc Programming Book — Typst 0.15+ Template
+// Fonts: Newsreader (serif body) + Bricolage Grotesque (headings) + Cascadia Code (code)
+
+#let accent = rgb("#0f766e")
+#let accent-soft = rgb("#e6f4f1")
+#let ink = rgb("#1f2937")
+#let muted = rgb("#6b7280")
+#let code-bg = rgb("#f6f8fa")
+#let code-border = rgb("#d8dee4")
+
+#let tinoc-book(
+  title: "The Tinoc Programming Book",
+  subtitle: "A Hands-On Guide to Tinoc (beta-v1.0-p1)",
+  author: "The Tinoc Contributors",
+  version: "beta-v1.0-p1",
+  body,
+) = {
+  set document(title: title, author: author)
+
+  set page(
+    paper: "a5",
+    margin: (inside: 20mm, outside: 16mm, top: 20mm, bottom: 20mm),
+    header: context {
+      if counter(page).get().first() > 2 {
+        set text(font: "Bricolage Grotesque", size: 8pt, fill: muted)
+        grid(
+          columns: (1fr, auto),
+          [#title],
+          [#version],
+        )
+        line(length: 100%, stroke: 0.4pt + code-border)
+      }
+    },
+    footer: context {
+      if counter(page).get().first() > 1 {
+        set text(font: "Bricolage Grotesque", size: 8.5pt, fill: muted)
+        align(center)[#counter(page).display()]
+      }
+    },
+  )
+
+  set text(
+    font: "Newsreader",
+    size: 10pt,
+    fill: ink,
+    lang: "en",
+  )
+
+  set par(leading: 0.68em, justify: false, spacing: 1em)
+
+  // Custom Tinoc syntax highlighting + Cascadia Code
+  set raw(syntaxes: "../grammars/tinoc.sublime-syntax")
+
+  show raw.where(block: false): box.with(
+    fill: code-bg,
+    inset: (x: 3pt, y: 1pt),
+    outset: (y: 2pt),
+    radius: 2.5pt,
+  )
+
+  show raw: set text(
+    font: "Cascadia Code",
+    size: 0.85em,
+    features: (zero: 1),
+  )
+
+  show raw.where(block: true): it => block(
+    width: 100%,
+    fill: code-bg,
+    stroke: 0.6pt + code-border,
+    inset: 9pt,
+    radius: 4pt,
+    breakable: false,
+    it,
+  )
+
+  // Headings in Bricolage Grotesque
+  show heading.where(level: 1): it => {
+    pagebreak(weak: true)
+    v(1.2em)
+    set text(font: "Bricolage Grotesque", size: 19pt, weight: "bold", fill: accent)
+    it
+    v(0.5em)
+  }
+
+  show heading.where(level: 2): it => {
+    v(1.1em)
+    set text(font: "Bricolage Grotesque", size: 13pt, weight: "bold", fill: ink)
+    it
+    v(0.25em)
+  }
+
+  show heading.where(level: 3): it => {
+    v(0.8em)
+    set text(font: "Bricolage Grotesque", size: 10.8pt, weight: "semibold", fill: accent)
+    it
+    v(0.15em)
+  }
+
+  // Booktabs tables (horizontal rules only)
+  set table(
+    stroke: (x, y) => (
+      top: if y == 0 { 1.2pt + ink } else if y == 1 { 0.6pt + ink } else { none },
+      bottom: 0.4pt + code-border,
+    ),
+    inset: (x: 7pt, y: 5pt),
+  )
+  show table.cell.where(y: 0): set text(font: "Bricolage Grotesque", weight: "bold", size: 9pt)
+
+  // Cover page
+  page(header: none, footer: none)[
+    #v(2.5cm)
+    #text(font: "Bricolage Grotesque", size: 10pt, weight: "bold", fill: accent, tracking: 0.12em)[
+      TINOC EDITION #upper(version)
+    ]
+    #v(0.6cm)
+    #text(font: "Bricolage Grotesque", size: 28pt, weight: "extrabold", fill: ink)[#title]
+    #v(0.4cm)
+    #text(font: "Newsreader", size: 13pt, style: "italic", fill: muted)[#subtitle]
+    #v(1fr)
+    #line(length: 40%, stroke: 1.5pt + accent)
+    #v(0.4cm)
+    #text(font: "Bricolage Grotesque", size: 10pt, fill: ink)[#author]
+  ]
+
+  // Table of contents
+  outline(title: "Contents", depth: 2, indent: 1.2em)
+
+  body
+}
+
+// Part divider page (Go Book style)
+#let part-page(number, title, subtitle) = {
+  pagebreak(weak: true)
+  page(header: none, footer: none)[
+    #v(1fr)
+    #align(center)[
+      #text(font: "Bricolage Grotesque", size: 11pt, weight: "bold", fill: accent, tracking: 0.14em)[
+        PART #number
+      ]
+      #v(0.5cm)
+      #text(font: "Bricolage Grotesque", size: 22pt, weight: "bold", fill: ink)[#title]
+      #v(0.4cm)
+      #text(font: "Newsreader", size: 10.5pt, style: "italic", fill: muted)[#subtitle]
+    ]
+    #v(1.3fr)
+  ]
+}
+
+// Pedagogical callout boxes (Go Book + Beej clean style, non-breaking)
+#let callout(label, border-col, bg-col, body) = block(
+  width: 100%,
+  fill: bg-col,
+  stroke: (left: 3pt + border-col, rest: 0.5pt + border-col.lighten(60%)),
+  inset: (x: 10pt, y: 8pt),
+  radius: 3pt,
+  breakable: false,
+)[
+  #text(font: "Bricolage Grotesque", size: 9pt, weight: "bold", fill: border-col)[#label]
+  #v(0.25em)
+  #body
+]
+
+#let note(body) = callout("Note", rgb("#0284c7"), rgb("#f0f9ff"), body)
+#let pro-tip(body) = callout("Pro Tip", rgb("#059669"), rgb("#ecfdf5"), body)
+#let watch-out(body) = callout("Watch Out", rgb("#d97706"), rgb("#fffbeb"), body)
+#let try-it(body) = callout("Try It Yourself", rgb("#0f766e"), rgb("#f0fdfa"), body)

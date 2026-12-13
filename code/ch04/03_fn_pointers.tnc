@@ -1,0 +1,19 @@
+import std.io;
+
+proc add(a: i32, b: i32): i32 {
+    return a + b;
+}
+
+proc mul(a: i32, b: i32): i32 {
+    return a * b;
+}
+
+proc apply(op: proc(a: i32, b: i32): i32, x: i32, y: i32): i32 {
+    return op(x, y);
+}
+
+proc main(): i32 {
+    io.printlnf("add: {}", apply(add, 6, 7));
+    io.printlnf("mul: {}", apply(mul, 6, 7));
+    return 0;
+}

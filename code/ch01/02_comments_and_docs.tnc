@@ -1,0 +1,18 @@
+//! A small demo of Tinoc comments and doc comments.
+
+import std.io;
+
+/// Returns double the given integer.
+proc double_val(x: i32): i32 {
+    /* Tinoc supports nested block comments:
+       /* inner comment works fine here */
+    */
+    return x * 2;
+}
+
+proc main(): i32 {
+    // Single-line comment
+    let result = double_val(21);
+    io.printlnf("double_val(21) = {}", result);
+    return 0;
+}

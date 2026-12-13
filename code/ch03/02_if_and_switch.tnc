@@ -1,0 +1,25 @@
+import std.io;
+
+proc day_type(day: i32): str {
+    switch day {
+        1, 2, 3, 4, 5 => return "weekday";
+        6, 7 => return "weekend";
+        else => return "invalid";
+    }
+}
+
+proc main(): i32 {
+    let temp: i32 = 28;
+    if temp >= 30 {
+        io.println("hot");
+    } else if temp >= 20 {
+        io.println("warm");
+    } else {
+        io.println("cool");
+    }
+
+    io.printlnf("day 3: {}", day_type(3));
+    io.printlnf("day 6: {}", day_type(6));
+    io.printlnf("day 9: {}", day_type(9));
+    return 0;
+}

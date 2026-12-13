@@ -1,0 +1,7 @@
+import std.io;
+
+proc main(): i32 {
+    io.println("Hello, Tinoc!");
+    io.printlnf("Tinoc {} is ready.", "beta-v1.0-p1");
+    return 0;
+}

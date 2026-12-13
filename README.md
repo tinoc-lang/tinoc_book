@@ -1,0 +1,56 @@
+# The Tinoc Programming Book
+
+A short, hands-on book for learning **Tinoc** (`beta-v1.0-p1` -> `v1.0-p1`).
+
+Every code example in this book is a real `.tnc` file under `code/`, compiled and tested against the real Tinoc compiler.
+
+## Book Progress
+
+- **Part I: Getting Started and Core Basics (Chapters 1–5)** — Complete
+- **Part II: Data, Pointers, Errors, and Generics (Chapters 6–9)** — Coming next
+- **Part III: Memory and Explicit Allocators (Chapters 10–12)** — Planned
+- **Part IV: Real Projects, Standard Library, and C Interop (Chapters 13–17)** — Planned
+- **Part V: Capstone Project and Roadmap (Chapters 18–20 + Appendices)** — Planned
+
+## Repo Layout
+
+- `chapters/` — Source Markdown files for each chapter.
+- `code/` — Real, runnable `.tnc` files for every listing in the book.
+- `grammars/` — Syntax highlighting grammars for Tinoc (`tinoc.tmLanguage.json` for web/VS Code and `tinoc.sublime-syntax` for Typst PDF).
+- `site/` — Astro Starlight web book (Newsreader + Bricolage Grotesque + Cascadia Code).
+- `pdf/` — Typst 0.15+ print/PDF book template and build entry.
+- `scripts/` — Helper scripts to test examples, sync chapters to the web site, fetch fonts, and build the PDF.
+
+## Quick Commands
+
+### 1. Test Every Code Example
+
+```bash
+./scripts/test_examples.sh
+```
+
+If `tinoc` is not in your `PATH`, pass the binary path:
+
+```bash
+TINOC_BIN=/path/to/tinoc ./scripts/test_examples.sh
+```
+
+### 2. Run the Web Book Locally
+
+```bash
+python3 scripts/sync_site.py
+cd site
+npm install
+npm run dev
+```
+
+### 3. Build the PDF (Typst 0.15+)
+
+```bash
+./scripts/fetch_fonts.sh
+./scripts/build_pdf.sh
+```
+
+## License
+
+Dual-licensed under Apache-2.0 or MIT (see `LICENSE-APACHE` and `LICENSE-MIT`).

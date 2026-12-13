@@ -1,0 +1,21 @@
+import std.io;
+
+const GREETING: str = "Hello, " ++ "Tinoc!";
+
+proc main(): i32 {
+    let a: i32 = 10;
+    let b: i32 = 3;
+    io.printlnf("sum={}, div={}, rem={}", a + b, a / b, a % b);
+
+    let ready = (a > 5) and (b != 0);
+    let fallback = (a == 0) or !ready;
+    io.printlnf("ready={}, fallback={}", ready, fallback);
+
+    let flags: u8 = 0b0101;
+    let mask: u8 = 0b0011;
+    io.printlnf("and={}, or={}, xor={}, shl={}",
+        flags & mask, flags | mask, flags ^ mask, flags << 1);
+
+    io.println(GREETING);
+    return 0;
+}

@@ -1,0 +1,13 @@
+import std.io;
+
+const MAX_PLAYERS: i32 = 4;
+
+proc main(): i32 {
+    let name: str = "Ari";
+    mut score: i32 = 10;
+
+    score += 25;
+
+    io.printlnf("player={}, score={}, max={}", name, score, MAX_PLAYERS);
+    return 0;
+}

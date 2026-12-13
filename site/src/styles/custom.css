@@ -1,0 +1,73 @@
+/* Book Typography: Newsreader (body) + Bricolage Grotesque (headings) + Cascadia Code (code) */
+:root {
+  --sl-font: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --sl-font-mono: 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --tinoc-font-heading: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+
+  /* Warm editorial accent (deep teal) */
+  --sl-color-accent-low: #e6f4f1;
+  --sl-color-accent: #0f766e;
+  --sl-color-accent-high: #115e59;
+}
+
+:root[data-theme='dark'] {
+  --sl-color-accent-low: #123331;
+  --sl-color-accent: #2dd4bf;
+  --sl-color-accent-high: #99f6e4;
+}
+
+/* Comfortable long-form serif reading rhythm */
+.sl-markdown-content {
+  font-family: var(--sl-font);
+  font-size: 1.1rem;
+  line-height: 1.72;
+  font-optical-sizing: auto;
+  max-width: 68ch;
+}
+
+.sl-markdown-content :is(h1, h2, h3, h4),
+.site-title,
+h1#_top {
+  font-family: var(--tinoc-font-heading);
+  letter-spacing: -0.02em;
+}
+
+/* Inline code pills (Beej's Guide style) */
+.sl-markdown-content :not(pre) > code {
+  font-family: var(--sl-font-mono);
+  font-size: 0.85em;
+  font-feature-settings: 'calt' 1, 'zero' 1;
+  padding: 0.12em 0.35em;
+  border-radius: 0.28rem;
+}
+
+/* Code blocks with Cascadia Code */
+.expressive-code pre,
+.expressive-code code {
+  font-family: var(--sl-font-mono);
+  font-feature-settings: 'calt' 1, 'zero' 1;
+}
+
+/* Clean booktabs tables (no vertical rules) */
+.sl-markdown-content table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.96rem;
+}
+
+.sl-markdown-content th,
+.sl-markdown-content td {
+  border-left: none;
+  border-right: none;
+  padding: 0.55rem 0.75rem;
+}
+
+.sl-markdown-content thead th {
+  font-family: var(--tinoc-font-heading);
+  border-top: 2px solid var(--sl-color-gray-4);
+  border-bottom: 1.5px solid var(--sl-color-gray-4);
+}
+
+.sl-markdown-content tbody tr:last-child td {
+  border-bottom: 2px solid var(--sl-color-gray-4);
+}

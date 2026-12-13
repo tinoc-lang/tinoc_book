@@ -1,0 +1,31 @@
+import std.io;
+import std.string;
+import std.utf8;
+
+proc main(): i32 {
+    let raw: str = "  hello, tinoc!  ";
+    let clean = string.trim(raw);
+    io.printlnf("trimmed: '{}'", clean);
+    io.printlnf("starts_with('hello'): {}", string.starts_with(clean, "hello"));
+
+    // Split by comma
+    mut parts = string.split("red,green,blue", ",");
+    loop {
+        let next = parts.next();
+        if next.is_none() {
+            break;
+        }
+        io.printlnf("- {}", next.unwrap());
+    }
+
+    // Parse an integer from text
+    let port = string.parse_i64("8080") catch 0;
+    io.printlnf("port = {}", port);
+
+    // Bytes vs UTF-8 code points
+    let word: str = "café";
+    let chars = utf8.codepoint_count(word) catch 0;
+    io.printlnf("'{}': bytes={}, codepoints={}, valid={}",
+        word, word.len, chars, utf8.is_valid(word));
+    return 0;
+}
