@@ -1,0 +1,55 @@
+import std {
+    io;
+    mem;
+    testing;
+}
+import std.option.*;
+
+proc weighted_score(base: i32, bonus: i32): i32 {
+    return base * 2 + bonus;
+}
+
+proc find_bonus(name: str): Option(i32) {
+    if name == "Prathmesh" { return Option(i32).some(15); }
+    if name == "Yash"      { return Option(i32).some(12); }
+    if name == "Avi"       { return Option(i32).some(10); }
+    return Option(i32).none();
+}
+
+#test "weighted_score computes base*2 + bonus"
+proc test_weighted_score(): void {
+    testing.expect_eq(weighted_score(40, 15), 95);
+    testing.expect_eq(weighted_score(35, 12), 82);
+    testing.expect_ne(weighted_score(10, 0), 10);
+}
+
+#test "find_bonus matches team names"
+proc test_find_bonus(): void {
+    let p: i32 = testing.expect_some(find_bonus("Prathmesh"));
+    testing.expect_eq(p, 15);
+    testing.expect_none(find_bonus("Guest"));
+    testing.expect_str_contains("Prathmesh & Yash & Avi", "Yash");
+}
+
+#test "TrackingAllocator detects zero leaks"
+proc test_no_leaks(): void {
+    mut tracker: mem.TrackingAllocator = mem.TrackingAllocator.init(mem.heap_allocator());
+    let ta: mem.Allocator = tracker.allocator();
+
+    let buf: []mut i32 = ta.alloc_slice(i32, 4);
+    buf[0] = 10;
+    buf[3] = 40;
+    testing.expect_eq(buf[0] + buf[3], 50);
+
+    ta.free_slice(buf);
+    testing.expect_false(tracker.has_leaks());
+    testing.expect_eq(tracker.leaked_bytes(), 0);
+}
+
+proc main(): i32 {
+    let s1: i32 = weighted_score(40, find_bonus("Prathmesh").unwrap_or(0));
+    let s2: i32 = weighted_score(40, find_bonus("Yash").unwrap_or(0));
+    let s3: i32 = weighted_score(40, find_bonus("Avi").unwrap_or(0));
+    io.printlnf("Scores — Prathmesh: {}, Yash: {}, Avi: {}", s1, s2, s3);
+    return 0;
+}

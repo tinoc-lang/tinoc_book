@@ -1,0 +1,16 @@
+import std.io;
+import .mod_team : Member, print_badge as show_badge, team_tag;
+
+proc main(): i32 {
+    let squad: [3]Member = [
+        Member { .name = "Prathmesh", .role = "Maintainer", .points = 100 },
+        Member { .name = "Yash",      .role = "Systems",    .points = 92 },
+        Member { .name = "Avi",       .role = "Testing",    .points = 89 },
+    ];
+
+    io.printlnf("Active package tag: {}", team_tag());
+    for squad -> m {
+        show_badge(m);
+    }
+    return 0;
+}

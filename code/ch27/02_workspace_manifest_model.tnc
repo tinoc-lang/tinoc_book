@@ -1,0 +1,40 @@
+import std.io;
+
+pub enum PackageKind {
+    Bin,
+    Lib,
+    Workspace,
+}
+
+pub struct PackageInfo {
+    pub name: str;
+    pub version: str;
+    pub author: str;
+    pub kind: PackageKind;
+}
+
+proc (k: PackageKind) label(): str {
+    switch k {
+        .Bin       => return "bin";
+        .Lib       => return "lib";
+        .Workspace => return "workspace";
+    }
+}
+
+proc (p: PackageInfo) describe(): void {
+    io.printlnf("  {} v{} [{}] — maintainer: {}", p.name, p.version, p.kind.label(), p.author);
+}
+
+proc main(): i32 {
+    let members: [3]PackageInfo = [
+        PackageInfo { .name = "studio_ws",  .version = "0.1.0", .author = "Prathmesh", .kind = .Workspace },
+        PackageInfo { .name = "core_math",  .version = "0.2.0", .author = "Yash",      .kind = .Lib },
+        PackageInfo { .name = "render_cli", .version = "0.2.0", .author = "Avi",       .kind = .Bin },
+    ];
+
+    io.println("Workspace members:");
+    for members -> pkg {
+        pkg.describe();
+    }
+    return 0;
+}

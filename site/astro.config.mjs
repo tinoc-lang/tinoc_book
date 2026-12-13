@@ -101,7 +101,7 @@ export default defineConfig({
         },
         {
           label: 'Part VI: Projects, Stdlib & C Interop',
-          collapsed: true,
+          collapsed: false,
           items: [
             { label: '26. Modules, Visibility, and Imports', slug: 'chapters/26-modules-and-imports' },
             { label: '27. Packages, tinoc.tncc & Workspaces', slug: 'chapters/27-packages-tncc-and-workspaces' },

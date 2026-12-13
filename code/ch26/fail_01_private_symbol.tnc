@@ -1,0 +1,9 @@
+import std.io;
+import .mod_team;
+
+proc main(): i32 {
+    // Error: secret_pin is private to mod_team.tnc
+    let pin: i32 = mod_team.secret_pin();
+    io.printlnf("pin = {}", pin);
+    return 0;
+}

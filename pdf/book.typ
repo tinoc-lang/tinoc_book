@@ -66,3 +66,15 @@
 #include "generated/23-stack-heap-and-allocators.typ"
 #include "generated/24-arenas-buffers-pools-tracking.typ"
 #include "generated/25-standard-collections.typ"
+
+#part-page(
+  "VI",
+  "Projects, Standard Library, Tooling, and C Interop",
+  "Modules and visibility, tinoc.tncc and workspaces, std.fs/os/time/math/term, testing and LSP, and C interop.",
+)
+
+#include "generated/26-modules-and-imports.typ"
+#include "generated/27-packages-tncc-and-workspaces.typ"
+#include "generated/28-files-os-time-and-terminal.typ"
+#include "generated/29-testing-lsp-and-build-modes.typ"
+#include "generated/30-c-interop-and-native-libs.typ"

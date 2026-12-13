@@ -31,6 +31,16 @@ for file in $(find "$ROOT_DIR/code" -type f -name '*.tnc' | sort); do
   base="$(basename -- "$file")"
 
   case "$base" in
+    mod_*)
+      if run_tinoc check "$file" >/dev/null 2>&1; then
+        printf 'PASS (library module check): %s\n' "$rel"
+        passed=$((passed + 1))
+      else
+        printf 'FAIL (library module check): %s\n' "$rel"
+        run_tinoc check "$file" || true
+        failed=$((failed + 1))
+      fi
+      ;;
     fail_*)
       if run_tinoc check "$file" >/dev/null 2>&1; then
         printf 'FAIL (expected error, but compiled): %s\n' "$rel"

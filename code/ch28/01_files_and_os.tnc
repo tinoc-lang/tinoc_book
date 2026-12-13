@@ -1,0 +1,36 @@
+import std {
+    io;
+    fs;
+    os;
+    mem;
+}
+
+proc run_file_demo(): fs.FsErr!void {
+    mut arena: mem.Arena = mem.Arena.create(4096);
+    defer arena.destroy();
+
+    let path: str = "/tmp/tinoc_ch28_roster.txt";
+
+    try fs.write_file(path, "Prathmesh: compiler\nYash: stdlib\n");
+    try fs.append_file(path, "Avi: tooling\n");
+    defer {
+        fs.remove(path) catch {};
+    }
+
+    let size: usize = try fs.file_size(path);
+    let text: str = try fs.read_file(&mut arena, path);
+
+    io.printlnf("Process PID : {}", os.pid());
+    io.printlnf("File exists : {} ({} bytes)", fs.exists(path), size);
+    io.printlnf("User env    : {}", os.env_or("TINOC_AUTHOR", "Prathmesh"));
+    io.println("--- File contents ---");
+    io.print(text);
+}
+
+proc main(): i32 {
+    run_file_demo() catch -> e {
+        io.printlnf("Filesystem error: {}", @error_name(e));
+        return 1;
+    };
+    return 0;
+}

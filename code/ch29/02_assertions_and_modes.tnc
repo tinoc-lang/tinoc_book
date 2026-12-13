@@ -1,0 +1,22 @@
+import std.io;
+
+proc normalize_percent(value: i32): i32 {
+    @assert(value >= 0);
+    if value > 100 {
+        return 100;
+    }
+    return value;
+}
+
+proc main(): i32 {
+    let prathmesh: i32 = normalize_percent(96);
+    let yash: i32      = normalize_percent(120);
+    let avi: i32       = normalize_percent(88);
+
+    @assert_eq(prathmesh, 96);
+    @assert_eq(yash, 100);
+    @assert(avi != 0);
+
+    io.printlnf("Verified scores: Prathmesh={}%, Yash={}%, Avi={}%", prathmesh, yash, avi);
+    return 0;
+}

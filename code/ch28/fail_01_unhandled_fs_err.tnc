@@ -1,0 +1,7 @@
+import std.fs;
+
+proc main(): i32 {
+    // Error: fs.write_file returns FsErr!void; cannot discard error union
+    fs.write_file("/tmp/tinoc_unhandled.txt", "hello");
+    return 0;
+}

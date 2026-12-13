@@ -1,0 +1,31 @@
+import std {
+    io;
+    os;
+}
+
+pub struct AppConfig {
+    pub app_name: str;
+    pub owner: str;
+    pub mode: str;
+}
+
+pub proc AppConfig.from_env(): AppConfig {
+    return AppConfig {
+        .app_name = "tinoc-cli-demo",
+        .owner    = os.env_or("TINOC_OWNER", "Prathmesh"),
+        .mode     = os.env_or("TINOC_MODE", "debug"),
+    };
+}
+
+proc (cfg: AppConfig) print_banner(): void {
+    io.printlnf("App   : {}", cfg.app_name);
+    io.printlnf("Owner : {}", cfg.owner);
+    io.printlnf("Mode  : {}", cfg.mode);
+}
+
+proc main(): i32 {
+    let cfg: AppConfig = AppConfig.from_env();
+    cfg.print_banner();
+    io.printlnf("Temp dir ready: {}", os.temp_dir());
+    return 0;
+}

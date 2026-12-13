@@ -1,0 +1,30 @@
+import std {
+    io;
+    time;
+    math;
+    term;
+}
+
+proc main(): i32 {
+    let sw: time.Stopwatch = time.Stopwatch.start_new();
+
+    // Small math workload
+    mut acc: f64 = 0.0;
+    for 1..=1000 -> i {
+        acc += math.sqrt(@cast(f64, i));
+    }
+
+    let elapsed: time.Duration = sw.elapsed();
+    let blended: f64 = math.lerp(10.0, 50.0, 0.25);
+    let clamped: i32 = math.clamp(140, 0, 100);
+    let rad: f64 = math.deg_to_rad(180.0);
+
+    io.printlnf("Benchmark by Prathmesh, Yash & Avi");
+    io.printlnf("Sum of sqrts (1..=1000) : {}", math.round(acc));
+    io.printlnf("Elapsed time            : {} us (monotonic >= 0: {})", elapsed.as_us(), elapsed.as_ns() >= 0);
+    io.printlnf("lerp(10, 50, 0.25)      : {}", blended);
+    io.printlnf("clamp(140, 0, 100)      : {}", clamped);
+    io.printlnf("deg_to_rad(180) ~= pi   : {}", math.approx_eq(rad, 3.14159265, 0.0001));
+    io.printlnf("stdout is TTY           : {} (color: {})", term.stdout_is_tty(), term.supports_color());
+    return 0;
+}

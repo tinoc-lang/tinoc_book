@@ -1,0 +1,26 @@
+import std.io;
+
+pub struct Member {
+    pub name: str;
+    pub role: str;
+    pub points: i32;
+}
+
+// Private helper: only visible inside mod_team.tnc
+proc secret_pin(): i32 {
+    return 4242;
+}
+
+// Package-visible helper: visible to files in the same package/folder
+pkg proc team_tag(): str {
+    return "TINOC-CORE";
+}
+
+// Public procedure: visible to any importer
+pub proc print_badge(m: Member): void {
+    io.printlnf("[{}] {} — {} ({} pts)", team_tag(), m.name, m.role, m.points);
+}
+
+pub proc verify_pin(guess: i32): bool {
+    return guess == secret_pin();
+}

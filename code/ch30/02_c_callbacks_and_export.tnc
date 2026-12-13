@@ -1,0 +1,47 @@
+import std {
+    io;
+    string;
+}
+
+#c_struct
+struct PlayerScore {
+    name: c_str;
+    score: i32;
+}
+
+type CompareFn = proc(a: *void, b: *void): c_int;
+
+extern <stdlib.h> {
+    proc qsort(base: *mut void, nmemb: usize, size: usize, cmp: CompareFn): void;
+}
+
+// Exported with a C-compatible symbol name so C code can link and call it
+#export "tinoc_bonus_points"
+pub proc bonus_points(base: i32): i32 {
+    return base + 5;
+}
+
+proc cmp_desc(a: *void, b: *void): c_int {
+    let pa: *PlayerScore = @cast(*PlayerScore, a);
+    let pb: *PlayerScore = @cast(*PlayerScore, b);
+    if pb.*.score > pa.*.score { return 1; }
+    if pb.*.score < pa.*.score { return -1; }
+    return 0;
+}
+
+proc main(): i32 {
+    mut board: [3]PlayerScore = [
+        PlayerScore { .name = "Avi",       .score = bonus_points(84) },
+        PlayerScore { .name = "Prathmesh", .score = bonus_points(93) },
+        PlayerScore { .name = "Yash",      .score = bonus_points(88) },
+    ];
+
+    qsort(@cast(*mut void, &mut board[0]), 3, @size_of(PlayerScore), cmp_desc);
+
+    io.println("Leaderboard (sorted via C qsort):");
+    for 0..3 -> i {
+        let player_name: str = string.from_cstr(@cast([*]u8, board[i].name));
+        io.printlnf("  #{} {} — {} pts", i + 1, player_name, board[i].score);
+    }
+    return 0;
+}

@@ -1,0 +1,25 @@
+// Grouped std imports with alias and selective items
+import std {
+    io;
+    math : max, clamp;
+}
+import std.option.*;
+import .mod_team as team;
+
+proc main(): i32 {
+    let lead: team.Member = .{ .name = "Prathmesh", .role = "Compiler Lead", .points = 95 };
+    let dev1: team.Member = .{ .name = "Yash", .role = "Stdlib Author", .points = 88 };
+    let dev2: team.Member = .{ .name = "Avi", .role = "Tooling Dev", .points = 91 };
+
+    team.print_badge(lead);
+    team.print_badge(dev1);
+    team.print_badge(dev2);
+
+    let top_score: i32 = max(lead.points, max(dev1.points, dev2.points));
+    let capped: i32 = clamp(top_score + 10, 0, 100);
+    let badge_ok: Option(bool) = Option(bool).some(team.verify_pin(4242));
+
+    io.printlnf("Top score: {} (capped: {})", top_score, capped);
+    io.printlnf("Pin verified: {}", badge_ok.unwrap_or(false));
+    return 0;
+}

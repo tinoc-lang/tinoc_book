@@ -1,0 +1,8 @@
+import std.io;
+// Error: not a std module, local file, or dependency in tinoc.tncc
+import missing_dep_pkg;
+
+proc main(): i32 {
+    io.printlnf("version = {}", missing_dep_pkg.version());
+    return 0;
+}

@@ -1,0 +1,24 @@
+import std.io;
+
+#link "m"
+extern <math.h> {
+    proc hypot(x: f64, y: f64): f64;
+    #cname "sqrt"
+    proc c_sqrt(x: f64): f64;
+}
+
+extern <string.h> {
+    proc strlen(s: c_str): usize;
+}
+
+proc main(): i32 {
+    let dist: f64 = hypot(3.0, 4.0);
+    let root: f64 = c_sqrt(81.0);
+    let name: c_str = "Prathmesh";
+    let nlen: usize = strlen(name);
+
+    io.printlnf("hypot(3, 4)     = {}", dist);
+    io.printlnf("c_sqrt(81)      = {}", root);
+    io.printlnf("strlen({}) = {}", "Prathmesh", nlen);
+    return 0;
+}

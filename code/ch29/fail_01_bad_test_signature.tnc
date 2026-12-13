@@ -1,0 +1,11 @@
+import std.testing;
+
+// Error: #test procedures must take zero parameters and return void
+#test "invalid test with parameter"
+proc test_bad(x: i32): void {
+    testing.expect_eq(x, 1);
+}
+
+proc main(): i32 {
+    return 0;
+}

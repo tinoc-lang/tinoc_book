@@ -1,0 +1,10 @@
+extern <stdio.h> {
+    struct FILE;
+    proc fopen(path: c_str, mode: c_str): *mut FILE;
+}
+
+proc main(): i32 {
+    // Error: FILE is an opaque C struct; only pointers (*FILE / *mut FILE) are allowed
+    let f: FILE = .{};
+    return 0;
+}
