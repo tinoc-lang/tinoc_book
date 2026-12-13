@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ config.title }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ config.description }}{% endblock %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Cascadia+Code:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ get_url(path='style.css') }}">
+  <script>
+    (function () {
+      var saved = localStorage.getItem('tinoc-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+
+    })();
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-toggle" class="icon-btn mobile-only" aria-label="Toggle chapters">☰</button>
+      <a class="brand" href="{{ get_url(path='@/_index.md') }}">
+        <span class="brand-name">{{ config.title }}</span>
+        <span class="brand-badge">{{ config.extra.version }}</span>
+      </a>
+    </div>
+    <div class="topbar-right">
+      <div class="search-wrap">
+        <input id="search-input" type="search" placeholder="Search book ( / )" autocomplete="off" aria-label="Search book">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <a class="nav-link" href="{{ config.extra.repo_url }}" target="_blank" rel="noopener">GitHub</a>
+      <button id="theme-toggle" class="icon-btn" aria-label="Toggle light and dark theme" title="Toggle theme">◐</button>
+    </div>
+  </header>
+
+  {% set chapters_sec = get_section(path="chapters/_index.md") %}
+  {% set cur_path = "" %}
+  {% if page %}{% set cur_path = page.path %}{% endif %}
+
+  <div class="shell">
+    <aside id="sidebar" class="sidebar" aria-label="Book chapters">
+      {% set parts = [
+        "1|Part I: Getting Started|open",
+        "2|Part II: Control Flow & Procedures|open",
+        "3|Part III: Compound Data & Text|open",
+        "4|Part IV: Pointers, Safety & Errors|open",
+        "5|Part V: Generics, Comptime & Memory|open",
+        "6|Part VI: Projects, Stdlib & C Interop|open",
+        "7|Part VII: Real Projects & Roadmap|closed",
+        "8|Appendices: Complete Reference|closed"
+      ] %}
+      {% for spec in parts %}
+        {% set pieces = spec | split(pat="|") %}
+        {% set pnum = pieces[0] | int %}
+        {% set plabel = pieces[1] %}
+        {% set default_state = pieces[2] %}
+        {% set has_active = false %}
+        {% for ch in chapters_sec.pages %}
+          {% if ch.extra.part == pnum and ch.path == cur_path %}
+            {% set_global has_active = true %}
+          {% endif %}
+        {% endfor %}
+        <details class="part-group" {% if default_state == "open" or has_active %}open{% endif %}>
+          <summary>{{ plabel }}</summary>
+          <ul class="part-list">
+            {% for ch in chapters_sec.pages %}
+              {% if ch.extra.part == pnum %}
+                <li>
+                  <a href="{{ ch.permalink }}" class="{% if ch.path == cur_path %}active{% endif %}">
+                    {{ ch.extra.short_label | default(value=ch.title) }}
+                  </a>
+                </li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+        </details>
+      {% endfor %}
+    </aside>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <main class="main-col">
+      {% block content %}{% endblock %}
+    </main>
+
+    {% block toc %}{% endblock %}
+  </div>
+
+  <script src="{{ get_url(path='elasticlunr.min.js') }}" defer></script>
+  <script src="{{ get_url(path='search_index.en.js') }}" defer></script>
+  <script src="{{ get_url(path='app.js') }}" defer></script>
+</body>
+</html>

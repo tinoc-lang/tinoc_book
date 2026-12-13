@@ -62,14 +62,14 @@
 
   show raw.where(block: false): box.with(
     fill: code-bg,
-    inset: (x: 3pt, y: 1pt),
-    outset: (y: 2pt),
+    inset: (x: 2.5pt, y: 0.8pt),
+    outset: (y: 1.5pt),
     radius: 2.5pt,
   )
 
   show raw.where(block: false): set text(
     font: code-font,
-    size: 0.86em,
+    size: 0.84em,
     features: (zero: 1),
   )
 
@@ -131,8 +131,9 @@
     ),
     inset: (x: 6pt, y: 4.5pt),
   )
-  show table: set text(size: 9pt)
-  show table.cell.where(y: 0): set text(font: heading-font, weight: "bold", size: 8.6pt)
+  show table: set text(size: 8.9pt)
+  show table: set par(leading: 0.54em)
+  show table.cell.where(y: 0): set text(font: heading-font, weight: "bold", size: 8.5pt)
 
   // Cover page
   page(header: none, footer: none)[

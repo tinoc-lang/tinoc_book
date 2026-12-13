@@ -89,7 +89,9 @@ Every section has one clear job:
 | `test` | Directory scanned by `tinoc test` (covered in [Chapter 29](./29-testing-lsp-and-build-modes.md)) |
 | `deps` | Local path, workspace, or git dependencies managed by `tinoc pkg` |
 
-> **Tip:** `tinoc.tncc` is schema-validated before compilation starts. If you misspell a key like `entyr` instead of `entry`, Tinoc stops immediately with `unknown key 'entyr'` and suggests `did you mean 'entry'?`. Duplicate keys are also rejected right away.
+:::pro-tip
+`tinoc.tncc` is schema-validated before compilation starts. If you misspell a key like `entyr` instead of `entry`, Tinoc stops immediately with `unknown key 'entyr'` and suggests `did you mean 'entry'?`. Duplicate keys are also rejected right away.
+:::
 
 ## Build Outputs and Cleaning
 
@@ -268,7 +270,8 @@ error[BUILD]: cannot open source file 'code/ch27/missing_dep_pkg.tnc'
 
 When you see this error for an external library, check `tinoc pkg list` and make sure the dependency name in `tinoc.tncc` matches your `import` statement.
 
-## Exercises
+:::try-it
+### Exercises
 
 ### Warm-Up
 1. Run `tinoc new hello_ws` in a temporary folder, inspect the generated `tinoc.tncc` and `src/main.tnc`, and run `tinoc run` inside it.
@@ -290,3 +293,4 @@ When you see this error for an external library, check `tinoc pkg list` and make
 ### Challenge
 12. Create a workspace with three packages: `types_lib` (shared structs), `calc_lib` (depends on `types_lib`), and `app_bin` (depends on both). Verify `tinoc build --release` compiles the whole dependency graph cleanly.
 13. Write a small manifest validator in Tinoc that stores a slice of `PackageInfo` items and checks that no two packages share the same `name`, printing a clear diagnostic with `io.printlnf` if a duplicate is found.
+:::

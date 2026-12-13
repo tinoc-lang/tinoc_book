@@ -20,7 +20,7 @@ Every code example in this book is a real `.tnc` file under `code/`, compiled an
 - `chapters/` — Source Markdown files for all 35 chapters + 4 appendices.
 - `code/` — Real, runnable `.tnc` files for every listing in the book.
 - `grammars/` — Syntax highlighting grammars for Tinoc (`tinoc.tmLanguage.json` for web/VS Code and `tinoc.sublime-syntax` for Typst PDF).
-- `site/` — Astro Starlight web book (Newsreader + Bricolage Grotesque + Cascadia Code).
+- `site/` — Ultra-lightweight Zola web book (zero `node_modules`, Newsreader + Bricolage Grotesque + Cascadia Code, built-in search & Tinoc syntax highlighting).
 - `pdf/` — Typst 0.15+ print/PDF book template and build entry.
 - `scripts/` — Strict POSIX `sh` and Python 3 scripts (tested on Linux, macOS, and Termux).
 
@@ -40,14 +40,27 @@ If `tinoc` is not in your `PATH`, pass the binary path:
 TINOC_BIN=/path/to/tinoc sh scripts/test_examples.sh
 ```
 
-### 2. Run the Web Book Locally
+### 2. Run the Web Book Locally (Zola)
+
+Install Zola once (a single tiny native binary — no Node or `node_modules`):
+
+- **Termux:** `pkg install zola`
+- **macOS:** `brew install zola`
+- **Linux:** see [Zola installation](https://www.getzola.org/documentation/getting-started/installation/)
+
+Then preview locally with live reload:
 
 ```sh
-python3 scripts/sync_site.py
-cd site
-npm install
-npm run dev
+sh scripts/serve_site.sh
 ```
+
+Or build static files into `site/public/`:
+
+```sh
+sh scripts/build_site.sh
+```
+
+To deploy on **Vercel**, import the repo and set **Root Directory** to `site` (the included `site/vercel.json` handles installing Zola and building automatically).
 
 ### 3. Build the PDF (Typst 0.15+)
 

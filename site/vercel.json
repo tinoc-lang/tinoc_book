@@ -1,0 +1,7 @@
+{
+  "framework": null,
+  "cleanUrls": true,
+  "installCommand": "v=${ZOLA_VERSION:+tags/v$ZOLA_VERSION}; curl -fsSL https://api.github.com/repos/getzola/zola/releases/${v:-latest} | grep -o '\"browser_download_url\": *\"[^\"]*x86_64-unknown-linux-musl\\.tar\\.gz\"' | cut -d'\"' -f4 | xargs curl -fsSL | tar -xz",
+  "buildCommand": "./zola build",
+  "outputDirectory": "public"
+}

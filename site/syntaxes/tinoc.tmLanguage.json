@@ -1,0 +1,148 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Tinoc",
+  "scopeName": "source.tinoc",
+  "fileTypes": ["tnc"],
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#chars" },
+    { "include": "#directives" },
+    { "include": "#builtins" },
+    { "include": "#numbers" },
+    { "include": "#keywords" },
+    { "include": "#types" },
+    { "include": "#constants" },
+    { "include": "#generic-params" },
+    { "include": "#functions" },
+    { "include": "#operators" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.documentation.tinoc",
+          "match": "//[/!].*$"
+        },
+        {
+          "name": "comment.line.double-slash.tinoc",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.block.tinoc",
+          "begin": "/\\*",
+          "end": "\\*/",
+          "patterns": [
+            { "include": "#comments" }
+          ]
+        }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.tinoc",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.tinoc",
+          "match": "\\\\([nrt0\\\\'\"]|x[0-9a-fA-F]{2})"
+        }
+      ]
+    },
+    "chars": {
+      "name": "string.quoted.single.tinoc",
+      "begin": "'",
+      "end": "'",
+      "patterns": [
+        {
+          "name": "constant.character.escape.tinoc",
+          "match": "\\\\([nrt0\\\\'\"]|x[0-9a-fA-F]{2})"
+        }
+      ]
+    },
+    "directives": {
+      "name": "meta.preprocessor.tinoc",
+      "match": "#(link|cname|c_struct|align|export|test)\\b"
+    },
+    "builtins": {
+      "name": "support.function.builtin.tinoc",
+      "match": "@[a-zA-Z_][a-zA-Z0-9_]*"
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hex.tinoc",
+          "match": "\\b0[xX][0-9a-fA-F][0-9a-fA-F_]*\\b"
+        },
+        {
+          "name": "constant.numeric.binary.tinoc",
+          "match": "\\b0[bB][01][01_]*\\b"
+        },
+        {
+          "name": "constant.numeric.octal.tinoc",
+          "match": "\\b0[oO][0-7][0-7_]*\\b"
+        },
+        {
+          "name": "constant.numeric.float.tinoc",
+          "match": "\\b[0-9][0-9_]*\\.[0-9][0-9_]*([eE][+-]?[0-9][0-9_]*)?\\b"
+        },
+        {
+          "name": "constant.numeric.float.tinoc",
+          "match": "\\b[0-9][0-9_]*[eE][+-]?[0-9][0-9_]*\\b"
+        },
+        {
+          "name": "constant.numeric.integer.tinoc",
+          "match": "\\b[0-9][0-9_]*\\b"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.tinoc",
+          "match": "\\b(if|else|while|loop|for|switch|break|continue|return|defer|errdefer|try|catch|when|where)\\b"
+        },
+        {
+          "name": "keyword.declaration.tinoc",
+          "match": "\\b(proc|let|mut|const|struct|enum|union|type|extern|import|as|pub|pkg|error|raw)\\b"
+        },
+        {
+          "name": "keyword.operator.logical.tinoc",
+          "match": "\\b(and|or)\\b"
+        },
+        {
+          "name": "variable.language.self.tinoc",
+          "match": "\\bself\\b"
+        }
+      ]
+    },
+    "types": {
+      "patterns": [
+        {
+          "name": "storage.type.primitive.tinoc",
+          "match": "\\b(void|bool|char|f32|f64|i8|i16|i32|i64|isize|u8|u16|u32|u64|usize|str|c_char|c_short|c_int|c_long|c_ushort|c_uint|c_ulong|c_str|va_list)\\b"
+        },
+        {
+          "name": "entity.name.type.tinoc",
+          "match": "\\b[A-Z][a-zA-Z0-9_]*\\b"
+        }
+      ]
+    },
+    "constants": {
+      "name": "constant.language.tinoc",
+      "match": "\\b(true|false|nullptr)\\b"
+    },
+    "generic-params": {
+      "name": "entity.name.type.parameter.tinoc",
+      "match": "\\$[A-Za-z_][A-Za-z0-9_]*"
+    },
+    "functions": {
+      "name": "entity.name.function.tinoc",
+      "match": "\\b([a-z_][a-zA-Z0-9_]*)\\s*(?=\\()"
+    },
+    "operators": {
+      "name": "keyword.operator.tinoc",
+      "match": "(\\.\\*=|\\.\\*|\\.&|\\.=|\\.\\.=|\\.\\.\\.|\\.\\.|=>|->|\\+\\+|<<=|>>=|<<|>>|<=|>=|==|!=|\\+=|-=|\\*=|/=|%=|&=|\\^=|\\|=|[+\\-*/%&|^~!<>?=])"
+    }
+  }
+}

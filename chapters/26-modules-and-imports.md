@@ -28,7 +28,9 @@ Notice the leading dots for relative imports:
 | `import .mod_team;` | Same directory as the current file (`./mod_team.tnc`) |
 | `import ..shared.config;` | Parent directory (`../shared/config.tnc`) |
 
-> **Note:** Already know C, Go, or Rust? Unlike C `#include`, Tinoc does not copy-paste raw text into your file, so you never need `#pragma once` or include guards. Each module is parsed and type-checked once, and circular imports are caught cleanly.
+:::note
+Already know C, Go, or Rust? Unlike C `#include`, Tinoc does not copy-paste raw text into your file, so you never need `#pragma once` or include guards. Each module is parsed and type-checked once, and circular imports are caught cleanly.
+:::
 
 ## Visibility: Private, `pkg`, and `pub`
 
@@ -215,9 +217,12 @@ error[SEMA]: symbol 'secret_pin' in module 'code/ch26/mod_team.tnc' is private
   ╰─ help:     add 'pub' to make it visible across modules
 ```
 
-> **Tip:** Keep helper procedures private by default and expose only the small surface area other modules truly need. That way you can refactor internal helpers freely without breaking callers.
+:::pro-tip
+Keep helper procedures private by default and expose only the small surface area other modules truly need. That way you can refactor internal helpers freely without breaking callers.
+:::
 
-## Exercises
+:::try-it
+### Exercises
 
 ### Warm-Up
 1. Add a new `pub proc greet_member(m: Member): void` to `mod_team.tnc` that uses `io.printlnf` to print `"Welcome, {} ({})!"`.
@@ -239,3 +244,4 @@ error[SEMA]: symbol 'secret_pin' in module 'code/ch26/mod_team.tnc' is private
 ### Challenge
 12. Refactor an earlier multi-struct example from [Chapter 14](./14-structs-and-data-layout.md) into two modules: `mod_model.tnc` (data + Associated/Receiver Procedures) and `app.tnc` (entry point). Keep all validation helpers private.
 13. Design a small `mod_config.tnc` where `Config` has private fields, a `pub proc Config.default(): Config` Associated Procedure, and `pub` Receiver Procedures to read and update settings safely without exposing raw fields.
+:::

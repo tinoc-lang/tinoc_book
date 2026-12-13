@@ -176,7 +176,9 @@ tinoc[RUN]: code/ch29/02_assertions_and_modes.tnc
 Verified scores: Prathmesh=96%, Yash=100%, Avi=88%
 ```
 
-> **Watch Out:** Use `@assert` for programmer bugs ("this should never happen"), not for validating untrusted user input or file I/O. For user or file failures, always return an `Option($T)` or an error union (`Err!T`) so your program handles them cleanly in both `--debug` and `--release` builds.
+:::watch-out
+Use `@assert` for programmer bugs ("this should never happen"), not for validating untrusted user input or file I/O. For user or file failures, always return an `Option($T)` or an error union (`Err!T`) so your program handles them cleanly in both `--debug` and `--release` builds.
+:::
 
 ## Formatting (`tinoc fmt`) and Editor Support (`tinoc lsp`)
 
@@ -221,7 +223,8 @@ error[SEMA]: '#test' procedure cannot take parameters
   ╰─ expected: proc test_name(): void
 ```
 
-## Exercises
+:::try-it
+### Exercises
 
 ### Warm-Up
 1. Run `tinoc test code/ch29/01_unit_tests.tnc` and then run `tinoc test --filter leaks code/ch29/01_unit_tests.tnc` to see filtering in action.
@@ -243,3 +246,4 @@ error[SEMA]: '#test' procedure cannot take parameters
 ### Challenge
 12. Build a benchmark comparison script that runs a heavy loop (like summing `1..=5_000_000`) under `--debug`, `--release`, and `--fast` using `time.Stopwatch` and prints the speedup with `io.printlnf`.
 13. Configure `tinoc lsp` in your favorite editor (Neovim, VS Code, Helix, or Zed) on a small Tinoc project and verify hover types, go-to-definition, and `tinoc fmt` on save.
+:::

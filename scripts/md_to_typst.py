@@ -24,7 +24,7 @@ def strip_frontmatter(text: str) -> tuple[dict[str, str], str]:
 
 
 def escape_typst_inline(text: str) -> str:
-    # Protect inline code spans first so **bold** and [links](...) work cleanly.
+    # 1. Protect inline code spans first so markdown transforms never touch code.
     code_spans: list[str] = []
 
     def hold_code(m: re.Match) -> str:
@@ -34,9 +34,10 @@ def escape_typst_inline(text: str) -> str:
 
     protected = re.sub(r"`[^`]+`", hold_code, text)
 
-    # Convert internal chapter links [Chapter 8](./08-foo.md) -> *Chapter 8* in print PDF.
+    # 2. Convert internal chapter links [Chapter 8](./08-foo.md) -> **Chapter 8** in print PDF.
     protected = re.sub(r"\[([^\]]+)\]\(\./[a-z0-9-]+\.md\)", r"**\1**", protected)
-    # Convert external links [Text](https://...) -> #link("https://...")[Text]
+
+    # 3. Protect external links [Text](https://...) -> #link("https://...")[Text]
     ext_links: list[str] = []
 
     def hold_link(m: re.Match) -> str:
@@ -48,11 +49,26 @@ def escape_typst_inline(text: str) -> str:
 
     protected = re.sub(r"\[([^\]]+)\]\((https?://[^)]+)\)", hold_link, protected)
 
+    # 4. Escape Typst special characters (including literal underscores in snake_case prose)
     protected = protected.replace("\\", "\\\\")
     protected = protected.replace("#", "\\#").replace("$", "\\$").replace("@", "\\@")
     protected = protected.replace("<", "\\<").replace(">", "\\>")
-    protected = re.sub(r"\*\*([^*]+)\*\*", r"*\1*", protected)
+    protected = protected.replace("_", "\\_")
 
+    # 5. Convert Markdown **bold** -> Typst *bold* and *italic* -> Typst _italic_
+    #    Protect bold spans first so single-* italic pass does not touch them.
+    bold_spans: list[str] = []
+
+    def hold_bold(m: re.Match) -> str:
+        idx = len(bold_spans)
+        bold_spans.append(f"*{m.group(1)}*")
+        return f"\x00BOLD{idx}\x00"
+
+    protected = re.sub(r"\*\*([^*]+)\*\*", hold_bold, protected)
+    protected = re.sub(r"(?<!\*)\*([^*\n]+)\*(?!\*)", r"_\1_", protected)
+
+    for idx, b in enumerate(bold_spans):
+        protected = protected.replace(f"\x00BOLD{idx}\x00", b)
     for idx, link_expr in enumerate(ext_links):
         protected = protected.replace(f"\x00LINK{idx}\x00", link_expr)
     for idx, span in enumerate(code_spans):
@@ -94,12 +110,37 @@ def md_to_typst(md_text: str, title: str) -> str:
                 elif bl.startswith("- "):
                     rendered.append(f"- {escape_typst_inline(bl[2:])}")
                 elif re.match(r"^\d+\.\s+", bl):
-                    rendered.append(re.sub(r"^(\d+)\.\s+", r"+ ", escape_typst_inline(bl)))
+                    rendered.append("+ " + escape_typst_inline(re.sub(r"^\d+\.\s+", "", bl)))
                 else:
                     rendered.append(escape_typst_inline(bl))
             out.append(f"#{kind}[")
             out.extend(rendered)
             out.append("]")
+            out.append("")
+            continue
+
+        # Graceful fallback if any Markdown blockquote (> ...) appears
+        if line.startswith("> "):
+            bq_lines = []
+            while i < n and lines[i].startswith("> "):
+                bq_lines.append(lines[i][2:])
+                i += 1
+            joined = " ".join(bq_lines)
+            m_bq = re.match(r"^\*\*(Note|Tip|Pro Tip|Watch Out):\*\*\s*(.*)$", joined)
+            if m_bq:
+                kind = {
+                    "Note": "note",
+                    "Tip": "pro-tip",
+                    "Pro Tip": "pro-tip",
+                    "Watch Out": "watch-out",
+                }[m_bq.group(1)]
+                out.append(f"#{kind}[")
+                out.append(escape_typst_inline(m_bq.group(2)))
+                out.append("]")
+            else:
+                out.append("#quote(block: true)[")
+                out.append(escape_typst_inline(joined))
+                out.append("]")
             out.append("")
             continue
 
@@ -128,8 +169,10 @@ def md_to_typst(md_text: str, title: str) -> str:
                 body = rows[2:]
                 cols = len(header)
                 out.append(f"#table(columns: {cols},")
+                out.append("  table.header(")
                 for cell in header:
-                    out.append(f"  [{escape_typst_inline(cell)}],")
+                    out.append(f"    [{escape_typst_inline(cell)}],")
+                out.append("  ),")
                 for row in body:
                     for cell in row:
                         out.append(f"  [{escape_typst_inline(cell)}],")

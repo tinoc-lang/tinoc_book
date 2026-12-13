@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found · {{ config.title }}{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-kicker">404</div>
+  <h1>Page Not Found</h1>
+  <p class="hero-tagline">That chapter or URL does not exist. Jump back to Chapter 1 or browse the full table of contents.</p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="{{ get_url(path='@/chapters/01-welcome.md') }}">Go to Chapter 1</a>
+    <a class="btn btn-secondary" href="{{ get_url(path='@/_index.md') }}">Home</a>
+  </div>
+</section>
+{% endblock content %}

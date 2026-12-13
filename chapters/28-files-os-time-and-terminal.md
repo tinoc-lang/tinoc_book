@@ -35,13 +35,17 @@ import std {
     fs;
     os;
     mem;
+    fmt;
 }
 
 proc run_file_demo(): fs.FsErr!void {
     mut arena: mem.Arena = mem.Arena.create(4096);
     defer arena.destroy();
 
-    let path: str = "/tmp/tinoc_ch28_roster.txt";
+    // Uses os.temp_dir() so it works on Linux, macOS, and Termux ($TMPDIR)
+    mut path_buf = fmt.format("{}/tinoc_ch28_roster.txt", os.temp_dir());
+    defer path_buf.deinit();
+    let path: str = path_buf.as_str();
 
     try fs.write_file(path, "Prathmesh: compiler\nYash: stdlib\n");
     try fs.append_file(path, "Avi: tooling\n");
@@ -99,7 +103,9 @@ When you need to measure how fast a loop runs, never subtract wall-clock timesta
 
 `std.term` lets your CLI detect whether output is going to an interactive terminal or a piped file (`term.stdout_is_tty()`, `term.supports_color()`, `term.term_size()`) and emit ANSI color/style codes (`term.Color`, `term.BOLD`, `term.RESET`, `term.write_colored`) only when appropriate.
 
-> **Note:** Already know C? Notice we did not even need `#link "m"` here — `std.math` handles linking automatically, and `std.time` hides platform `clock_gettime` details behind `Instant` and `Stopwatch`.
+:::note
+Already know C? Notice we did not even need `#link "m"` here — `std.math` handles linking automatically, and `std.time` hides platform `clock_gettime` details behind `Instant` and `Stopwatch`.
+:::
 
 Let us run `code/ch28/02_time_math_term.tnc`:
 
@@ -162,7 +168,7 @@ import std.fs;
 
 proc main(): i32 {
     // Error: fs.write_file returns FsErr!void; cannot discard error union
-    fs.write_file("/tmp/tinoc_unhandled.txt", "hello");
+    fs.write_file("tinoc_unhandled.txt", "hello");
     return 0;
 }
 ```
@@ -174,7 +180,7 @@ error[SEMA]: error union value must be handled
   ╭─[ code/ch28/fail_01_unhandled_fs_err.tnc:5:5 ]
   │
 4 │     // Error: fs.write_file returns FsErr!void; cannot discard error union
-5 │     fs.write_file("/tmp/tinoc_unhandled.txt", "hello");
+5 │     fs.write_file("tinoc_unhandled.txt", "hello");
   │     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error union value must be handled
 6 │     return 0;
   │
@@ -184,7 +190,8 @@ error[SEMA]: error union value must be handled
 
 Always handle filesystem results explicitly with `try` (inside an error-returning procedure) or `catch` (at the call site).
 
-## Exercises
+:::try-it
+### Exercises
 
 ### Warm-Up
 1. Modify `01_files_and_os.tnc` to append a fourth line `"Team: Tinoc\n"` and check how the reported byte size changes.
@@ -206,3 +213,4 @@ Always handle filesystem results explicitly with `try` (inside an error-returnin
 ### Challenge
 12. Create a safe file-backup helper: given a file path, copy it to `<path>.bak`, write new content, and use `errdefer` (from [Chapter 20](./20-cleanup-defer-and-errdefer.md)) to restore or clean up if a later step fails.
 13. Write a mini `env_report` CLI that inspects a slice of environment variable names (`["USER", "HOME", "SHELL", "TINOC_STD"]`), prints whether each is set (`os.has_env`) and its value or `"(unset)"`, and exits with code `0` if all are set or `1` otherwise.
+:::

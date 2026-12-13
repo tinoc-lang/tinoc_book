@@ -33,7 +33,9 @@ Tinoc maps C primitive types cleanly:
 - `c_str` represents a null-terminated C string (`const char *`), whereas Tinoc's `str` is a length-prefixed UTF-8 slice (`{ ptr, len }`).
 - `*T` / `*mut T` map to `const T *` / `T *` (from [Chapter 16](./16-references-and-raw-pointers.md)).
 
-> **Note:** Already know C or Rust? When you compile with `--c23`, header-backed `extern <header.h>` blocks even emit C23 `static_assert` and `_Generic` signature checks against the real C header so a mismatched return or parameter type fails at compile time instead of causing silent stack corruption!
+:::note
+Already know C or Rust? When you compile with `--c23`, header-backed `extern <header.h>` blocks even emit C23 `static_assert` and `_Generic` signature checks against the real C header so a mismatched return or parameter type fails at compile time instead of causing silent stack corruption!
+:::
 
 Let us call `<math.h>` and `<string.h>` directly in `code/ch30/01_c_headers_and_link.tnc`, renaming C's `sqrt` to `c_sqrt` via `#cname`:
 
@@ -194,9 +196,12 @@ error[TYPE]: opaque struct 'FILE' cannot be used in a struct literal
   ╰─ help:     opaque structs can only be used behind pointers ('*T' or '*mut T')
 ```
 
-> **Tip:** Whenever you wrap a C library in Tinoc, put all raw `extern` declarations inside a private or dedicated `ffi.tnc` module and expose a safe Tinoc API (using `str`, slices, `Option`, error unions, and `defer`) on top. We will use this exact architecture when building full projects in Part VII (starting with [Chapter 31](./31-project-cli-task-manager.md)).
+:::pro-tip
+Whenever you wrap a C library in Tinoc, put all raw `extern` declarations inside a private or dedicated `ffi.tnc` module and expose a safe Tinoc API (using `str`, slices, `Option`, error unions, and `defer`) on top. We will use this exact architecture when building full projects in Part VII (starting with [Chapter 31](./31-project-cli-task-manager.md)).
+:::
 
-## Exercises
+:::try-it
+### Exercises
 
 ### Warm-Up
 1. In `01_c_headers_and_link.tnc`, declare `ceil(x: f64): f64` and `floor(x: f64): f64` inside `extern <math.h>` and print `ceil(3.2)` and `floor(3.8)` with `io.printlnf`.
@@ -218,3 +223,4 @@ error[TYPE]: opaque struct 'FILE' cannot be used in a struct literal
 ### Challenge
 12. Create a small local C file `helper.c` + `helper.h` defining `int c_checksum(const unsigned char *buf, size_t len);`, compile and link it into a Tinoc project using `tinoc.tncc` (`build.c_flags` / `extern "helper.h"`), and verify it from Tinoc.
 13. Write a safe `CFile` wrapper struct in Tinoc around `*mut FILE` with Associated Procedure `CFile.open_write(path: c_str): Option(CFile)` and Receiver Procedures `.write_cstr(s: c_str): bool` and `.close(): void` that sets the inner pointer to `nullptr` to prevent double-close bugs.
+:::

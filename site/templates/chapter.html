@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page.title }} · {{ config.title }}{% endblock %}
+{% block description %}{{ page.description | default(value=config.description) }}{% endblock %}
+
+{% block content %}
+<article class="chapter-article">
+  {% if page.extra.part_label %}
+    <div class="chapter-kicker">{{ page.extra.part_label }}</div>
+  {% endif %}
+  <div class="prose">
+    {{ page.content | safe }}
+  </div>
+
+  <nav class="pager" aria-label="Chapter navigation">
+    {% if page.lower %}
+      <a class="pager-card pager-prev" href="{{ page.lower.permalink }}">
+        <span class="pager-dir">← Previous</span>
+        <span class="pager-title">{{ page.lower.extra.short_label | default(value=page.lower.title) }}</span>
+      </a>
+    {% else %}
+      <div></div>
+    {% endif %}
+    {% if page.higher %}
+      <a class="pager-card pager-next" href="{{ page.higher.permalink }}">
+        <span class="pager-dir">Next →</span>
+        <span class="pager-title">{{ page.higher.extra.short_label | default(value=page.higher.title) }}</span>
+      </a>
+    {% endif %}
+  </nav>
+</article>
+{% endblock content %}
+
+{% block toc %}
+{% if page.toc %}
+<aside class="toc-col" aria-label="On this page">
+  <div class="toc-sticky">
+    <div class="toc-heading">On This Page</div>
+    <ul class="toc-list">
+      {% for h1 in page.toc %}
+        {% for h2 in h1.children %}
+          <li>
+            <a href="{{ h2.permalink | safe }}">{{ h2.title }}</a>
+            {% if h2.children %}
+              <ul>
+                {% for h3 in h2.children %}
+                  <li><a href="{{ h3.permalink | safe }}">{{ h3.title }}</a></li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </li>
+        {% endfor %}
+      {% endfor %}
+    </ul>
+  </div>
+</aside>
+{% endif %}
+{% endblock toc %}

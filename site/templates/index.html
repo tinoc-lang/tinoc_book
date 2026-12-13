@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-kicker">TINOC EDITION {{ config.extra.version | upper }}</div>
+  <h1>{{ config.title }}</h1>
+  <p class="hero-tagline">
+    Learn Tinoc step by step with real compiled examples, clear memory models, and zero fluff — written for both complete beginners and experienced systems programmers.
+  </p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="{{ get_url(path='@/chapters/01-welcome.md') }}">Start Reading — Chapter 1 →</a>
+    <a class="btn btn-secondary" href="{{ get_url(path='@/chapters/_index.md') }}">All 35 Chapters &amp; Appendices</a>
+  </div>
+</section>
+
+<section class="roadmap-grid">
+  <div class="roadmap-card done">
+    <div class="card-tag">Part I · Chapters 1–5 · Complete</div>
+    <h3>Getting Started &amp; First Programs</h3>
+    <p>Builtin libtcc JIT setup, bytes and memory, variables, casts, operators, and console I/O.</p>
+  </div>
+  <div class="roadmap-card done">
+    <div class="card-tag">Part II · Chapters 6–10 · Complete</div>
+    <h3>Control Flow &amp; Procedures</h3>
+    <p>if/switch, loops with captures, procedures, references, Associated &amp; Receiver Procedures, and function pointers.</p>
+  </div>
+  <div class="roadmap-card done">
+    <div class="card-tag">Part III · Chapters 11–15 · Complete</div>
+    <h3>Compound Data &amp; Text</h3>
+    <p>Fixed arrays, slices and std.slice, UTF-8 strings, structs and alignment, enums, unions, and aliases.</p>
+  </div>
+  <div class="roadmap-card done">
+    <div class="card-tag">Part IV · Chapters 16–20 · Complete</div>
+    <h3>Pointers, Safety &amp; Error Handling</h3>
+    <p>References vs raw pointers, multi-pointers, Option($T), Err!T with try/catch, and defer/errdefer.</p>
+  </div>
+  <div class="roadmap-card done">
+    <div class="card-tag">Part V · Chapters 21–25 · Complete</div>
+    <h3>Generics, Comptime &amp; Allocators</h3>
+    <p>Generic procs and types, when/where and reflection, Arena/FixedBuffer/Pool/Tracking allocators, and std.collections.</p>
+  </div>
+  <div class="roadmap-card done">
+    <div class="card-tag">Part VI · Chapters 26–30 · Complete</div>
+    <h3>Projects, Stdlib, Tooling &amp; C Interop</h3>
+    <p>Modules and visibility, tinoc.tncc and workspaces, fs/os/time/math/term, #test/LSP, and native C interop.</p>
+  </div>
+  <div class="roadmap-card planned">
+    <div class="card-tag">Part VII · Chapters 31–35 · Coming Next</div>
+    <h3>Real Projects &amp; Roadmap</h3>
+    <p>CLI Task Manager, Log Analyzer, Capstone Engine, and Tinoc's Phase 2+ roadmap.</p>
+  </div>
+  <div class="roadmap-card planned">
+    <div class="card-tag">Appendices A–D · Planned</div>
+    <h3>Complete Language Reference</h3>
+    <p>Keywords, operators, standard library index, tinoc.tncc &amp; CLI flags, and C/Go/Rust migration guide.</p>
+  </div>
+</section>
+{% endblock content %}

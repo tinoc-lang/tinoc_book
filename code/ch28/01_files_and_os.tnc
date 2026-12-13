@@ -3,13 +3,17 @@ import std {
     fs;
     os;
     mem;
+    fmt;
 }
 
 proc run_file_demo(): fs.FsErr!void {
     mut arena: mem.Arena = mem.Arena.create(4096);
     defer arena.destroy();
 
-    let path: str = "/tmp/tinoc_ch28_roster.txt";
+    // Uses os.temp_dir() so it works on Linux, macOS, and Termux ($TMPDIR)
+    mut path_buf = fmt.format("{}/tinoc_ch28_roster.txt", os.temp_dir());
+    defer path_buf.deinit();
+    let path: str = path_buf.as_str();
 
     try fs.write_file(path, "Prathmesh: compiler\nYash: stdlib\n");
     try fs.append_file(path, "Avi: tooling\n");
