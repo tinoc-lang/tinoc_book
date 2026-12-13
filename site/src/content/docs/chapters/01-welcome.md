@@ -1,6 +1,6 @@
 ---
 title: "1. Welcome to Tinoc"
-description: "Learn what a compiler does, install Tinoc with its builtin tcc backend, and run your first program."
+description: "Learn what a compiler does, install Tinoc with its builtin libtcc backend, and run your first program."
 ---
 
 # Chapter 1: Welcome to Tinoc
@@ -28,12 +28,12 @@ Tinoc is a **procedural systems language** built around four ideas:
 
 ## Builtin C Compiler (`libtcc`) vs. `clang` / `gcc`
 
-Most C-based languages make you install a big C compiler before you can run anything. Tinoc ships with a **builtin C compiler (`libtcc`, Tiny C Compiler)** inside the `tinoc` binary itself.
+Most C-based languages make you install a big C compiler before you can run anything. Tinoc ships with a **builtin C compiler (`libtcc`, Tiny C Compiler)** inside the `tinoc` binary itself, and it is the **default** for debug runs.
 
 Here is how Tinoc chooses a C backend when you run or build code:
 
-- **Debug builds and fast runs (`--debug`, the default):** Tinoc uses its **builtin `libtcc` compiler** automatically (including fast JIT execution for `tinoc run`), so you get near-instant feedback with zero extra setup.
-- **Optimized builds (`--release` and `--fast`):** Tinoc hands the generated C code to an optimizing compiler like `clang` or `gcc` (`-O2 -DNDEBUG` for `--release`, `-O3 -DNDEBUG` for `--fast`).
+- **Debug runs (`--debug`, the default):** Tinoc uses its **builtin `libtcc` compiler** automatically. For `tinoc run`, `libtcc` compiles and runs your code directly in memory via **JIT** (Just-In-Time execution). Because it runs straight from memory, **`libtcc` does not create a cached binary** on disk.
+- **Optimized builds (`--release` and `--fast`):** Tinoc hands the generated C code to an optimizing C compiler like `clang` or `gcc` (`-O2 -DNDEBUG` for `--release`, `-O3 -DNDEBUG` for `--fast`).
 - **Override order:** You can always override the backend with `--cc <compiler>` (for example `--cc gcc` or `--cc clang`), `build.cc` in `tinoc.tncc` ([Chapter 27](/chapters/27-packages-tncc-and-workspaces/)), `$TINOC_CC`, or `$CC`.
 
 ## Installing Tinoc
@@ -41,8 +41,8 @@ Here is how Tinoc chooses a C backend when you run or build code:
 On **Linux, macOS, or Termux**:
 
 ```sh
-git clone https://github.com/tinoc-lang/tinoc_compiler.git
-cd tinoc_compiler
+git clone https://github.com/tinoc-lang/tinoc.git
+cd tinoc
 ./install.sh          # builds and installs tinoc to ~/.tinoc
 ./install.sh --helix  # optional: configures Helix editor support
 ```
@@ -50,8 +50,8 @@ cd tinoc_compiler
 On **Windows (PowerShell)**:
 
 ```powershell
-git clone https://github.com/tinoc-lang/tinoc_compiler.git
-cd tinoc_compiler
+git clone https://github.com/tinoc-lang/tinoc.git
+cd tinoc
 .\install.ps1
 ```
 
@@ -89,25 +89,25 @@ Run it in your terminal:
 tinoc run code/ch01/01_hello.tnc
 ```
 
-Exact terminal output on the first run (using the default builtin backend, or `gcc`/`clang` if overridden):
+Exact terminal output with the default builtin `libtcc` JIT backend:
 
 ```text
 tinoc[RUN]: code/ch01/01_hello.tnc
   ╭─[ debug · builtin ]
   ├─ front    9.47 ms  lex · parse · sema · codegen
-  ├─ cc      52.18 ms  .tinoc/bin/01_hello
-  ╰─ ok      61.66 ms
+  ├─ cc       2.15 ms  <jit>
+  ╰─ ok      11.62 ms
 Hello, Tinoc!
 Welcome to Tinoc beta-v1.0-p1.
 ```
 
 Look closely at those two parts of the output:
 
-1. **The Tinoc build box (`tinoc[RUN]`):** Shows the build mode (`debug`), the C backend (`builtin`, `gcc`, or `clang`), how many milliseconds the Tinoc front end took (`lex · parse · sema · codegen`), how long the C backend took (`cc`), and the total time (`ok`).
+1. **The Tinoc build box (`tinoc[RUN]`):** Shows the build mode (`debug`), the C backend (`builtin`), how many milliseconds the Tinoc front end took (`lex · parse · sema · codegen`), how long the backend took (`<jit>` in memory for `libtcc`), and the total time (`ok`).
 2. **Your program output:** The last two lines (`Hello, Tinoc!` and `Welcome to Tinoc beta-v1.0-p1.`) are printed by your code.
 
 :::note
-If you run the exact same command a second time without editing the file, Tinoc reuses the cached binary in `.tinoc/bin/` and skips the build box, printing only your program's output. Pass `--no-cache` if you want to force a fresh compile.
+**JIT vs. External C Compiler Cache:** Because `libtcc` runs in memory via JIT, it never writes a cached binary to `.tinoc/bin/`. When you use an external C compiler (`--cc gcc` or `--cc clang`), Tinoc writes the compiled binary to `.tinoc/bin/` and reuses that cache on unchanged runs (pass `--no-cache` to force a fresh compile).
 :::
 
 ### Line-by-Line Walkthrough
@@ -143,8 +143,8 @@ Exact terminal output:
 tinoc[RUN]: code/ch01/02_exit_code.tnc
   ╭─[ debug · builtin ]
   ├─ front    9.10 ms  lex · parse · sema · codegen
-  ├─ cc      50.42 ms  .tinoc/bin/02_exit_code
-  ╰─ ok      59.52 ms
+  ├─ cc       2.05 ms  <jit>
+  ╰─ ok      11.15 ms
 Step 1: program started.
 Step 2: everything worked.
 ```
@@ -161,7 +161,7 @@ One `tinoc` binary gives you the compiler, runner, formatter, test runner, packa
 | `tinoc --help` | Shows all commands and flags |
 | `tinoc new <name>` | Creates a new project folder with `tinoc.tncc` and `src/main.tnc` |
 | `tinoc init` | Adds `tinoc.tncc` to your current folder |
-| `tinoc run [file]` | Compiles (or JIT-runs) and executes a file or project |
+| `tinoc run [file]` | Compiles (or JIT-runs with `libtcc`) and executes a file or project |
 | `tinoc build [file]` | Compiles a native binary (`--debug`, `--release`, `--fast`) |
 | `tinoc check [file]` | Checks syntax and types fast without calling the C backend |
 | `tinoc emit [file]` | Prints or saves (`-o out.c`) the generated C11/C23 code |
@@ -178,8 +178,8 @@ Use `tinoc check file.tnc` while you edit. It skips C compilation and reports sy
 :::note[Try It Yourself]
 ### Warm-Up
 1. Run `tinoc --version` and `tinoc --help` and read the list of flags.
-2. Run `tinoc run code/ch01/01_hello.tnc` twice in a row. Notice how the second run uses the cache and skips the build box.
-3. Run `tinoc run --no-cache code/ch01/01_hello.tnc` and compare the output.
+2. Run `tinoc run code/ch01/01_hello.tnc` and look at the `<jit>` line from the builtin `libtcc` backend.
+3. Run `tinoc run --cc gcc code/ch01/01_hello.tnc` (or `--cc clang`) twice in a row and notice how the external compiler caches the binary in `.tinoc/bin/` on the second run.
 
 ### Practice
 4. Copy `code/ch01/01_hello.tnc` to a new file `intro.tnc` and print three lines: your name, your city, and why you are learning Tinoc.
@@ -192,7 +192,7 @@ Use `tinoc check file.tnc` while you edit. It skips C compilation and reports sy
 9. Build a release binary with `tinoc build --release code/ch01/01_hello.tnc -o hello_bin` and run `./hello_bin`.
 
 ### Challenge
-10. Run `tinoc run --cc gcc code/ch01/01_hello.tnc` (or `--cc clang`) and compare the `cc` timing in the build box against the default `builtin` (`libtcc`) backend.
-11. Try passing `-q` (`tinoc run -q --no-cache code/ch01/01_hello.tnc`) to see quiet mode in action.
+10. Compare the `cc` timing of default `builtin` (`libtcc` JIT) against `--cc gcc` (or `--cc clang`) on `code/ch01/01_hello.tnc`.
+11. Try passing `-q` (`tinoc run -q code/ch01/01_hello.tnc`) to see quiet mode hide the build box.
 12. Create a tiny program that prints a 3-line ASCII box around your name using `io.println`.
 :::

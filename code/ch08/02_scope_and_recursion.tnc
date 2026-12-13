@@ -1,0 +1,22 @@
+import std.io;
+
+proc factorial(n: u64): u64 {
+    if n <= 1 {
+        return 1;
+    }
+    return n * factorial(n - 1);
+}
+
+proc main(): i32 {
+    let x: i32 = 10;
+    {
+        // Inner block can shadow outer 'x' without changing it
+        let x: i32 = 99;
+        io.printlnf("inner x = {}", x);
+    }
+    io.printlnf("outer x = {}", x);
+
+    io.printlnf("5! = {}", factorial(5));
+    io.printlnf("10! = {}", factorial(10));
+    return 0;
+}

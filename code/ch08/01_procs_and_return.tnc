@@ -1,0 +1,25 @@
+import std.io;
+
+// Procedures can call other procedures declared later in the file.
+proc main(): i32 {
+    greet("Maya");
+    let area = rect_area(8, 5);
+    io.printlnf("area = {}", area);
+    io.printlnf("abs(-12) = {}", abs_val(-12));
+    return 0;
+}
+
+proc greet(name: str) {
+    io.printlnf("Hello, {}!", name);
+}
+
+proc rect_area(w: i32, h: i32): i32 {
+    return w * h;
+}
+
+proc abs_val(n: i32): i32 {
+    if n < 0 {
+        return -n; // early return
+    }
+    return n;
+}

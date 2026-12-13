@@ -1,0 +1,11 @@
+import std.io;
+
+proc main(): i32 {
+    let code: i32 = 1;
+    switch code {
+        1 => io.println("one");
+        1 => io.println("duplicate!"); // Compile error: duplicate switch case
+        else => io.println("other");
+    }
+    return 0;
+}

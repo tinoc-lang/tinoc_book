@@ -1,0 +1,33 @@
+import std.io;
+
+proc main(): i32 {
+    // 1. Exclusive range (0, 1, 2, 3)
+    io.print("0..4:  ");
+    for 0..4 -> i {
+        io.print(i, " ");
+    }
+    io.newline();
+
+    // 2. Inclusive range (1, 2, 3, 4, 5)
+    mut sum: i32 = 0;
+    for 1..=5 -> i {
+        sum += i;
+    }
+    io.printlnf("sum 1..=5 = {}", sum);
+
+    // 3. For-each over an array
+    let prices: [4]i32 = [10, 25, 15, 50];
+    mut total: i32 = 0;
+    for prices -> p {
+        total += p;
+    }
+    io.printlnf("total = {}", total);
+
+    // 4. C-style for loop with custom step (-2)
+    io.print("step -2: ");
+    for mut k: i32 = 8; k > 0; k -= 2 {
+        io.print(k, " ");
+    }
+    io.newline();
+    return 0;
+}

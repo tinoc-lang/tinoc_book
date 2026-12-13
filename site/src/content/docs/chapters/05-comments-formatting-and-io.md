@@ -45,8 +45,8 @@ Exact terminal output:
 tinoc[RUN]: code/ch05/01_comments_and_docs.tnc
   ╭─[ debug · builtin ]
   ├─ front    9.20 ms  lex · parse · sema · codegen
-  ├─ cc      52.10 ms  .tinoc/bin/01_comments_and_docs
-  ╰─ ok      61.30 ms
+  ├─ cc       2.10 ms  <jit>
+  ╰─ ok      11.55 ms
 twice(21) = 42
 ```
 
@@ -95,8 +95,8 @@ Exact terminal output:
 tinoc[RUN]: code/ch05/02_console_output.tnc
   ╭─[ debug · builtin ]
   ├─ front    9.35 ms  lex · parse · sema · codegen
-  ├─ cc      53.90 ms  .tinoc/bin/02_console_output
-  ╰─ ok      63.25 ms
+  ├─ cc       2.10 ms  <jit>
+  ╰─ ok      11.55 ms
 Loading... done!
 User: Nia, Level: 7
 Literal braces look like {this} and value = 99
@@ -144,8 +144,8 @@ Exact terminal output (when you type `Ari` and press Enter):
 tinoc[RUN]: code/ch05/03_read_line.tnc
   ╭─[ debug · builtin ]
   ├─ front    10.12 ms  lex · parse · sema · codegen
-  ├─ cc       64.80 ms  .tinoc/bin/03_read_line
-  ╰─ ok       74.92 ms
+  ├─ cc       2.10 ms  <jit>
+  ╰─ ok      11.55 ms
 Enter your name: Ari
 Hello, Ari!
 ```

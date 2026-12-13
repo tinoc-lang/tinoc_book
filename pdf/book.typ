@@ -18,3 +18,15 @@
 #include "generated/03-variables-constants-and-casting.typ"
 #include "generated/04-operators-and-expressions.typ"
 #include "generated/05-comments-formatting-and-io.typ"
+
+#part-page(
+  "II",
+  "Control Flow and Procedures",
+  "Decisions with if and switch, loops, procedures, references, methods, and function pointers.",
+)
+
+#include "generated/06-decisions-if-and-switch.typ"
+#include "generated/07-loops-while-loop-for.typ"
+#include "generated/08-procedures-and-scope.typ"
+#include "generated/09-value-vs-reference.typ"
+#include "generated/10-methods-and-fn-pointers.typ"

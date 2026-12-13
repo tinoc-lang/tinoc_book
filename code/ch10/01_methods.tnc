@@ -1,0 +1,36 @@
+import std.io;
+
+struct BankAccount {
+    owner: str;
+    balance: i64;
+}
+
+// Associated procedure (called on the type name)
+proc BankAccount.open(owner: str, initial: i64): BankAccount {
+    return BankAccount { .owner = owner, .balance = initial };
+}
+
+// Read-only reference receiver
+proc (self: &BankAccount) print_summary(): void {
+    io.printlnf("{}: {} cents", self.&.owner, self.&.balance);
+}
+
+// Mutable reference receiver
+proc (self: &mut BankAccount) deposit(amount: i64): void {
+    if amount > 0 {
+        self.&.balance += amount;
+    }
+}
+
+// By-value receiver (works on a copy)
+proc (self: BankAccount) is_empty(): bool {
+    return self.balance == 0;
+}
+
+proc main(): i32 {
+    mut acct = BankAccount.open("Kiran", 500);
+    acct.deposit(250);
+    acct.print_summary();
+    io.printlnf("empty? {}", acct.is_empty());
+    return 0;
+}

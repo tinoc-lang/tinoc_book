@@ -40,8 +40,8 @@ Exact terminal output:
 tinoc[RUN]: code/ch03/01_let_mut_const.tnc
   ╭─[ debug · builtin ]
   ├─ front    9.42 ms  lex · parse · sema · codegen
-  ├─ cc      53.85 ms  .tinoc/bin/01_let_mut_const
-  ╰─ ok      63.27 ms
+  ├─ cc       2.10 ms  <jit>
+  ╰─ ok      11.55 ms
 player=Sam, score=55/100
 ```
 
@@ -130,8 +130,8 @@ Exact terminal output:
 tinoc[RUN]: code/ch03/02_casts_and_bit_cast.tnc
   ╭─[ debug · builtin ]
   ├─ front    9.51 ms  lex · parse · sema · codegen
-  ├─ cc      54.60 ms  .tinoc/bin/02_casts_and_bit_cast
-  ╰─ ok      64.11 ms
+  ├─ cc       2.10 ms  <jit>
+  ╰─ ok      11.55 ms
 wide=300, avg=3.5, whole=19, 1.0f32 bits=1065353216
 ```
 

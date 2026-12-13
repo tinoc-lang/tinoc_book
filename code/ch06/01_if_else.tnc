@@ -1,0 +1,19 @@
+import std.io;
+
+proc main(): i32 {
+    let temp: i32 = 24;
+    let is_raining: bool = false;
+
+    if temp >= 30 {
+        io.println("Hot outside.");
+    } else if temp >= 20 {
+        io.println("Warm and comfortable.");
+    } else {
+        io.println("Cool outside.");
+    }
+
+    if (temp >= 20) and !is_raining {
+        io.println("Great weather for a walk.");
+    }
+    return 0;
+}

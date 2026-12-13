@@ -97,8 +97,8 @@ Exact terminal output:
 tinoc[RUN]: code/ch02/01_types_and_literals.tnc
   ╭─[ debug · builtin ]
   ├─ front    9.55 ms  lex · parse · sema · codegen
-  ├─ cc      54.10 ms  .tinoc/bin/01_types_and_literals
-  ╰─ ok      63.65 ms
+  ├─ cc       2.10 ms  <jit>
+  ╰─ ok      11.55 ms
 players=42, balance=-1500000, byte_val=255
 hex=16746496, bin=165, oct=493
 pi=3.14159, speed=12.5, ready=true, grade=A, title=Tinoc
@@ -139,8 +139,8 @@ Exact terminal output on a 64-bit CPU:
 tinoc[RUN]: code/ch02/02_sizes_in_memory.tnc
   ╭─[ debug · builtin ]
   ├─ front    9.40 ms  lex · parse · sema · codegen
-  ├─ cc      53.20 ms  .tinoc/bin/02_sizes_in_memory
-  ╰─ ok      62.60 ms
+  ├─ cc       2.10 ms  <jit>
+  ╰─ ok      11.55 ms
 bool  : 1 byte
 char  : 1 byte
 i8/u8 : 1 / 1 byte

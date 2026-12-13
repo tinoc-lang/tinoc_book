@@ -1,0 +1,30 @@
+import std.io;
+
+proc swap(a: &mut i32, b: &mut i32): void {
+    let tmp = a.&;
+    a.& = b.&;
+    b.& = tmp;
+}
+
+proc min_max(a: i32, b: i32, out_min: &mut i32, out_max: &mut i32): void {
+    if a < b {
+        out_min.& = a;
+        out_max.& = b;
+    } else {
+        out_min.& = b;
+        out_max.& = a;
+    }
+}
+
+proc main(): i32 {
+    mut left: i32 = 7;
+    mut right: i32 = 20;
+    swap(&mut left, &mut right);
+    io.printlnf("after swap: left={}, right={}", left, right);
+
+    mut lo: i32 = 0;
+    mut hi: i32 = 0;
+    min_max(42, 13, &mut lo, &mut hi);
+    io.printlnf("min={}, max={}", lo, hi);
+    return 0;
+}

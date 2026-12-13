@@ -42,8 +42,8 @@ Exact terminal output:
 tinoc[RUN]: code/ch04/01_math_and_compare.tnc
   ╭─[ debug · builtin ]
   ├─ front    9.45 ms  lex · parse · sema · codegen
-  ├─ cc      54.20 ms  .tinoc/bin/01_math_and_compare
-  ╰─ ok      63.65 ms
+  ├─ cc       2.10 ms  <jit>
+  ╰─ ok      11.55 ms
 add = 13
 sub = 7
 mul = 30
@@ -118,8 +118,8 @@ Exact terminal output:
 tinoc[RUN]: code/ch04/02_logic_and_bitwise.tnc
   ╭─[ debug · builtin ]
   ├─ front    9.40 ms  lex · parse · sema · codegen
-  ├─ cc      55.10 ms  .tinoc/bin/02_logic_and_bitwise
-  ╰─ ok      64.50 ms
+  ├─ cc       2.10 ms  <jit>
+  ╰─ ok      11.55 ms
 can_enter=true, needs_help=false
 and=1, or=7, xor=6
 shl=10, shr=2

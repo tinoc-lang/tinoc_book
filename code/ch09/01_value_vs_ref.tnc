@@ -1,0 +1,27 @@
+import std.io;
+
+proc add_one_copy(x: i32): void {
+    mut copy = x;
+    copy += 1;
+}
+
+proc add_one_ref(x: &mut i32): void {
+    x.& += 1;
+}
+
+proc show_ref(x: &i32): void {
+    io.printlnf("read-only ref sees: {}", x.&);
+}
+
+proc main(): i32 {
+    mut count: i32 = 10;
+
+    add_one_copy(count);
+    io.printlnf("after add_one_copy: {}", count);
+
+    add_one_ref(&mut count);
+    io.printlnf("after add_one_ref:  {}", count);
+
+    show_ref(&count);
+    return 0;
+}

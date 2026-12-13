@@ -7,8 +7,8 @@ Every code example in this book is a real `.tnc` file under `code/`, compiled an
 ## Book Progress (7 Parts, 35 Chapters + 4 Appendices)
 
 - **Part I: Getting Started and First Programs (Chapters 1–5)** — Complete
-- **Part II: Control Flow and Procedures (Chapters 6–10)** — Coming next
-- **Part III: Compound Data and Text (Chapters 11–15)** — Planned
+- **Part II: Control Flow and Procedures (Chapters 6–10)** — Complete
+- **Part III: Compound Data and Text (Chapters 11–15)** — Coming next
 - **Part IV: Pointers, Safety, and Error Handling (Chapters 16–20)** — Planned
 - **Part V: Generics, Compile-Time Code, and Allocators (Chapters 21–25)** — Planned
 - **Part VI: Projects, Standard Library, Tooling, and C Interop (Chapters 26–30)** — Planned

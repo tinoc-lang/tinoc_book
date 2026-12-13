@@ -1,0 +1,29 @@
+import std.io;
+
+proc day_kind(day: i32): str {
+    switch day {
+        1, 2, 3, 4, 5 => return "weekday";
+        6, 7 => return "weekend";
+        else => return "invalid";
+    }
+}
+
+proc main(): i32 {
+    io.printlnf("day 2: {}", day_kind(2));
+    io.printlnf("day 7: {}", day_kind(7));
+    io.printlnf("day 9: {}", day_kind(9));
+
+    let answer: char = 'Y';
+    switch answer {
+        'y', 'Y' => {
+            io.println("Confirmed!");
+        }
+        'n', 'N' => {
+            io.println("Cancelled.");
+        }
+        else => {
+            io.println("Unknown choice.");
+        }
+    }
+    return 0;
+}

@@ -1,0 +1,12 @@
+import std.io;
+
+proc bad_increment(x: &i32): void {
+    x.& += 1; // Compile error: cannot mutate through read-only &i32
+}
+
+proc main(): i32 {
+    let n: i32 = 5;
+    bad_increment(&n);
+    io.println(n);
+    return 0;
+}
