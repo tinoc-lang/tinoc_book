@@ -1,0 +1,34 @@
+import std.io;
+
+// Multi-pointer + explicit length (common when talking to C APIs)
+proc sum_raw(p: [*]i32, len: usize): i32 {
+    mut total: i32 = 0;
+    for mut i: usize = 0; i < len; i += 1 {
+        total += p[i];
+    }
+    return total;
+}
+
+proc scale_raw(p: [*]mut i32, len: usize, factor: i32): void {
+    for mut i: usize = 0; i < len; i += 1 {
+        p[i] *= factor;
+    }
+}
+
+proc main(): i32 {
+    mut nums: [5]i32 = [2, 4, 6, 8, 10];
+    let view: []mut i32 = nums[..];
+
+    // Obtain a mutable multi-pointer from a mutable slice
+    let mp: [*]mut i32 = view.ptr;
+    io.println("sizeof([*]i32) = ", @size_of([*]i32), " bytes");
+    io.println("sum before: ", sum_raw(mp, nums.len));
+
+    scale_raw(mp, nums.len, 3);
+    io.println("sum after:  ", sum_raw(mp, nums.len));
+
+    // Re-slice a multi-pointer back into a safe Tinoc slice
+    let tail: []i32 = mp[2..5];
+    io.println("tail len = ", tail.len, ", items = ", tail[0], ", ", tail[1], ", ", tail[2]);
+    return 0;
+}

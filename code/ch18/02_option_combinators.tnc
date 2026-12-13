@@ -1,0 +1,35 @@
+import std.io;
+import std.option.*;
+
+proc double_it(x: i32): i32 {
+    return x * 2;
+}
+
+proc is_large(x: i32): bool {
+    return x >= 20;
+}
+
+proc main(): i32 {
+    let start = Option(i32).some(15);
+
+    // Transform with map and keep only values matching filter
+    let doubled = start.map(i32, double_it);
+    let kept = doubled.filter(is_large);
+    let dropped = start.filter(is_large);
+
+    io.println("doubled & kept: ", kept.unwrap_or(0));
+    io.println("15 filtered:    ", dropped.is_none());
+
+    // Combine with or_else
+    let chosen = dropped.or_else(Option(i32).some(99));
+    io.println("or_else result: ", chosen.unwrap());
+
+    // Mutate an Option in place with replace and take
+    mut slot = Option(i32).some(10);
+    let old = slot.replace(25);
+    io.println("replaced old=", old.unwrap(), ", new=", slot.unwrap());
+
+    let taken = slot.take();
+    io.println("taken=", taken.unwrap(), ", slot is_none=", slot.is_none());
+    return 0;
+}

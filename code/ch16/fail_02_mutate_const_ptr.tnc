@@ -1,0 +1,9 @@
+import std.io;
+
+proc main(): i32 {
+    mut x: i32 = 10;
+    let p: *i32 = @cast(*i32, &x);
+    p.* = 20; // Compile error: p is a read-only raw pointer (*i32)
+    io.println(x);
+    return 0;
+}

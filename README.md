@@ -9,8 +9,8 @@ Every code example in this book is a real `.tnc` file under `code/`, compiled an
 - **Part I: Getting Started and First Programs (Chapters 1–5)** — Complete
 - **Part II: Control Flow and Procedures (Chapters 6–10)** — Complete
 - **Part III: Compound Data and Text (Chapters 11–15)** — Complete
-- **Part IV: Pointers, Safety, and Error Handling (Chapters 16–20)** — Coming next
-- **Part V: Generics, Compile-Time Code, and Allocators (Chapters 21–25)** — Planned
+- **Part IV: Pointers, Safety, and Error Handling (Chapters 16–20)** — Complete
+- **Part V: Generics, Compile-Time Code, and Allocators (Chapters 21–25)** — Coming next
 - **Part VI: Projects, Standard Library, Tooling, and C Interop (Chapters 26–30)** — Planned
 - **Part VII: Real Projects and the Tinoc Roadmap (Chapters 31–35)** — Planned
 - **Appendices A–D: Complete Language, Stdlib, CLI/`tinoc.tncc`, and Migration Reference** — Planned

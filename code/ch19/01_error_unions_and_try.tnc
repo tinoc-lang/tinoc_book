@@ -1,0 +1,42 @@
+import std.io;
+
+enum MathErr : error {
+    DivByZero,
+    NegativeInput,
+}
+
+proc safe_div(a: i32, b: i32): MathErr!i32 {
+    if b == 0 {
+        return .DivByZero;
+    }
+    return a / b;
+}
+
+proc check_positive(n: i32): MathErr!void {
+    if n < 0 {
+        return .NegativeInput;
+    }
+    return;
+}
+
+// Uses `try` to propagate any error straight back to the caller
+proc average_positive(total: i32, count: i32): MathErr!i32 {
+    try check_positive(total);
+    let avg: i32 = try safe_div(total, count);
+    return avg;
+}
+
+proc main(): i32 {
+    let ok = average_positive(100, 4) catch -> e {
+        io.println("unexpected error: ", @error_name(e));
+        return 1;
+    };
+    io.println("average_positive(100, 4) = ", ok);
+
+    let r_zero = average_positive(100, 0) catch -> e {
+        io.println("caught error: ", @error_name(e));
+        return 0;
+    };
+    io.println("unreachable: ", r_zero);
+    return 0;
+}

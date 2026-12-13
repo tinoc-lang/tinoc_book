@@ -1,0 +1,16 @@
+import std.io;
+
+enum NetErr : error {
+    Timeout,
+}
+
+proc ping(): NetErr!void {
+    return .Timeout;
+}
+
+proc main(): i32 {
+    // Compile error: fallible call must be handled with `try` or `catch`
+    ping();
+    io.println("done");
+    return 0;
+}

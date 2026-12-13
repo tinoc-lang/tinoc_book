@@ -1,0 +1,27 @@
+import std.io;
+
+proc run_steps(stop_early: bool): void {
+    io.println("open step 1");
+    defer io.println("close step 1 (runs last)");
+
+    io.println("open step 2");
+    defer io.println("close step 2 (runs first)");
+
+    if stop_early {
+        io.println("returning early!");
+        return;
+    }
+
+    io.println("open step 3");
+    defer io.println("close step 3");
+    io.println("normal work done");
+}
+
+proc main(): i32 {
+    io.println("--- Early return ---");
+    run_steps(true);
+
+    io.println("--- Full run ---");
+    run_steps(false);
+    return 0;
+}

@@ -1,0 +1,54 @@
+import std.io;
+import std.mem;
+
+enum SetupErr : error {
+    InvalidSize,
+    AuthFailed,
+}
+
+proc check_auth(ok: bool): SetupErr!void {
+    if !ok {
+        return .AuthFailed;
+    }
+    return;
+}
+
+proc create_buffer(size: usize, auth_ok: bool): SetupErr!*mut void {
+    if size == 0 {
+        return .InvalidSize;
+    }
+
+    let buf: *mut void = mem.alloc_raw(size);
+    // Runs ONLY if a later step returns an error — frees buf to prevent leaks!
+    errdefer {
+        io.println("  [errdefer] freeing buffer due to setup failure");
+        mem.free_raw(buf);
+    }
+
+    errdefer -> e {
+        io.println("  [errdefer] setup failed with: ", @error_name(e));
+    }
+
+    try check_auth(auth_ok);
+
+    // On success, errdefers do NOT run; ownership transfers to caller
+    return buf;
+}
+
+proc main(): i32 {
+    io.println("Case 1: failing setup");
+    let _b1 = create_buffer(64, false) catch -> e {
+        io.println("caller caught: ", @error_name(e));
+        io.println("Case 2: successful setup");
+        let b2 = create_buffer(64, true) catch {
+            return 1;
+        };
+        defer {
+            io.println("  [defer] caller freeing owned buffer");
+            mem.free_raw(b2);
+        }
+        io.println("caller received valid buffer!");
+        return 0;
+    };
+    return 0;
+}

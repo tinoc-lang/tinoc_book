@@ -1,0 +1,27 @@
+import std.io;
+
+struct Node {
+    value: i32;
+    next: *Node;
+}
+
+proc sum_list(head: *Node): i32 {
+    mut total: i32 = 0;
+    mut cur: *Node = head;
+    while cur != nullptr {
+        total += cur.*.value;
+        cur = cur.*.next;
+    }
+    return total;
+}
+
+proc main(): i32 {
+    // A small 3-node linked list on the stack using nullable *Node pointers
+    let n3 = Node { .value = 30, .next = nullptr };
+    let n2 = Node { .value = 20, .next = @cast(*Node, &n3) };
+    let n1 = Node { .value = 10, .next = @cast(*Node, &n2) };
+
+    io.println("list sum = ", sum_list(@cast(*Node, &n1)));
+    io.println("empty sum = ", sum_list(nullptr));
+    return 0;
+}

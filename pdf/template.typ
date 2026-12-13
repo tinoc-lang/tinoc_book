@@ -24,15 +24,19 @@
 
   set page(
     paper: "a5",
-    margin: (inside: 20mm, outside: 16mm, top: 20mm, bottom: 20mm),
+    margin: (inside: 19mm, outside: 16mm, top: 21mm, bottom: 21mm),
+    header-ascent: 35%,
+    footer-descent: 35%,
     header: context {
       if counter(page).get().first() > 2 {
-        set text(font: heading-font, size: 8pt, fill: muted)
+        set text(font: heading-font, size: 7.8pt, fill: muted)
         grid(
           columns: (1fr, auto),
+          align: (left, right),
           [#title],
           [#version],
         )
+        v(-0.4em)
         line(length: 100%, stroke: 0.4pt + code-border)
       }
     },
@@ -51,7 +55,7 @@
     lang: "en",
   )
 
-  set par(leading: 0.68em, justify: false, spacing: 1em)
+  set par(leading: 0.68em, justify: false, spacing: 0.95em)
 
   // Custom Tinoc syntax highlighting + Cascadia Code
   set raw(syntaxes: "/grammars/tinoc.sublime-syntax")
@@ -63,54 +67,72 @@
     radius: 2.5pt,
   )
 
-  show raw: set text(
+  show raw.where(block: false): set text(
     font: code-font,
-    size: 0.85em,
+    size: 0.86em,
     features: (zero: 1),
   )
 
-  show raw.where(block: true): it => block(
-    width: 100%,
-    fill: code-bg,
-    stroke: 0.6pt + code-border,
-    inset: 9pt,
-    radius: 4pt,
-    breakable: false,
-    it,
-  )
+  // Breakable code blocks so long listings flow cleanly across pages with zero overflow
+  show raw.where(block: true): it => {
+    set text(
+      font: code-font,
+      size: 7.7pt,
+      features: (zero: 1),
+    )
+    set par(leading: 0.56em)
+    block(
+      width: 100%,
+      fill: code-bg,
+      stroke: 0.6pt + code-border,
+      inset: (x: 8pt, y: 7pt),
+      radius: 4pt,
+      breakable: true,
+      above: 0.8em,
+      below: 0.9em,
+      it,
+    )
+  }
 
-  // Headings in Bricolage Grotesque
+  // Headings in Bricolage Grotesque (sticky prevents orphaned headings at page bottom)
   show heading.where(level: 1): it => {
     pagebreak(weak: true)
-    v(1.2em)
-    set text(font: heading-font, size: 19pt, weight: "bold", fill: accent)
-    it
+    v(1.1em)
+    block(sticky: true)[
+      #set text(font: heading-font, size: 18.5pt, weight: "bold", fill: accent)
+      #it
+    ]
     v(0.5em)
   }
 
   show heading.where(level: 2): it => {
-    v(1.1em)
-    set text(font: heading-font, size: 13pt, weight: "bold", fill: ink)
-    it
+    v(1.0em)
+    block(sticky: true)[
+      #set text(font: heading-font, size: 12.8pt, weight: "bold", fill: ink)
+      #it
+    ]
     v(0.25em)
   }
 
   show heading.where(level: 3): it => {
-    v(0.8em)
-    set text(font: heading-font, size: 10.8pt, weight: "semibold", fill: accent)
-    it
+    v(0.75em)
+    block(sticky: true)[
+      #set text(font: heading-font, size: 10.6pt, weight: "semibold", fill: accent)
+      #it
+    ]
     v(0.15em)
   }
 
-  // Booktabs tables (horizontal rules only)
+  // Booktabs tables (horizontal rules only, breakable across pages)
   set table(
     stroke: (x, y) => (
       top: if y == 0 { 1.2pt + ink } else if y == 1 { 0.6pt + ink } else { none },
       bottom: 0.4pt + code-border,
     ),
-    inset: (x: 7pt, y: 5pt),
+    inset: (x: 6pt, y: 4.5pt),
   )
-  show table.cell.where(y: 0): set text(font: heading-font, weight: "bold", size: 9pt)
+  show table: set text(size: 9pt)
+  show table.cell.where(y: 0): set text(font: heading-font, weight: "bold", size: 8.6pt)
 
   // Cover page
   page(header: none, footer: none)[
@@ -152,17 +174,19 @@
   ]
 }
 
-// Pedagogical callout boxes (Go Book + Beej clean style)
-#let callout(label, border-col, bg-col, breakable: false, body) = block(
+// Pedagogical callout boxes (Go Book + Beej clean style, breakable so they never overflow)
+#let callout(label, border-col, bg-col, breakable: true, body) = block(
   width: 100%,
   fill: bg-col,
   stroke: (left: 3pt + border-col, rest: 0.5pt + border-col.lighten(60%)),
-  inset: (x: 10pt, y: 8pt),
+  inset: (x: 9pt, y: 7.5pt),
   radius: 3pt,
   breakable: breakable,
+  above: 0.8em,
+  below: 0.9em,
 )[
-  #text(font: heading-font, size: 9pt, weight: "bold", fill: border-col)[#label]
-  #v(0.25em)
+  #text(font: heading-font, size: 8.8pt, weight: "bold", fill: border-col)[#label]
+  #v(0.2em)
   #body
 ]
 

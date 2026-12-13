@@ -81,7 +81,6 @@ export default defineConfig({
         },
         {
           label: 'Part IV: Pointers, Safety & Errors',
-          collapsed: true,
           items: [
             { label: '16. References and Raw Pointers', slug: 'chapters/16-references-and-raw-pointers' },
             { label: '17. Multi-Pointers and Memory Ops', slug: 'chapters/17-multi-pointers-and-memory-ops' },

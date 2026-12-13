@@ -1,0 +1,8 @@
+import std.io;
+
+proc main(): i32 {
+    // Compile error: references (&T) can never be nullptr
+    let bad: &i32 = nullptr;
+    io.println(bad.&);
+    return 0;
+}

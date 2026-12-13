@@ -1,0 +1,38 @@
+import std.io;
+
+proc bump_ref(r: &mut i32): void {
+    r.& += 10;
+}
+
+proc read_ptr(p: *i32): i32 {
+    if p == nullptr {
+        return -1;
+    }
+    return p.*;
+}
+
+proc main(): i32 {
+    mut score: i32 = 50;
+
+    // Non-null mutable reference (&mut i32): dereference with .&
+    let r: &mut i32 = &mut score;
+    bump_ref(r);
+    io.println("after bump_ref: ", score);
+
+    // Nullable raw pointer (*i32): explicit cast from &i32, dereference with .*
+    let p_valid: *i32 = @cast(*i32, &score);
+    let p_empty: *i32 = nullptr;
+
+    io.println("sizeof(&i32) = ", @size_of(&i32), " bytes");
+    io.println("sizeof(*i32) = ", @size_of(*i32), " bytes");
+    io.println("read valid ptr: ", read_ptr(p_valid));
+    io.println("read null ptr:  ", read_ptr(p_empty));
+
+    // Mutable raw pointer (*mut i32)
+    let pm: *mut i32 = @cast(*mut i32, &mut score);
+    if pm != nullptr {
+        pm.* = 99;
+    }
+    io.println("after *mut write: ", score);
+    return 0;
+}

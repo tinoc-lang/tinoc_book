@@ -42,3 +42,15 @@
 #include "generated/13-strings-bytes-and-utf8.typ"
 #include "generated/14-structs-and-data-layout.typ"
 #include "generated/15-enums-unions-and-aliases.typ"
+
+#part-page(
+  "IV",
+  "Pointers, Safety, and Error Handling",
+  "References and raw pointers, multi-pointers and std.mem, Option($T), Err!T with try and catch, and defer/errdefer.",
+)
+
+#include "generated/16-references-and-raw-pointers.typ"
+#include "generated/17-multi-pointers-and-memory-ops.typ"
+#include "generated/18-option-missing-values.typ"
+#include "generated/19-error-unions-try-and-catch.typ"
+#include "generated/20-cleanup-defer-and-errdefer.typ"

@@ -1,0 +1,30 @@
+import std.io;
+import std.mem;
+
+proc main(): i32 {
+    let src: [4]u8 = [10, 20, 30, 40];
+    mut dst: [4]u8 = [];
+    let dst_view: []mut u8 = dst[..];
+    let src_view: []u8 = src[..];
+
+    // Raw byte copy and equality check
+    mem.copy(@cast(*mut void, dst_view.ptr), @cast(*void, src_view.ptr), 4);
+    io.println("equal after copy: ", mem.eql(@cast(*void, src_view.ptr), @cast(*void, dst_view.ptr), 4));
+
+    // Fill every byte with 0xFF, then zero it back out
+    mem.set(@cast(*mut void, dst_view.ptr), 255, 4);
+    io.println("after set(255):   dst[0] = ", dst[0], ", dst[3] = ", dst[3]);
+
+    mem.zero(@cast(*mut void, dst_view.ptr), 4);
+    io.println("after zero:       dst[0] = ", dst[0], ", dst[3] = ", dst[3]);
+
+    // Generic swap and alignment helpers
+    mut a: i32 = 100;
+    mut b: i32 = 200;
+    mem.swap(&mut a, &mut b);
+    io.println("swapped: a = ", a, ", b = ", b);
+    io.println("align_up(19, 8) = ", mem.align_up(19, 8));
+    io.println("is_power_of_two(64) = ", mem.is_power_of_two(64));
+    io.println("4 KB = ", mem.kb(4), " bytes");
+    return 0;
+}

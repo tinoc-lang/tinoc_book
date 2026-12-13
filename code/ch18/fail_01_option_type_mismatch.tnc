@@ -1,0 +1,12 @@
+import std.io;
+import std.option.*;
+
+proc maybe_port(): Option(u16) {
+    // Compile error: must wrap in Option(u16).some(8080), not return raw u16
+    return 8080;
+}
+
+proc main(): i32 {
+    io.println(maybe_port().unwrap_or(80));
+    return 0;
+}

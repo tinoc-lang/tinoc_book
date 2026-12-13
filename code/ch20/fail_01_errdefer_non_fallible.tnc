@@ -1,0 +1,12 @@
+import std.io;
+
+// Compile error: errdefer can only be used inside a procedure returning an error union
+proc non_fallible(): void {
+    errdefer io.println("never valid here");
+    io.println("hello");
+}
+
+proc main(): i32 {
+    non_fallible();
+    return 0;
+}

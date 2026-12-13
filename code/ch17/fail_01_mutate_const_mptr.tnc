@@ -1,0 +1,9 @@
+import std.io;
+
+proc main(): i32 {
+    mut nums: [3]i32 = [1, 2, 3];
+    let p: [*]i32 = nums[..].ptr;
+    p[0] = 99; // Compile error: p is a read-only multi-pointer ([*]i32)
+    io.println(nums[0]);
+    return 0;
+}

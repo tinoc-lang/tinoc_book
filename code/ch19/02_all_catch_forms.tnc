@@ -1,0 +1,57 @@
+import std.io;
+
+enum ConfigErr : error {
+    MissingKey,
+    BadValue,
+}
+
+proc load_port(raw: i32): ConfigErr!i32 {
+    if raw == 0 {
+        return .MissingKey;
+    }
+    if raw < 0 {
+        return .BadValue;
+    }
+    return raw;
+}
+
+proc notify_ready(ok: bool): ConfigErr!void {
+    if !ok {
+        return .BadValue;
+    }
+    return;
+}
+
+proc default_for(e: ConfigErr): i32 {
+    switch e {
+        .MissingKey => return 8080;
+        .BadValue   => return 3000;
+    }
+}
+
+proc main(): i32 {
+    // 1. Inline fallback value
+    let p1: i32 = load_port(0) catch 80;
+    io.println("1. inline fallback:      ", p1);
+
+    // 2. Inline fallback expression with error capture
+    let p2: i32 = load_port(-5) catch -> e default_for(e);
+    io.println("2. capture expression:   ", p2);
+
+    // 3. Multi-statement catch block with capture
+    let p3: i32 = load_port(9000) catch -> e {
+        io.println("failed: ", @error_name(e));
+        return 1;
+    };
+    io.println("3. success value:        ", p3);
+
+    // 4. Handling E!void with capture
+    notify_ready(false) catch -> e {
+        io.println("4. void error handled:   ", @error_name(e));
+    };
+
+    // 5. Explicitly ignoring an E!void error
+    notify_ready(false) catch {};
+    io.println("5. ignored cleanly");
+    return 0;
+}
