@@ -1,0 +1,18 @@
+import std.io;
+
+proc main(): i32 {
+    let ascii: str = "Tinoc";
+    let cafe: str = "caf\xc3\xa9"; // UTF-8 for "café" (é is 2 bytes: 0xC3 0xA9)
+
+    io.println("sizeof(str) = ", @size_of(str), " bytes");
+    io.println("ascii = \"", ascii, "\", byte len = ", ascii.len);
+    io.println("cafe  = \"", cafe, "\", byte len = ", cafe.len);
+
+    // Direct byte indexing returns u8
+    let first_byte: u8 = ascii[0];
+    io.println("ascii[0] byte value = ", first_byte, " ('T' is 84)");
+
+    // Common escape sequences
+    io.println("Line 1\n\tTabbed line 2 with \"quotes\" and \\backslash\\");
+    return 0;
+}

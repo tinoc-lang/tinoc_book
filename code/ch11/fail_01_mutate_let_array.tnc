@@ -1,0 +1,8 @@
+import std.io;
+
+proc main(): i32 {
+    let primes: [3]i32 = [2, 3, 5];
+    primes[0] = 7; // Compile error: primes is immutable (let)
+    io.println(primes[0]);
+    return 0;
+}

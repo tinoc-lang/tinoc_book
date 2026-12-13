@@ -1,0 +1,31 @@
+import std.io;
+
+// Poor field order: 7 bytes padding after a, 7 bytes padding after c
+struct Loose {
+    a: u8;
+    b: i64;
+    c: u8;
+}
+
+// Reordered largest-to-smallest: saves 8 bytes per struct!
+struct Tight {
+    b: i64;
+    a: u8;
+    c: u8;
+}
+
+// Explicit 16-byte alignment (useful for SIMD or cache-line rules)
+#align 16
+struct AlignedVec {
+    x: f32;
+    y: f32;
+    z: f32;
+    w: f32;
+}
+
+proc main(): i32 {
+    io.println("Loose:      size = ", @size_of(Loose), " bytes, align = ", @align_of(Loose));
+    io.println("Tight:      size = ", @size_of(Tight), " bytes, align = ", @align_of(Tight));
+    io.println("AlignedVec: size = ", @size_of(AlignedVec), " bytes, align = ", @align_of(AlignedVec));
+    return 0;
+}

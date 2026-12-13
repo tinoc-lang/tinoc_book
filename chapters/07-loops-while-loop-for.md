@@ -64,7 +64,7 @@ tinoc[RUN]: code/ch07/01_while_and_loop.tnc
 In a `while` loop, make sure something inside the loop moves the condition toward `false`. If you forget `count -= 1;`, the loop will run forever (press `Ctrl+C` in your terminal to stop an infinite loop).
 :::
 
-## All Three `for` Loop Forms
+## All Three `for` Loop Forms (and the `->` Capture)
 
 Tinoc's `for` keyword covers three common patterns:
 
@@ -75,6 +75,16 @@ Tinoc's `for` keyword covers three common patterns:
    - `for items -> item { ... }` visits every element of an array ([Chapter 11](./11-fixed-arrays.md)) or slice ([Chapter 12](./12-slices-and-std-slice.md)).
 3. **C-style `for`:**
    - `for mut i = 0; i < n; i += 2 { ... }` gives you full control when you want a custom step like counting backward or skipping by 2.
+
+### What Does `-> name` Mean?
+
+The arrow **`->`** is Tinoc's **capture** syntax. In `for 0..4 -> i`, the loop produces each number (`0`, `1`, `2`, `3`) and **captures** the current value into a loop variable named `i` (which only lives inside the loop body). In `for prices -> p`, each element of `prices` is captured into `p`.
+
+You will see this same `->` capture arrow again later in the book:
+
+- Capturing an error value in `catch -> e` ([Chapter 19](./19-error-unions-try-and-catch.md)).
+- Capturing an error on cleanup in `errdefer -> e` ([Chapter 20](./20-cleanup-defer-and-errdefer.md)).
+- Capturing compile-time fields or arguments in `when for` ([Chapter 22](./22-comptime-variadics-reflection.md)).
 
 **Listing 7.2: Range, For-Each, and C-Style `for` (`code/ch07/02_for_loops.tnc`)**
 

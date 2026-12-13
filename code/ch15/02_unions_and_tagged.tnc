@@ -1,0 +1,68 @@
+import std.io;
+
+// Type aliases give domain meaning to existing types
+type Millis = u64;
+type Byte = u8;
+
+// Raw C-ABI union: all fields share the exact same memory bytes
+union RawBits {
+    as_u32: u32;
+    as_f32: f32;
+    bytes: [4]Byte;
+}
+
+// Safe tagged union pattern: enum tag + raw union inside a struct
+enum ValueKind : u8 {
+    Int,
+    Float,
+    Flag
+}
+
+union ValueData {
+    i: i64;
+    f: f64;
+    b: bool;
+}
+
+struct Value {
+    kind: ValueKind;
+    data: ValueData;
+}
+
+proc Value.from_int(n: i64): Value {
+    mut v: Value = .{ .kind = .Int };
+    v.data.i = n;
+    return v;
+}
+
+proc Value.from_float(x: f64): Value {
+    mut v: Value = .{ .kind = .Float };
+    v.data.f = x;
+    return v;
+}
+
+proc (v: Value) print_val(): void {
+    switch v.kind {
+        .Int   => io.println("Int(", v.data.i, ")");
+        .Float => io.println("Float(", v.data.f, ")");
+        .Flag  => io.println("Flag(", v.data.b, ")");
+    }
+}
+
+proc main(): i32 {
+    let timeout: Millis = 500;
+    io.println("timeout = ", timeout, " ms");
+
+    // Inspect raw bits of 1.0f32 (IEEE 754: 0x3F800000 = 1065353216)
+    mut bits: RawBits = .{};
+    bits.as_f32 = 1.0;
+    io.println("sizeof(RawBits) = ", @size_of(RawBits), " bytes");
+    io.println("1.0f32 as u32   = ", bits.as_u32);
+
+    // Safe tagged union usage
+    let v1 = Value.from_int(42);
+    let v2 = Value.from_float(3.5);
+    v1.print_val();
+    v2.print_val();
+    return 0;
+}

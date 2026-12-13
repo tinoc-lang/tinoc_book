@@ -1,0 +1,35 @@
+import std.io;
+import std.string;
+
+proc main(): i32 {
+    let raw: str = "   prefix:tinoc-v1   ";
+    let clean: str = string.trim(raw);
+    io.println("trimmed: \"", clean, "\"");
+    io.println("starts_with prefix: ", string.starts_with(clean, "prefix:"));
+    io.println("contains tinoc:     ", string.contains(clean, "tinoc"));
+
+    let stripped = string.strip_prefix(clean, "prefix:");
+    if stripped.is_some() {
+        io.println("stripped: \"", stripped.unwrap(), "\"");
+    }
+
+    // Splitting a CSV line without any heap allocation
+    let csv: str = "red,green,blue";
+    mut it = string.split(csv, ",");
+    mut idx: usize = 0;
+    while true {
+        let part = it.next();
+        if !part.is_some() {
+            break;
+        }
+        io.println("part[", idx, "] = ", part.unwrap());
+        idx += 1;
+    }
+
+    // Parsing numbers and booleans from text
+    let n: i64 = string.parse_i64("-420") catch 0;
+    let f: f64 = string.parse_f64("3.1415") catch 0.0;
+    let b: bool = string.parse_bool("true") catch false;
+    io.println("parsed: n=", n, ", f=", f, ", b=", b);
+    return 0;
+}

@@ -1,0 +1,14 @@
+import std.io;
+
+enum Color : u8 {
+    Red,
+    Green,
+    Blue
+}
+
+proc main(): i32 {
+    // Compile error: cannot assign raw integer directly to Color without cast
+    let c: Color = 1;
+    io.println(@cast(u8, c));
+    return 0;
+}

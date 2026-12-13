@@ -1,0 +1,40 @@
+import std.io;
+
+// Takes a fixed array BY VALUE (the whole array is copied)
+proc try_zero_copy(a: [3]i32): void {
+    mut local = a;
+    local[0] = 0;
+    io.println("inside copy:     ", local[0], ", ", local[1], ", ", local[2]);
+}
+
+// Takes a mutable reference to a fixed array (edits caller's array)
+proc double_in_place(a: &mut [3]i32): void {
+    for mut i: usize = 0; i < a.&.len; i += 1 {
+        a.&[i] *= 2;
+    }
+}
+
+proc main(): i32 {
+    mut nums: [3]i32 = [10, 20, 30];
+
+    try_zero_copy(nums);
+    io.println("after copy call: ", nums[0], ", ", nums[1], ", ", nums[2]);
+
+    double_in_place(&mut nums);
+    io.println("after ref call:  ", nums[0], ", ", nums[1], ", ", nums[2]);
+
+    // 2D fixed array: 2 rows, 3 columns
+    let grid: [2][3]i32 = [
+        [1, 2, 3],
+        [4, 5, 6]
+    ];
+
+    mut grid_sum: i32 = 0;
+    for mut r: usize = 0; r < 2; r += 1 {
+        for mut c: usize = 0; c < 3; c += 1 {
+            grid_sum += grid[r][c];
+        }
+    }
+    io.println("grid[1][2] = ", grid[1][2], ", sum = ", grid_sum);
+    return 0;
+}

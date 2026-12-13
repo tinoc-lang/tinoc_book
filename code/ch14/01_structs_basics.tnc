@@ -1,0 +1,57 @@
+import std.io;
+
+struct Vec2 {
+    x: f64;
+    y: f64;
+}
+
+// Associated procedure (constructor)
+proc Vec2.new(x: f64, y: f64): Vec2 {
+    return .{ .x = x, .y = y };
+}
+
+// Read-only value receiver procedure
+proc (v: Vec2) length_sq(): f64 {
+    return v.x * v.x + v.y * v.y;
+}
+
+// Mutable reference receiver procedure
+proc (v: &mut Vec2) scale(factor: f64): void {
+    v.&.x *= factor;
+    v.&.y *= factor;
+}
+
+struct Rect {
+    origin: Vec2;
+    width: f64;
+    height: f64;
+}
+
+proc (r: Rect) area(): f64 {
+    return r.width * r.height;
+}
+
+proc main(): i32 {
+    // Named struct literal
+    let a = Vec2 { .x = 3.0, .y = 4.0 };
+    io.println("a.length_sq() = ", a.length_sq());
+
+    // Partial zero-init: y defaults to 0.0
+    mut b: Vec2 = .{ .x = 5.0 };
+    io.println("b before scale = (", b.x, ", ", b.y, ")");
+    b.scale(2.0);
+    io.println("b after scale  = (", b.x, ", ", b.y, ")");
+
+    // Nested struct using Associated Procedure
+    let box = Rect {
+        .origin = Vec2.new(1.0, 2.0),
+        .width = 10.0,
+        .height = 4.5
+    };
+    io.println("box area = ", box.area());
+
+    // Full zero-init
+    let empty: Rect = .{};
+    io.println("empty width = ", empty.width, ", origin.x = ", empty.origin.x);
+    return 0;
+}

@@ -1,0 +1,52 @@
+import std.io;
+import std.slice;
+
+proc cmp_desc(a: i32, b: i32): i32 {
+    if a > b { return -1; }
+    if a < b { return 1; }
+    return 0;
+}
+
+proc print_slice(label: str, xs: []i32): void {
+    io.print(label);
+    for mut i: usize = 0; i < xs.len; i += 1 {
+        if i > 0 { io.print(", "); }
+        io.print(xs[i]);
+    }
+    io.println("");
+}
+
+proc main(): i32 {
+    mut nums: [7]i32 = [42, 7, 19, 7, 3, 99, 19];
+    let view: []mut i32 = nums[..];
+
+    slice.sort(view);
+    print_slice("sorted asc:  ", view);
+    io.println("is_sorted:   ", slice.is_sorted(view));
+    io.println("sum:         ", slice.sum(view));
+    io.println("contains 42: ", slice.contains(view, 42));
+
+    let found = slice.binary_search(view, 42);
+    if found.is_some() {
+        io.println("42 found at index ", found.unwrap());
+    }
+
+    let lo = slice.min_val(view);
+    let hi = slice.max_val(view);
+    if lo.is_some() and hi.is_some() {
+        io.println("min = ", lo.unwrap(), ", max = ", hi.unwrap());
+    }
+
+    // Remove consecutive duplicates in place
+    let unique_len: usize = slice.dedup(view);
+    print_slice("deduped:     ", nums[0..unique_len]);
+
+    // Custom sort descending using a function pointer
+    let uniq_view: []mut i32 = nums[0..unique_len];
+    slice.sort_by(uniq_view, cmp_desc);
+    print_slice("sorted desc: ", uniq_view);
+
+    slice.reverse(uniq_view);
+    print_slice("reversed:    ", uniq_view);
+    return 0;
+}

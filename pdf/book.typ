@@ -22,7 +22,7 @@
 #part-page(
   "II",
   "Control Flow and Procedures",
-  "Decisions with if and switch, loops, procedures, references, methods, and function pointers.",
+  "Decisions with if and switch, loops, procedures, references, associated and receiver procedures, and function pointers.",
 )
 
 #include "generated/06-decisions-if-and-switch.typ"
@@ -30,3 +30,15 @@
 #include "generated/08-procedures-and-scope.typ"
 #include "generated/09-value-vs-reference.typ"
 #include "generated/10-methods-and-fn-pointers.typ"
+
+#part-page(
+  "III",
+  "Compound Data and Text",
+  "Fixed arrays, slices and std.slice, strings and UTF-8, structs and memory layout, enums, unions, and type aliases.",
+)
+
+#include "generated/11-fixed-arrays.typ"
+#include "generated/12-slices-and-std-slice.typ"
+#include "generated/13-strings-bytes-and-utf8.typ"
+#include "generated/14-structs-and-data-layout.typ"
+#include "generated/15-enums-unions-and-aliases.typ"

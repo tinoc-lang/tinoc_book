@@ -1,0 +1,23 @@
+import std.io;
+
+proc main(): i32 {
+    // Explicit fixed-size array of 5 integers
+    let scores: [5]i32 = [82, 91, 76, 95, 88];
+    io.println("count: ", scores.len);
+    io.println("first: ", scores[0], ", last: ", scores[4]);
+
+    // Zero-initialized mutable array using []
+    mut temps: [4]i32 = [];
+    temps[0] = 24;
+    temps[1] = 27;
+    temps[2] = 30;
+    temps[3] = 29;
+
+    mut total: i32 = 0;
+    for mut i: usize = 0; i < temps.len; i += 1 {
+        total += temps[i];
+    }
+    io.println("temp sum: ", total);
+    io.println("temp avg: ", total / @cast(i32, temps.len));
+    return 0;
+}

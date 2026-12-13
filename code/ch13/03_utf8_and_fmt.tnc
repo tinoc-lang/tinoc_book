@@ -1,0 +1,39 @@
+import std.io;
+import std.utf8;
+import std.fmt;
+import std.collections.string as strbuf;
+
+proc main(): i32 {
+    let word: str = "caf\xc3\xa9!"; // 5 characters, 6 bytes in UTF-8
+    io.println("valid UTF-8: ", utf8.is_valid(word));
+    io.println("bytes:       ", word.len);
+
+    let count: usize = utf8.codepoint_count(word) catch 0;
+    io.println("codepoints:  ", count);
+
+    // Walk every Unicode codepoint
+    mut it = utf8.CodepointIter.init(word);
+    mut cp: u32 = 0;
+    io.print("codepoints:  ");
+    mut first: bool = true;
+    while it.next(&mut cp) {
+        if !first { io.print(", "); }
+        io.print(cp);
+        first = false;
+    }
+    io.println("");
+
+    // Format numbers and text with std.fmt (uses heap String; freed by defer)
+    mut hex_buf = strbuf.String.init();
+    defer hex_buf.deinit();
+    fmt.format_hex(&mut hex_buf, 255);
+
+    mut pi_buf = strbuf.String.init();
+    defer pi_buf.deinit();
+    fmt.format_f64_prec(&mut pi_buf, 3.1415926, 2);
+
+    mut msg = fmt.format("255 in hex = {}, pi = {}", hex_buf.as_str(), pi_buf.as_str());
+    defer msg.deinit();
+    io.println(msg.as_str());
+    return 0;
+}

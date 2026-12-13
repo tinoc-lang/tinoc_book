@@ -1,0 +1,12 @@
+import std.io;
+
+proc overwrite_first(xs: []i32): void {
+    xs[0] = 999; // Compile error: xs is a read-only slice ([]i32)
+}
+
+proc main(): i32 {
+    mut nums: [3]i32 = [1, 2, 3];
+    overwrite_first(nums[..]);
+    io.println(nums[0]);
+    return 0;
+}

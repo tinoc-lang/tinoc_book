@@ -1,0 +1,28 @@
+import std.io;
+
+enum Status : u8 {
+    Pending,
+    Running,
+    Done = 10,
+    Failed     // Automatically gets 11
+}
+
+proc describe(s: Status): str {
+    switch s {
+        .Pending => return "waiting to start";
+        .Running => return "working right now";
+        .Done    => return "finished cleanly";
+        .Failed  => return "stopped with an error";
+    }
+    return "unknown";
+}
+
+proc main(): i32 {
+    let cur: Status = .Running;
+    let err: Status = .Failed;
+
+    io.println("sizeof(Status) = ", @size_of(Status), " byte");
+    io.println("cur = ", @enum_name(cur), " (", @cast(u8, cur), "): ", describe(cur));
+    io.println("err = ", @enum_name(err), " (", @cast(u8, err), "): ", describe(err));
+    return 0;
+}

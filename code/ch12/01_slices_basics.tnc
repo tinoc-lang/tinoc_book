@@ -1,0 +1,36 @@
+import std.io;
+
+// Accepts ANY length of i32 slice (read-only view)
+proc sum_slice(xs: []i32): i32 {
+    mut total: i32 = 0;
+    for mut i: usize = 0; i < xs.len; i += 1 {
+        total += xs[i];
+    }
+    return total;
+}
+
+// Accepts a mutable slice view and adds delta to each element
+proc add_all(xs: []mut i32, delta: i32): void {
+    for mut i: usize = 0; i < xs.len; i += 1 {
+        xs[i] += delta;
+    }
+}
+
+proc main(): i32 {
+    mut data: [6]i32 = [10, 20, 30, 40, 50, 60];
+
+    io.println("sizeof([]i32) = ", @size_of([]i32), " bytes");
+    io.println("full sum:    ", sum_slice(data[..]));
+    io.println("first 3:     ", sum_slice(data[..3]));
+    io.println("middle 2..5: ", sum_slice(data[2..5]));
+    io.println("last 2:      ", sum_slice(data[4..]));
+
+    // Mutate only the middle three elements via a mutable slice
+    let mid: []mut i32 = data[1..4];
+    add_all(mid, 5);
+
+    // []mut i32 automatically coerces to read-only []i32
+    io.println("middle sum after +5: ", sum_slice(mid));
+    io.println("data[1..4] = ", data[1], ", ", data[2], ", ", data[3]);
+    return 0;
+}

@@ -1,20 +1,20 @@
 ---
-title: "10. Methods and Function Pointers"
-description: "Attach methods and associated procedures to structs, and pass procedures around as function pointers."
+title: "10. Associated Procedures, Receiver Procedures, and Function Pointers"
+description: "Attach associated and receiver procedures to structs, and pass procedures around as function pointers."
 ---
 
-# Chapter 10: Methods and Function Pointers
+# Chapter 10: Associated Procedures, Receiver Procedures, and Function Pointers
 
-Tinoc is a procedural language—it has no classes or inheritance. Still, grouping procedures with the data they work on makes code much easier to read. Tinoc gives you **methods**, **associated procedures**, and **function pointers**.
+Tinoc is a procedural language—it has no classes or inheritance. Still, grouping procedures with the data they work on makes code much easier to read. Tinoc gives you **Associated Procedures**, **Receiver Procedures** (often called methods in other languages), and **Function Pointers**.
 
-## Associated Procedures and Receiver Methods
+## Associated Procedures and Receiver Procedures
 
 We will study `struct` in full detail in [Chapter 14](./14-structs-and-data-layout.md). For now, think of a `struct` as a small bundle of named fields (like `BankAccount` holding `owner` and `balance`).
 
 In the **same module** where a type is defined, you can attach two kinds of procedures to it:
 
-- **Associated procedure:** `proc TypeName.name(args...): Ret` — called on the type name (for example `BankAccount.open(...)`).
-- **Receiver method:** `proc (self: ReceiverType) name(args...): Ret` — called on a value using dot syntax (`acct.deposit(250)`).
+- **Associated Procedure:** `proc TypeName.name(args...): Ret` — called on the type name (for example `BankAccount.open(...)`).
+- **Receiver Procedure (method):** `proc (self: ReceiverType) name(args...): Ret` — called on a value using dot syntax (`acct.deposit(250)`).
 
 Tinoc supports **five receiver forms**:
 
@@ -26,7 +26,7 @@ Tinoc supports **five receiver forms**:
 | `(self: *T)` | Read-only raw pointer ([Chapter 16](./16-references-and-raw-pointers.md)) | `self.*.field` |
 | `(self: *mut T)` | Mutable raw pointer ([Chapter 16](./16-references-and-raw-pointers.md)) | `self.*.field` |
 
-**Listing 10.1: Methods and Associated Procedures (`code/ch10/01_methods.tnc`)**
+**Listing 10.1: Associated and Receiver Procedures (`code/ch10/01_methods.tnc`)**
 
 ```tinoc
 import std.io;
@@ -41,19 +41,19 @@ proc BankAccount.open(owner: str, initial: i64): BankAccount {
     return BankAccount { .owner = owner, .balance = initial };
 }
 
-// Read-only reference receiver
+// Read-only reference receiver procedure
 proc (self: &BankAccount) print_summary(): void {
     io.printlnf("{}: {} cents", self.&.owner, self.&.balance);
 }
 
-// Mutable reference receiver
+// Mutable reference receiver procedure
 proc (self: &mut BankAccount) deposit(amount: i64): void {
     if amount > 0 {
         self.&.balance += amount;
     }
 }
 
-// By-value receiver (works on a copy)
+// By-value receiver procedure (works on a copy)
 proc (self: BankAccount) is_empty(): bool {
     return self.balance == 0;
 }
@@ -80,7 +80,7 @@ empty? false
 ```
 
 :::watch-out
-Inside a `&T` or `&mut T` method, Tinoc keeps dereferencing explicit: write **`self.&.balance`**, not `self.balance`. At the call site (`acct.deposit(250)`), Tinoc passes `&mut acct` automatically (and refuses if `acct` was declared with `let` instead of `mut`).
+Inside a `&T` or `&mut T` receiver procedure, Tinoc keeps dereferencing explicit: write **`self.&.balance`**, not `self.balance`. At the call site (`acct.deposit(250)`), Tinoc passes `&mut acct` automatically (and refuses if `acct` was declared with `let` instead of `mut`).
 :::
 
 ## Function Pointers
@@ -141,7 +141,7 @@ apply(mul, 6, 7) = 42
 Tinoc function pointers are plain non-capturing C function pointers with zero heap allocation. You can store them in structs (this is how `std.mem.Allocator` works in [Chapter 23](./23-stack-heap-and-allocators.md)) or pass them straight to C libraries ([Chapter 30](./30-c-interop-and-native-libs.md)).
 :::
 
-You have now finished **Part II**! You can branch, loop, write procedures, pass references safely, attach methods to structs, and pass function pointers. Next up is **Part III**, starting with fixed arrays in [Chapter 11](./11-fixed-arrays.md).
+You have now finished **Part II**! You can branch, loop, write procedures, pass references safely, attach associated and receiver procedures to structs, and pass function pointers. Next up is **Part III**, starting with fixed arrays in [Chapter 11](./11-fixed-arrays.md).
 
 :::try-it
 ### Warm-Up
@@ -150,7 +150,7 @@ You have now finished **Part II**! You can branch, loop, write procedures, pass 
 3. Add a `sub(a: i32, b: i32): i32` procedure to Listing 10.2 and call `apply(sub, 20, 8)`.
 
 ### Practice
-4. Add a `withdraw(amount: i64): bool` method to `BankAccount` that subtracts `amount` and returns `true` only if `amount > 0` and `amount <= self.&.balance`.
+4. Add a `withdraw(amount: i64): bool` receiver procedure to `BankAccount` that subtracts `amount` and returns `true` only if `amount > 0` and `amount <= self.&.balance`.
 5. Create a `Counter` struct with `Counter.init()`, `inc()`, `dec()`, and `value(): i32`.
 6. Create a `Rect` struct (`w: i32`, `h: i32`) with `Rect.new(w, h)`, `area(): i32`, and `scale(factor: i32)` (`&mut Rect`).
 7. Write a `run_twice(f: proc(x: i32): i32, val: i32): i32` procedure that returns `f(f(val))` and test it with `double_val`.
@@ -158,9 +158,9 @@ You have now finished **Part II**! You can branch, loop, write procedures, pass 
 ### Build It
 8. Write a `Timer` struct (`seconds: i32`) with `tick()` (adds 1), `add_minutes(m: i32)`, and `print_mm_ss()` (prints minutes and seconds using `/` and `%`).
 9. Write a `pick_op(symbol: char): proc(a: i32, b: i32): i32` procedure using `switch` ([Chapter 6](./06-decisions-if-and-switch.md)) that returns `add`, `sub`, or `mul`.
-10. Add a `transfer_to(other: &mut BankAccount, amount: i64): bool` method to `BankAccount` and test moving money between two accounts.
+10. Add a `transfer_to(other: &mut BankAccount, amount: i64): bool` receiver procedure to `BankAccount` and test moving money between two accounts.
 
 ### Challenge
-11. Store a `proc(x: i32): i32` function pointer as a field inside a `struct Transform { step: proc(x: i32): i32; }` and call it through a method.
-12. Why does Tinoc require methods to be declared in the same module as their owner struct? Think about what happens in large projects if any file could attach random methods to `i32` or `BankAccount`.
+11. Store a `proc(x: i32): i32` function pointer as a field inside a `struct Transform { step: proc(x: i32): i32; }` and call it through a receiver procedure.
+12. Why does Tinoc require receiver procedures to be declared in the same module as their owner struct? Think about what happens in large projects if any file could attach random procedures to `i32` or `BankAccount`.
 :::

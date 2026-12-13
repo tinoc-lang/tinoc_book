@@ -61,18 +61,16 @@ export default defineConfig({
         },
         {
           label: 'Part II: Control Flow & Procedures',
-          collapsed: true,
           items: [
             { label: '6. Decisions: if, else, and switch', slug: 'chapters/06-decisions-if-and-switch' },
             { label: '7. Loops: while, loop, and for', slug: 'chapters/07-loops-while-loop-for' },
             { label: '8. Procedures and Scope', slug: 'chapters/08-procedures-and-scope' },
             { label: '9. Value vs. Reference', slug: 'chapters/09-value-vs-reference' },
-            { label: '10. Methods and Function Pointers', slug: 'chapters/10-methods-and-fn-pointers' },
+            { label: '10. Associated & Receiver Procs', slug: 'chapters/10-methods-and-fn-pointers' },
           ],
         },
         {
           label: 'Part III: Compound Data & Text',
-          collapsed: true,
           items: [
             { label: '11. Fixed Arrays', slug: 'chapters/11-fixed-arrays' },
             { label: '12. Slices and std.slice', slug: 'chapters/12-slices-and-std-slice' },
