@@ -19,20 +19,22 @@ Every code example in this book is a real `.tnc` file under `code/`, compiled an
 - `grammars/` — Syntax highlighting grammars for Tinoc (`tinoc.tmLanguage.json` for web/VS Code and `tinoc.sublime-syntax` for Typst PDF).
 - `site/` — Astro Starlight web book (Newsreader + Bricolage Grotesque + Cascadia Code).
 - `pdf/` — Typst 0.15+ print/PDF book template and build entry.
-- `scripts/` — Helper scripts to test examples, sync chapters to the web site, fetch fonts, and build the PDF.
+- `scripts/` — POSIX `sh` and Python 3 scripts (tested on Linux, macOS, and Termux).
 
 ## Quick Commands
+
+All shell scripts use strict POSIX `sh`, so `sh scripts/...` and `./scripts/...` both work on Linux, macOS, and Termux.
 
 ### 1. Test Every Code Example
 
 ```bash
-./scripts/test_examples.sh
+sh scripts/test_examples.sh
 ```
 
 If `tinoc` is not in your `PATH`, pass the binary path:
 
 ```bash
-TINOC_BIN=/path/to/tinoc ./scripts/test_examples.sh
+TINOC_BIN=/path/to/tinoc sh scripts/test_examples.sh
 ```
 
 ### 2. Run the Web Book Locally
@@ -47,8 +49,14 @@ npm run dev
 ### 3. Build the PDF (Typst 0.15+)
 
 ```bash
-./scripts/fetch_fonts.sh
-./scripts/build_pdf.sh
+sh scripts/fetch_fonts.sh
+sh scripts/build_pdf.sh
+```
+
+On **Termux**, install the tools first with:
+
+```bash
+pkg install curl python typst nodejs
 ```
 
 ## License

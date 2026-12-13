@@ -1,50 +1,57 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/usr/bin/env sh
+set -eu
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 TINOC_BIN="${TINOC_BIN:-tinoc}"
-EXTRA_ARGS=()
+TINOC_STD="${TINOC_STD:-}"
 
-if [[ -n "${TINOC_STD:-}" ]]; then
-  EXTRA_ARGS+=("-std=${TINOC_STD}")
-fi
-
-if ! command -v "$TINOC_BIN" >/dev/null 2>&1 && [[ ! -x "$TINOC_BIN" ]]; then
-  echo "Error: tinoc binary not found ('$TINOC_BIN'). Set TINOC_BIN=/path/to/tinoc" >&2
+if ! command -v "$TINOC_BIN" >/dev/null 2>&1 && [ ! -x "$TINOC_BIN" ]; then
+  printf '%s\n' "Error: tinoc binary not found ('$TINOC_BIN'). Set TINOC_BIN=/path/to/tinoc" >&2
   exit 1
 fi
 
-echo "Testing Tinoc book examples with: $("$TINOC_BIN" --version)"
+printf 'Testing Tinoc book examples with: %s\n' "$("$TINOC_BIN" --version)"
 
 passed=0
 failed=0
 
-while IFS= read -r -d '' file; do
-  rel="${file#"$ROOT_DIR"/}"
-  base="$(basename "$file")"
-
-  # Files prefixed with fail_ are intentional compile-error demos ("broken code before the fix").
-  if [[ "$base" == fail_* ]]; then
-    if "$TINOC_BIN" check "${EXTRA_ARGS[@]}" "$file" >/dev/null 2>&1; then
-      echo "FAIL (expected error, but compiled): $rel"
-      failed=$((failed + 1))
-    else
-      echo "PASS (expected compile error): $rel"
-      passed=$((passed + 1))
-    fi
-    continue
-  fi
-
-  if "$TINOC_BIN" run "${EXTRA_ARGS[@]}" "$file" >/dev/null 2>&1; then
-    echo "PASS: $rel"
-    passed=$((passed + 1))
+run_tinoc() {
+  subcmd="$1"
+  target="$2"
+  if [ -n "$TINOC_STD" ]; then
+    "$TINOC_BIN" "$subcmd" "-std=$TINOC_STD" "$target"
   else
-    echo "FAIL: $rel"
-    "$TINOC_BIN" run "${EXTRA_ARGS[@]}" "$file" || true
-    failed=$((failed + 1))
+    "$TINOC_BIN" "$subcmd" "$target"
   fi
-done < <(find "$ROOT_DIR/code" -type f -name '*.tnc' -print0 | sort -z)
+}
 
-echo ""
-echo "Summary: $passed passed, $failed failed"
-[[ "$failed" -eq 0 ]]
+# Collect .tnc files in sorted order (POSIX-safe; filenames contain no newlines)
+for file in $(find "$ROOT_DIR/code" -type f -name '*.tnc' | sort); do
+  rel="${file#"$ROOT_DIR"/}"
+  base="$(basename -- "$file")"
+
+  case "$base" in
+    fail_*)
+      if run_tinoc check "$file" >/dev/null 2>&1; then
+        printf 'FAIL (expected error, but compiled): %s\n' "$rel"
+        failed=$((failed + 1))
+      else
+        printf 'PASS (expected compile error): %s\n' "$rel"
+        passed=$((passed + 1))
+      fi
+      ;;
+    *)
+      if run_tinoc run "$file" >/dev/null 2>&1; then
+        printf 'PASS: %s\n' "$rel"
+        passed=$((passed + 1))
+      else
+        printf 'FAIL: %s\n' "$rel"
+        run_tinoc run "$file" || true
+        failed=$((failed + 1))
+      fi
+      ;;
+  esac
+done
+
+printf '\nSummary: %d passed, %d failed\n' "$passed" "$failed"
+[ "$failed" -eq 0 ]

@@ -45,7 +45,12 @@ def escape_typst_inline(text: str) -> str:
 
 def md_to_typst(md_text: str, title: str) -> str:
     lines = md_text.splitlines()
-    out: list[str] = [f"= {escape_typst_inline(title)}", ""]
+    out: list[str] = [
+        '#import "../template.typ": note, pro-tip, watch-out, try-it',
+        "",
+        f"= {escape_typst_inline(title)}",
+        "",
+    ]
     i = 0
     n = len(lines)
 

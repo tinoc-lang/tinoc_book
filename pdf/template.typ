@@ -1,5 +1,10 @@
 // The Tinoc Programming Book — Typst 0.15+ Template
 // Fonts: Newsreader (serif body) + Bricolage Grotesque (headings) + Cascadia Code (code)
+// Verified against Google Fonts variable TTF family names in Typst 0.15.1 (`typst fonts --font-path pdf/fonts`).
+
+#let body-font = "Newsreader 16pt"
+#let heading-font = "Bricolage Grotesque 96pt"
+#let code-font = "Cascadia Code"
 
 #let accent = rgb("#0f766e")
 #let accent-soft = rgb("#e6f4f1")
@@ -22,7 +27,7 @@
     margin: (inside: 20mm, outside: 16mm, top: 20mm, bottom: 20mm),
     header: context {
       if counter(page).get().first() > 2 {
-        set text(font: "Bricolage Grotesque", size: 8pt, fill: muted)
+        set text(font: heading-font, size: 8pt, fill: muted)
         grid(
           columns: (1fr, auto),
           [#title],
@@ -33,14 +38,14 @@
     },
     footer: context {
       if counter(page).get().first() > 1 {
-        set text(font: "Bricolage Grotesque", size: 8.5pt, fill: muted)
+        set text(font: heading-font, size: 8.5pt, fill: muted)
         align(center)[#counter(page).display()]
       }
     },
   )
 
   set text(
-    font: "Newsreader",
+    font: body-font,
     size: 10pt,
     fill: ink,
     lang: "en",
@@ -49,7 +54,7 @@
   set par(leading: 0.68em, justify: false, spacing: 1em)
 
   // Custom Tinoc syntax highlighting + Cascadia Code
-  set raw(syntaxes: "../grammars/tinoc.sublime-syntax")
+  set raw(syntaxes: "/grammars/tinoc.sublime-syntax")
 
   show raw.where(block: false): box.with(
     fill: code-bg,
@@ -59,7 +64,7 @@
   )
 
   show raw: set text(
-    font: "Cascadia Code",
+    font: code-font,
     size: 0.85em,
     features: (zero: 1),
   )
@@ -78,21 +83,21 @@
   show heading.where(level: 1): it => {
     pagebreak(weak: true)
     v(1.2em)
-    set text(font: "Bricolage Grotesque", size: 19pt, weight: "bold", fill: accent)
+    set text(font: heading-font, size: 19pt, weight: "bold", fill: accent)
     it
     v(0.5em)
   }
 
   show heading.where(level: 2): it => {
     v(1.1em)
-    set text(font: "Bricolage Grotesque", size: 13pt, weight: "bold", fill: ink)
+    set text(font: heading-font, size: 13pt, weight: "bold", fill: ink)
     it
     v(0.25em)
   }
 
   show heading.where(level: 3): it => {
     v(0.8em)
-    set text(font: "Bricolage Grotesque", size: 10.8pt, weight: "semibold", fill: accent)
+    set text(font: heading-font, size: 10.8pt, weight: "semibold", fill: accent)
     it
     v(0.15em)
   }
@@ -105,22 +110,22 @@
     ),
     inset: (x: 7pt, y: 5pt),
   )
-  show table.cell.where(y: 0): set text(font: "Bricolage Grotesque", weight: "bold", size: 9pt)
+  show table.cell.where(y: 0): set text(font: heading-font, weight: "bold", size: 9pt)
 
   // Cover page
   page(header: none, footer: none)[
     #v(2.5cm)
-    #text(font: "Bricolage Grotesque", size: 10pt, weight: "bold", fill: accent, tracking: 0.12em)[
+    #text(font: heading-font, size: 10pt, weight: "bold", fill: accent, tracking: 0.12em)[
       TINOC EDITION #upper(version)
     ]
     #v(0.6cm)
-    #text(font: "Bricolage Grotesque", size: 28pt, weight: "extrabold", fill: ink)[#title]
+    #text(font: heading-font, size: 28pt, weight: "extrabold", fill: ink)[#title]
     #v(0.4cm)
-    #text(font: "Newsreader", size: 13pt, style: "italic", fill: muted)[#subtitle]
+    #text(font: body-font, size: 13pt, style: "italic", fill: muted)[#subtitle]
     #v(1fr)
     #line(length: 40%, stroke: 1.5pt + accent)
     #v(0.4cm)
-    #text(font: "Bricolage Grotesque", size: 10pt, fill: ink)[#author]
+    #text(font: heading-font, size: 10pt, fill: ink)[#author]
   ]
 
   // Table of contents
@@ -135,13 +140,13 @@
   page(header: none, footer: none)[
     #v(1fr)
     #align(center)[
-      #text(font: "Bricolage Grotesque", size: 11pt, weight: "bold", fill: accent, tracking: 0.14em)[
+      #text(font: heading-font, size: 11pt, weight: "bold", fill: accent, tracking: 0.14em)[
         PART #number
       ]
       #v(0.5cm)
-      #text(font: "Bricolage Grotesque", size: 22pt, weight: "bold", fill: ink)[#title]
+      #text(font: heading-font, size: 22pt, weight: "bold", fill: ink)[#title]
       #v(0.4cm)
-      #text(font: "Newsreader", size: 10.5pt, style: "italic", fill: muted)[#subtitle]
+      #text(font: body-font, size: 10.5pt, style: "italic", fill: muted)[#subtitle]
     ]
     #v(1.3fr)
   ]
@@ -156,7 +161,7 @@
   radius: 3pt,
   breakable: false,
 )[
-  #text(font: "Bricolage Grotesque", size: 9pt, weight: "bold", fill: border-col)[#label]
+  #text(font: heading-font, size: 9pt, weight: "bold", fill: border-col)[#label]
   #v(0.25em)
   #body
 ]

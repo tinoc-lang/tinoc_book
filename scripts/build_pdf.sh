@@ -1,11 +1,26 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/usr/bin/env sh
+set -eu
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-python3 "$ROOT_DIR/scripts/md_to_typst.py"
+ROOT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+
+if command -v python3 >/dev/null 2>&1; then
+  PY_BIN="python3"
+elif command -v python >/dev/null 2>&1; then
+  PY_BIN="python"
+else
+  printf '%s\n' "Error: python3 not found. Install it (e.g. 'pkg install python' on Termux)." >&2
+  exit 1
+fi
+
+if [ ! -f "$ROOT_DIR/pdf/fonts/Newsreader-Variable.ttf" ]; then
+  printf '%s\n' "Fonts not found in pdf/fonts/. Fetching them now..."
+  sh "$ROOT_DIR/scripts/fetch_fonts.sh"
+fi
+
+"$PY_BIN" "$ROOT_DIR/scripts/md_to_typst.py"
 
 if ! command -v typst >/dev/null 2>&1; then
-  echo "Error: typst not found. Install Typst 0.15+ (https://typst.app) and retry." >&2
+  printf '%s\n' "Error: typst not found. Install Typst 0.15+ (https://typst.app or 'pkg install typst' on Termux)." >&2
   exit 1
 fi
 
@@ -15,4 +30,4 @@ typst compile \
   "$ROOT_DIR/pdf/book.typ" \
   "$ROOT_DIR/pdf/tinoc-book.pdf"
 
-echo "Built: pdf/tinoc-book.pdf"
+printf '%s\n' "Built: $ROOT_DIR/pdf/tinoc-book.pdf"
