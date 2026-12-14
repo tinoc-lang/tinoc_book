@@ -78,3 +78,26 @@
 #include "generated/28-files-os-time-and-terminal.typ"
 #include "generated/29-testing-lsp-and-build-modes.typ"
 #include "generated/30-c-interop-and-native-libs.typ"
+
+#part-page(
+  "VII",
+  "Real Projects and the Tinoc Roadmap",
+  "CLI Task Manager, Fast Text and Log Analyzer, Capstone Project (engine, zero-leak tests, shipping), and the p1/p2/p3 + DDPP Roadmap.",
+)
+
+#include "generated/31-project-cli-task-manager.typ"
+#include "generated/32-project-log-analyzer.typ"
+#include "generated/33-capstone-part-1.typ"
+#include "generated/34-capstone-part-2.typ"
+#include "generated/35-tinoc-roadmap.typ"
+
+#part-page(
+  "Appendices",
+  "Complete Tinoc Reference",
+  "Language reference (keywords, operators, 33 @ builtins, 6 # tags), Standard Library index, CLI & tinoc.tncc reference, and C/C++/Go/Rust migration guide.",
+)
+
+#include "generated/appendix-a-language-reference.typ"
+#include "generated/appendix-b-stdlib-reference.typ"
+#include "generated/appendix-c-cli-and-tncc-reference.typ"
+#include "generated/appendix-d-coming-from-other-languages.typ"

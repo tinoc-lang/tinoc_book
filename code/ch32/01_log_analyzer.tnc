@@ -1,0 +1,129 @@
+import std {
+    io;
+    fs;
+    os;
+    mem;
+    path;
+    time;
+    term;
+    string;
+}
+import std.collections : HashMap;
+
+struct LogStats {
+    total_lines: usize;
+    info_count: usize;
+    warn_count: usize;
+    error_count: usize;
+    total_latency_ms: u64;
+    max_latency_ms: u64;
+}
+
+proc analyze_log(text: str, by_user: &mut HashMap(str, usize)): LogStats {
+    mut stats: LogStats = .{};
+    mut lines = string.lines(text);
+
+    loop {
+        let opt = lines.next();
+        if opt.is_none() {
+            break;
+        }
+        let line: str = string.trim(opt.unwrap());
+        if line.len == 0 {
+            continue;
+        }
+        stats.total_lines += 1;
+
+        // Format: LEVEL|USER|ENDPOINT|LATENCY_MS
+        mut fields = string.split_byte(line, '|');
+        let f_level = fields.next();
+        let f_user = fields.next();
+        let f_ep = fields.next();
+        let f_ms = fields.next();
+        if f_level.is_none() or f_user.is_none() or f_ep.is_none() or f_ms.is_none() {
+            continue;
+        }
+
+        let level: str = f_level.unwrap();
+        let user: str = f_user.unwrap();
+        let ms: u64 = string.parse_u64(f_ms.unwrap()) catch 0;
+
+        if string.eq(level, "INFO") {
+            stats.info_count += 1;
+        } else if string.eq(level, "WARN") {
+            stats.warn_count += 1;
+        } else if string.eq(level, "ERROR") {
+            stats.error_count += 1;
+        }
+
+        stats.total_latency_ms += ms;
+        if ms > stats.max_latency_ms {
+            stats.max_latency_ms = ms;
+        }
+
+        let prev: usize = by_user.&.get_or(user, 0);
+        by_user.&.put(user, prev + 1);
+    }
+    return stats;
+}
+
+proc main(): i32 {
+    mut arena = mem.Arena.create(mem.kb(64));
+    defer arena.destroy();
+
+    let log_path: str = path.join(&mut arena, os.temp_dir(), "tinoc_ch32_access.log");
+    let sample_log: str =
+        "INFO|Prathmesh|/api/books|12\n" ++
+        "INFO|Yash|/api/search|18\n" ++
+        "WARN|Avi|/api/upload|145\n" ++
+        "ERROR|Yash|/api/checkout|320\n" ++
+        "INFO|Prathmesh|/api/docs|9\n" ++
+        "WARN|Prathmesh|/api/search|95\n" ++
+        "INFO|Avi|/api/books|11\n" ++
+        "ERROR|Avi|/api/upload|410\n";
+
+    fs.write_file(log_path, sample_log) catch -> e {
+        io.eprintlnf("Write failed: {}", @error_name(e));
+        return 1;
+    };
+    defer {
+        fs.remove(log_path) catch {};
+    }
+
+    let sw = time.Stopwatch.start_new();
+    let content: str = fs.read_file(&mut arena, log_path) catch -> e {
+        io.eprintlnf("Read failed: {}", @error_name(e));
+        return 1;
+    };
+
+    mut by_user = HashMap(str, usize).init();
+    defer by_user.deinit();
+
+    let stats: LogStats = analyze_log(content, &mut by_user);
+    let elapsed_us: i64 = sw.elapsed().as_us();
+    mut avg_ms: u64 = 0;
+    if stats.total_lines > 0 {
+        avg_ms = stats.total_latency_ms / @cast(u64, stats.total_lines);
+    }
+
+    let use_color: bool = term.is_tty(io.STDOUT_FD);
+    mut c_head: str = "";
+    mut c_err: str = "";
+    mut c_rst: str = "";
+    if use_color {
+        c_head = term.BOLD;
+        c_err = term.RED;
+        c_rst = term.RESET;
+    }
+
+    io.printlnf("{}=== Tinoc Log Analyzer Report ==={}", c_head, c_rst);
+    io.printlnf("Lines scanned: {} (INFO={}, WARN={}, {}ERROR={}{})",
+        stats.total_lines, stats.info_count, stats.warn_count, c_err, stats.error_count, c_rst);
+    io.printlnf("Latency (ms):  avg={} | max={}", avg_ms, stats.max_latency_ms);
+    io.printlnf("Requests by user: Prathmesh={}, Yash={}, Avi={}",
+        by_user.get_or("Prathmesh", 0),
+        by_user.get_or("Yash", 0),
+        by_user.get_or("Avi", 0));
+    io.printlnf("Arena used: {} bytes (timed_ok={})", arena.used(), elapsed_us >= 0);
+    return 0;
+}

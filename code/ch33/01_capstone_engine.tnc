@@ -1,0 +1,36 @@
+import std {
+    io;
+    mem;
+}
+import std.collections : Vec;
+import .mod_index : NoteIndex;
+
+proc main(): i32 {
+    let heap: mem.Allocator = mem.heap_allocator();
+    mut index = NoteIndex.init_in(heap);
+    defer index.deinit();
+
+    index.add_note("Prathmesh", "compiler", "Add extern import namespace support in beta-v1.0-p1");
+    index.add_note("Yash", "perf", "Benchmark Arena scratch checkpoints vs heap");
+    index.add_note("Avi", "web", "Switch book site to lightweight Zola build");
+    index.add_note("Prathmesh", "perf", "Verify zero leaks with TrackingAllocator");
+
+    mut perf_ids = Vec(u32).init_in(heap);
+    defer perf_ids.deinit();
+    let perf_hits = index.search_tag("PERF", &mut perf_ids);
+
+    io.printlnf("Indexed {} notes | tag 'PERF' hits: {}", index.count(), perf_hits);
+    for 0..perf_ids.len() -> i {
+        let opt = index.find_by_id(perf_ids.at(i));
+        if opt.is_some() {
+            let note = opt.unwrap();
+            io.printlnf("  #{} [{}] {} — {}", note.id, note.tag.as_str(), note.author.as_str(), note.body.as_str());
+        }
+    }
+
+    mut text_ids = Vec(u32).init_in(heap);
+    defer text_ids.deinit();
+    let zola_hits = index.search_text("Zola", &mut text_ids);
+    io.printlnf("Text query 'Zola' hits: {} (note #{})", zola_hits, text_ids.at(0));
+    return 0;
+}

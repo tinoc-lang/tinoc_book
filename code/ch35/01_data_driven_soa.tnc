@@ -1,0 +1,83 @@
+import std {
+    io;
+    mem;
+    time;
+}
+
+// Array-of-Structs (AoS): each particle carries cold metadata beside hot physics fields
+struct ParticleAoS {
+    x: f64;
+    y: f64;
+    vx: f64;
+    vy: f64;
+    owner_id: u32;
+    flags: u32;
+}
+
+// Struct-of-Arrays (SoA): hot physics fields packed tightly in contiguous slices
+struct ParticlesSoA {
+    x: []mut f64;
+    y: []mut f64;
+    vx: []mut f64;
+    vy: []mut f64;
+    count: usize;
+}
+
+proc step_aos(items: []mut ParticleAoS, dt: f64): f64 {
+    mut checksum: f64 = 0.0;
+    for 0..items.len -> i {
+        items[i].x += items[i].vx * dt;
+        items[i].y += items[i].vy * dt;
+        checksum += items[i].x;
+    }
+    return checksum;
+}
+
+proc step_soa(p: &mut ParticlesSoA, dt: f64): f64 {
+    mut checksum: f64 = 0.0;
+    for 0..p.&.count -> i {
+        p.&.x[i] += p.&.vx[i] * dt;
+        p.&.y[i] += p.&.vy[i] * dt;
+        checksum += p.&.x[i];
+    }
+    return checksum;
+}
+
+proc main(): i32 {
+    const N: usize = 4096;
+    mut arena = mem.Arena.create(mem.mb(1));
+    defer arena.destroy();
+    let a: mem.Allocator = arena.allocator();
+
+    let aos: []mut ParticleAoS = a.alloc_slice(ParticleAoS, N);
+    mut soa = ParticlesSoA {
+        .x = a.alloc_slice(f64, N),
+        .y = a.alloc_slice(f64, N),
+        .vx = a.alloc_slice(f64, N),
+        .vy = a.alloc_slice(f64, N),
+        .count = N,
+    };
+
+    for 0..N -> i {
+        let f: f64 = @cast(f64, i % 100) * 0.25;
+        aos[i] = .{ .x = f, .y = f, .vx = 1.5, .vy = -0.5, .owner_id = 1, .flags = 0 };
+        soa.x[i] = f;
+        soa.y[i] = f;
+        soa.vx[i] = 1.5;
+        soa.vy[i] = -0.5;
+    }
+
+    let sw_aos = time.Stopwatch.start_new();
+    let sum_aos = step_aos(aos, 0.016);
+    let aos_us = sw_aos.elapsed().as_us();
+
+    let sw_soa = time.Stopwatch.start_new();
+    let sum_soa = step_soa(&mut soa, 0.016);
+    let soa_us = sw_soa.elapsed().as_us();
+
+    io.printlnf("Particles: {} | sizeof(ParticleAoS)={} bytes", N, @size_of(ParticleAoS));
+    io.printlnf("AoS checksum={} | SoA checksum={}", sum_aos, sum_soa);
+    io.printlnf("Both layouts timed cleanly: aos_ok={} soa_ok={} | arena={} bytes",
+        aos_us >= 0, soa_us >= 0, arena.used());
+    return 0;
+}

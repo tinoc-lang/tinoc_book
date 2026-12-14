@@ -1,0 +1,155 @@
+import std {
+    fs;
+    string;
+}
+import std.collections : Vec, String;
+
+pub enum TaskErr : error {
+    NotFound,
+    InvalidFormat,
+    IoFailed,
+}
+
+pub struct Task {
+    pub id: u32;
+    pub done: bool;
+    pub owner: String;
+    pub title: String;
+}
+
+pub proc (t: &mut Task) deinit(): void {
+    t.&.owner.deinit();
+    t.&.title.deinit();
+}
+
+pub struct TaskList {
+    pub items: Vec(Task);
+    pub next_id: u32;
+}
+
+pub proc TaskList.init(): TaskList {
+    return .{
+        .items = Vec(Task).init(),
+        .next_id = 1,
+    };
+}
+
+pub proc (list: &mut TaskList) deinit(): void {
+    let n: usize = list.&.items.len();
+    for 0..n -> i {
+        mut item: Task = list.&.items.at(i);
+        item.deinit();
+    }
+    list.&.items.deinit();
+}
+
+pub proc (list: &mut TaskList) add(owner: str, title: str): u32 {
+    let id: u32 = list.&.next_id;
+    list.&.next_id += 1;
+    list.&.items.push(Task {
+        .id = id,
+        .done = false,
+        .owner = String.from_str(owner),
+        .title = String.from_str(title),
+    });
+    return id;
+}
+
+pub proc (list: &mut TaskList) mark_done(id: u32): TaskErr!void {
+    let n: usize = list.&.items.len();
+    for 0..n -> i {
+        mut item: Task = list.&.items.at(i);
+        if item.id == id {
+            item.done = true;
+            list.&.items.set(i, item);
+            return;
+        }
+    }
+    return TaskErr.NotFound;
+}
+
+pub proc (list: &TaskList) completed_count(): usize {
+    mut count: usize = 0;
+    let n: usize = list.&.items.len();
+    for 0..n -> i {
+        if list.&.items.at(i).done {
+            count += 1;
+        }
+    }
+    return count;
+}
+
+pub proc (list: &TaskList) save_to_file(path: str): TaskErr!void {
+    mut out = String.init();
+    defer out.deinit();
+
+    let n: usize = list.&.items.len();
+    for 0..n -> i {
+        let t: Task = list.&.items.at(i);
+        out.push_u64(@cast(u64, t.id));
+        out.push_byte('|');
+        if t.done {
+            out.push_byte('1');
+        } else {
+            out.push_byte('0');
+        }
+        out.push_byte('|');
+        out.push_str(t.owner.as_str());
+        out.push_byte('|');
+        out.push_str(t.title.as_str());
+        out.push_byte('\n');
+    }
+
+    fs.write_file(path, out.as_str()) catch {
+        return TaskErr.IoFailed;
+    };
+    return;
+}
+
+pub proc TaskList.load_from_file(path: str): TaskErr!TaskList {
+    mut raw: String = fs.read_to_string(path) catch {
+        return TaskErr.IoFailed;
+    };
+    defer raw.deinit();
+
+    mut list = TaskList.init();
+    errdefer list.deinit();
+
+    mut lines = string.lines(raw.as_str());
+    loop {
+        let opt_line = lines.next();
+        if opt_line.is_none() {
+            break;
+        }
+        let line: str = string.trim(opt_line.unwrap());
+        if line.len == 0 {
+            continue;
+        }
+
+        mut parts = string.split_byte(line, '|');
+        let s_id = parts.next();
+        let s_done = parts.next();
+        let s_owner = parts.next();
+        let s_title = parts.next();
+        if s_id.is_none() or s_done.is_none() or s_owner.is_none() or s_title.is_none() {
+            return TaskErr.InvalidFormat;
+        }
+
+        let id_u64: u64 = string.parse_u64(s_id.unwrap()) catch {
+            return TaskErr.InvalidFormat;
+        };
+        let id: u32 = @cast(u32, id_u64);
+        let done: bool = string.eq(s_done.unwrap(), "1");
+
+        list.items.push(Task {
+            .id = id,
+            .done = done,
+            .owner = String.from_str(s_owner.unwrap()),
+            .title = String.from_str(s_title.unwrap()),
+        });
+        if id >= list.next_id {
+            list.next_id = id + 1;
+        }
+    }
+    return list;
+}

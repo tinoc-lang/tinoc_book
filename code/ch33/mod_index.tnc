@@ -1,0 +1,95 @@
+import std {
+    mem;
+    string;
+    option;
+}
+import std.collections : Vec, String;
+
+pub struct Note {
+    pub id: u32;
+    pub author: String;
+    pub tag: String;
+    pub body: String;
+}
+
+pub proc (n: &mut Note) deinit(): void {
+    n.&.author.deinit();
+    n.&.tag.deinit();
+    n.&.body.deinit();
+}
+
+pub struct NoteIndex {
+    pub alloc: mem.Allocator;
+    pub notes: Vec(Note);
+    pub next_id: u32;
+}
+
+pub proc NoteIndex.init_in(alloc: mem.Allocator): NoteIndex {
+    return .{
+        .alloc = alloc,
+        .notes = Vec(Note).init_in(alloc),
+        .next_id = 1,
+    };
+}
+
+pub proc (idx: &mut NoteIndex) deinit(): void {
+    let n: usize = idx.&.notes.len();
+    for 0..n -> i {
+        mut note = idx.&.notes.at(i);
+        note.deinit();
+    }
+    idx.&.notes.deinit();
+}
+
+pub proc (idx: &mut NoteIndex) add_note(author: str, tag: str, body: str): u32 {
+    let id: u32 = idx.&.next_id;
+    idx.&.next_id += 1;
+    idx.&.notes.push(Note {
+        .id = id,
+        .author = String.from_str_in(idx.&.alloc, author),
+        .tag = String.from_str_in(idx.&.alloc, tag),
+        .body = String.from_str_in(idx.&.alloc, body),
+    });
+    return id;
+}
+
+pub proc (idx: &NoteIndex) count(): usize {
+    return idx.&.notes.len();
+}
+
+pub proc (idx: &NoteIndex) find_by_id(id: u32): option.Option(Note) {
+    let n: usize = idx.&.notes.len();
+    for 0..n -> i {
+        let note = idx.&.notes.at(i);
+        if note.id == id {
+            return option.Option(Note).some(note);
+        }
+    }
+    return option.Option(Note).none();
+}
+
+pub proc (idx: &NoteIndex) search_tag(tag: str, out_ids: &mut Vec(u32)): usize {
+    mut matches: usize = 0;
+    let n: usize = idx.&.notes.len();
+    for 0..n -> i {
+        let note = idx.&.notes.at(i);
+        if string.eq_ignore_ascii_case(note.tag.as_str(), tag) {
+            out_ids.&.push(note.id);
+            matches += 1;
+        }
+    }
+    return matches;
+}
+
+pub proc (idx: &NoteIndex) search_text(query: str, out_ids: &mut Vec(u32)): usize {
+    mut matches: usize = 0;
+    let n: usize = idx.&.notes.len();
+    for 0..n -> i {
+        let note = idx.&.notes.at(i);
+        if string.contains(note.body.as_str(), query) or string.contains(note.author.as_str(), query) {
+            out_ids.&.push(note.id);
+            matches += 1;
+        }
+    }
+    return matches;
+}

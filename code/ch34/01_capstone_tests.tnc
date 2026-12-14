@@ -1,0 +1,74 @@
+import std {
+    io;
+    mem;
+    testing;
+}
+import std.collections : Vec;
+import ..ch33.mod_index : NoteIndex;
+
+#test "capstone index add and search"
+proc test_index_search(): void {
+    mut tracker = mem.TrackingAllocator.init(mem.heap_allocator());
+    let ta: mem.Allocator = tracker.allocator();
+
+    mut idx = NoteIndex.init_in(ta);
+    let id1 = idx.add_note("Prathmesh", "compiler", "C11 and C23 codegen");
+    let id2 = idx.add_note("Yash", "perf", "Zero-copy str slicing");
+    let _id3 = idx.add_note("Avi", "compiler", "Zola syntax highlighting");
+
+    testing.expect_eq(idx.count(), @cast(usize, 3));
+    testing.expect_eq(id1, @cast(u32, 1));
+    testing.expect_eq(id2, @cast(u32, 2));
+
+    mut hits = Vec(u32).init_in(ta);
+    let n_comp = idx.search_tag("COMPILER", &mut hits);
+    testing.expect_eq(n_comp, @cast(usize, 2));
+    testing.expect_eq(hits.at(0), @cast(u32, 1));
+    testing.expect_eq(hits.at(1), @cast(u32, 3));
+    hits.deinit();
+
+    let found = testing.expect_some(idx.find_by_id(id2));
+    testing.expect_str_eq(found.author.as_str(), "Yash");
+    testing.expect_str_contains(found.body.as_str(), "Zero-copy");
+    testing.expect_none(idx.find_by_id(999));
+
+    idx.deinit();
+    testing.expect_false(tracker.has_leaks());
+    testing.expect_eq(tracker.leaked_bytes(), @cast(usize, 0));
+}
+
+#test "capstone text search zero leaks"
+proc test_text_search_zero_leaks(): void {
+    mut tracker = mem.TrackingAllocator.init(mem.heap_allocator());
+    let ta: mem.Allocator = tracker.allocator();
+
+    mut idx = NoteIndex.init_in(ta);
+    idx.add_note("Prathmesh", "release", "Tag beta-v1.0-p1 release");
+    idx.add_note("Avi", "docs", "Verify mobile layout");
+
+    mut out = Vec(u32).init_in(ta);
+    let hits = idx.search_text("Prathmesh", &mut out);
+    testing.expect_eq(hits, @cast(usize, 1));
+    out.deinit();
+    idx.deinit();
+
+    testing.expect_false(tracker.has_leaks());
+    testing.expect_eq(tracker.leaked_count(), @cast(usize, 0));
+}
+
+proc main(): i32 {
+    mut tracker = mem.TrackingAllocator.init(mem.heap_allocator());
+    let ta: mem.Allocator = tracker.allocator();
+
+    mut idx = NoteIndex.init_in(ta);
+    idx.add_note("Prathmesh", "release", "Ship tncnotes v1.0");
+    idx.add_note("Yash", "qa", "Run tinoc test --all");
+    let total = idx.count();
+    let peak = tracker.peak_bytes;
+    idx.deinit();
+
+    @assert(!tracker.has_leaks());
+    io.printlnf("Capstone verification passed: {} notes indexed, peak={} bytes, leaks={}",
+        total, peak, tracker.leaked_bytes());
+    return 0;
+}
