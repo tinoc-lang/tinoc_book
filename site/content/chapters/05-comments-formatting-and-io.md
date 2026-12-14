@@ -170,26 +170,32 @@ You have finished **Part I**! You now know how Tinoc compiles with `libtcc` and 
 </div>
 </aside>
 
+## Exercises
+
 <aside class="callout callout-try-it">
 <div class="callout-title">Try It Yourself</div>
 <div class="callout-body">
 
-### Warm-Up
+**Warm-Up**
+
 1. Run `code/ch05/01_comments_and_docs.tnc`, `code/ch05/02_console_output.tnc`, and `code/ch05/03_read_line.tnc`.
 2. Add a blank line between `/// Returns twice...` and `proc twice` in a copy of Listing 5.1 and run `tinoc check` to see Tinoc's doc-comment rule.
 3. Run `tinoc fmt --check code/ch05/01_comments_and_docs.tnc`.
 
-### Practice
+**Practice**
+
 4. Write a program that prints a small receipt (item, qty, price, total) using `io.printlnf`.
 5. Print a JSON-like line `{"ok": true, "code": 200}` using `io.printlnf` with `{{` and `}}`.
 6. Run `code/ch05/02_console_output.tnc` and redirect `stdout` to `/dev/null` (`tinoc run code/ch05/02_console_output.tnc >/dev/null`). Notice that the `stderr` line still shows up!
 
-### Build It
+**Build It**
+
 7. Mess up the spacing in a copy of `01_comments_and_docs.tnc`, then fix it automatically with `tinoc fmt`.
 8. Format the same file with `tinoc fmt --style classic` and compare it to `--style modern`.
 9. Modify Listing 5.3 to ask for both a name and a favorite programming language, then print a two-line summary.
 
-### Challenge
+**Challenge**
+
 10. Pipe text into Listing 5.3 from your shell (`echo "Tinoc Dev" | tinoc run code/ch05/03_read_line.tnc`) and check the output.
 11. Pipe empty input into Listing 5.3 (`tinoc run code/ch05/03_read_line.tnc </dev/null`) and watch the `else` branch print `(no input)`.
 12. Add a `//!` file doc comment and `///` procedure doc comments to a small helper file, then run `tinoc fmt` to confirm your doc comments stay cleanly aligned.

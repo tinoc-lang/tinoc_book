@@ -1,6 +1,6 @@
 +++
-title = "Chapter 30: C Interop and Native Libraries"
-description = "Call C libraries directly with extern headers, #link, #cname, #c_struct, opaque types, C callbacks, and #export."
+title = "30. C Interop and Native Libraries"
+description = "Call C libraries directly with extern headers, extern import namespaces, local headers, variadics, #link, #cname, #c_struct, #align, #export, and C callbacks."
 weight = 30
 
 [extra]
@@ -11,9 +11,9 @@ short_label = "30. C Interop and Native Libraries"
 {% raw %}
 # Chapter 30: C Interop and Native Libraries
 
-Because Tinoc compiles to standard C11 (or C23) with a clean, predictable ABI, talking to existing C libraries requires zero wrapper generators and zero runtime overhead. Whether you want `libm`, `sqlite3`, `SDL2`, or a custom C file written by a teammate, Tinoc lets you declare the C signatures and call them directly.
+Because Tinoc compiles to standard C11 (or C23) with a clean, predictable ABI, talking to existing C libraries requires zero wrapper generators and zero runtime overhead. Whether you want `libm`, `sqlite3`, `SDL2`, or a custom `.h`/`.c` helper written by a teammate, Tinoc lets you declare the C signatures and call them directly.
 
-In this chapter, we will learn Tinoc's five C-interop tags (`#link`, `#cname`, `#c_struct`, `#align`, `#export`), header-backed `extern` blocks, opaque C pointers, and passing Tinoc procedures as C callbacks.
+In this chapter, we cover Tinoc's five C-interop tags (`#link`, `#cname`, `#c_struct`, `#align`, `#export`), header-backed `extern <header.h>` and local `extern "file.h"` blocks, namespaced `extern import c { ... }`, headerless `extern` declarations, C variadics (`...`), opaque pointers, and C callbacks.
 
 ## Tinoc's Five C-Interop Tags
 
@@ -22,31 +22,31 @@ Every C boundary detail is expressed with one of five explicit tags:
 | Tag | What it does |
 |---|---|
 | `#link "lib"` | Links a native library (for example `#link "m"` passes `-lm` to the linker) |
-| `#cname "sym"` | Maps a Tinoc declaration to a different C symbol name (useful when avoiding Tinoc keywords or name collisions) |
-| `#c_struct` | Guarantees exact C ABI struct layout with no Tinoc-only reordering |
+| `#cname "sym"` | Maps a Tinoc procedure or global to a different C symbol name (avoids keyword clashes or renames C symbols) |
+| `#c_struct` | Emits C's tagged `struct Name` (or `union Name`) instead of `typedef struct ... Name;` so it matches C headers that declare `struct Foo` without a `typedef` |
 | `#align N` | Forces explicit byte alignment (`N` must be a power of 2; introduced in [Chapter 14](/chapters/14-structs-and-data-layout/)) |
-| `#export "name"` | Exports a `pub proc` with an unmangled C symbol name so C code can call into Tinoc |
+| `#export` / `#export "name"` | Exports a procedure or global (private or `pub`; disallowed only on `main`) with an unmangled C symbol name so C code can link and call it |
 
-## Header-Backed `extern` Blocks
+## C Primitive Types and Header-Backed `extern` Blocks
 
-To call C functions from a standard or installed header, wrap their declarations in `extern <header.h> { ... }` (or `extern "local.h" { ... }` for a project header).
+To call C functions from a standard or installed header, wrap their declarations in `extern <header.h> { ... }` (optionally prefixed with `pub` or `pkg` so other Tinoc modules can use them). Inside an `extern` block you can declare `proc`, `const`, `mut`, `struct`, opaque `struct Name;`, and `union` items.
 
-Tinoc maps C primitive types cleanly:
+Tinoc maps every standard C primitive type directly:
 
-- `c_int`, `c_uint`, `c_long`, `c_ulong`, `c_char` match the target platform's C ABI types.
+- `c_char`, `c_short`, `c_ushort`, `c_int`, `c_uint`, `c_long`, `c_ulong`, and `va_list` match the target platform's C ABI types.
 - `c_str` represents a null-terminated C string (`const char *`), whereas Tinoc's `str` is a length-prefixed UTF-8 slice (`{ ptr, len }`).
-- `*T` / `*mut T` map to `const T *` / `T *` (from [Chapter 16](/chapters/16-references-and-raw-pointers/)).
+- `*T` / `*mut T` and `[*]T` / `[*]mut T` map to single and multi-element C pointers (from [Chapter 16](/chapters/16-references-and-raw-pointers/) and [Chapter 17](/chapters/17-multi-pointers-and-memory-ops/)).
 
 <aside class="callout callout-note">
 <div class="callout-title">Note</div>
 <div class="callout-body">
 
-Already know C or Rust? When you compile with `--c23`, header-backed `extern <header.h>` blocks even emit C23 `static_assert` and `_Generic` signature checks against the real C header so a mismatched return or parameter type fails at compile time instead of causing silent stack corruption!
+Already know C or Rust? When you compile with `--c23`, header-backed `extern <header.h>` blocks emit C23 `static_assert` and `_Generic` signature checks against the real C header so a mismatched return or parameter type fails at compile time instead of causing silent stack corruption.
 
 </div>
 </aside>
 
-Let us call `<math.h>` and `<string.h>` directly in `code/ch30/01_c_headers_and_link.tnc`, renaming C's `sqrt` to `c_sqrt` via `#cname`:
+**Listing 30.1: System headers, `#link "m"`, and `#cname` (`code/ch30/01_c_headers_and_link.tnc`)**
 
 ```tinoc
 import std.io;
@@ -88,15 +88,184 @@ c_sqrt(81)      = 9
 strlen(Prathmesh) = 9
 ```
 
-You can also group several C headers under a namespace with `extern import c { <errno.h>; <stdlib.h>; }`, or declare headerless external symbols with `extern proc custom_fn(x: c_int): c_int;`.
+## Namespaced `extern import`, Variadics (`...`), `#align`, and Bare `#export`
 
-## Passing Tinoc Callbacks to C and Exporting to C
+When you want quick access to C headers without manually declaring every symbol up front, use a **namespaced C import block**:
 
-Many C APIs (such as `qsort`, GUI event loops, and SQLite row handlers) take a C function pointer as a callback. In Tinoc, a procedure type alias like `type CompareFn = proc(a: *void, b: *void): c_int;` (from [Chapter 10](/chapters/10-methods-and-fn-pointers/)) is directly ABI-compatible with a C function pointer!
+```tinoc
+extern import c {
+    <errno.h>;
+    <stdlib.h>;
+}
+```
 
-Meanwhile, if a C program or shared library needs to call *your* Tinoc procedure, mark it `pub` and attach `#export "c_symbol_name"`.
+You can also attach `#link "lib"` or `pub` / `pkg` visibility to an `extern import` block, and mix `<system.h>` with `"local.h"` headers inside it. Because symbols inside `extern import c` come directly from C, Tinoc requires an **explicit target type annotation** whenever you bind a value from `c.` (for example `let cur_errno: c_int = c.errno;` and `let raw_mem: *mut void = c.malloc(64);`).
 
-Let us combine `#c_struct`, C's `qsort` callback, `string.from_cstr`, and `#export` in `code/ch30/02_c_callbacks_and_export.tnc`:
+Tinoc also supports:
+- **C variadic functions (`...`)**: `proc snprintf(buf: [*]mut u8, n: usize, fmt: c_str, ...): c_int;`.
+- **C constants & globals inside `extern`**: `const EOF: c_int;` or `mut errno: c_int;`.
+- **Bare `#export`**: exports a procedure under its exact Tinoc name (without a custom string), and bridges raw C pointers back to Tinoc slices with `ptr[0..len]`.
+
+<aside class="callout callout-watch-out">
+<div class="callout-title">Watch Out</div>
+<div class="callout-body">
+
+When calling a C variadic function (`printf`, `snprintf`) with `%s`, always pass a `c_str` variable (`let p1: c_str = "Prathmesh";`), **never** a bare Tinoc `str` literal! Inside `...` variadic arguments, bare string literals keep their Tinoc `str` (`{ ptr, len }`) struct type instead of decaying to `const char *`.
+
+</div>
+</aside>
+
+**Listing 30.2: `extern import c`, variadic `snprintf`, `#align 16`, `union`, and bare `#export` (`code/ch30/03_extern_import_and_variadic.tnc`)**
+
+```tinoc
+import std {
+    io;
+    string;
+}
+
+// 1. Namespaced C header import (`extern import <ns> { ... }`)
+extern import c {
+    <errno.h>;
+    <stdlib.h>;
+}
+
+// 2. Header-backed C variadic `snprintf` + C constant `EOF`
+extern <stdio.h> {
+    const EOF: c_int;
+    proc snprintf(buf: [*]mut u8, n: usize, fmt: c_str, ...): c_int;
+}
+
+// 3. Explicit alignment (`#align 16`) and C-ABI `union`
+#align 16
+struct Vec4Aligned {
+    x: f32;
+    y: f32;
+    z: f32;
+    w: f32;
+}
+
+union IntOrFloat {
+    as_i32: i32;
+    as_f32: f32;
+}
+
+// 4. Bare `#export` (exports under its Tinoc name directly; works on non-pub procs too)
+#export
+proc tinoc_sum_ptr(ptr: [*]i32, len: usize): i32 {
+    let items: []i32 = ptr[0..len];
+    mut total: i32 = 0;
+    for items -> v {
+        total += v;
+    }
+    return total;
+}
+
+proc main(): i32 {
+    // Namespaced `extern import c` requires explicit target types
+    let raw_mem: *mut void = c.malloc(64);
+    if raw_mem != nullptr {
+        c.free(raw_mem);
+    }
+    let cur_errno: c_int = c.errno;
+
+    // Variadic C snprintf into a stack byte buffer (bind c_str for %s!)
+    mut buf: [64]u8 = [0; 64];
+    let p1: c_str = "Prathmesh";
+    let p2: c_str = "Yash";
+    let p3: c_str = "Avi";
+    let n: c_int = snprintf(@cast([*]mut u8, &raw mut buf[0]), 64, "Team: %s, %s & %s", p1, p2, p3);
+    let formatted: str = string.from_cstr(@cast([*]u8, &raw buf[0]));
+
+    let nums: [4]i32 = [10, 20, 30, 40];
+    let sum: i32 = tinoc_sum_ptr(nums[0..4].ptr, 4);
+
+    mut u: IntOrFloat = .{ .as_f32 = @cast(f32, 1.0) };
+    io.printlnf("Formatted ({} chars): {}", n, formatted);
+    io.printlnf("EOF={} | errno={} | sum={}", EOF, cur_errno, sum);
+    io.printlnf("alignof(Vec4Aligned)={} | 1.0f32 bits={}", @align_of(Vec4Aligned), u.as_i32);
+    return 0;
+}
+```
+
+Exact terminal output:
+
+```text
+tinoc[RUN]: code/ch30/03_extern_import_and_variadic.tnc
+  ╭─[ debug · builtin ]
+  ├─ front   15.27 ms  lex · parse · sema · codegen
+  ├─ cc       2.45 ms  <jit>
+  ╰─ ok      17.72 ms
+Formatted (27 chars): Team: Prathmesh, Yash & Avi
+EOF=-1 | errno=0 | sum=100
+alignof(Vec4Aligned)=16 | 1.0f32 bits=1065353216
+```
+
+## Local Quoted Headers (`extern "file.h"`) and Headerless `extern`
+
+When integrating a custom C header in your own repository, use quoted `extern "native_helper.h" { ... }` (optionally `pub extern` or `pkg extern`). If a C library defines `struct NativeBox` without a `typedef`, mark the Tinoc struct `#c_struct` so Tinoc emits `struct NativeBox` in C. For standalone C symbols without a header, use headerless `extern proc ...;`, `extern mut ...;`, or `extern const ...;`.
+
+Given `code/ch30/native_helper.h`:
+
+```c
+struct NativeBox {
+    int width;
+    int height;
+};
+
+static inline int native_box_area(struct NativeBox b) {
+    return b.width * b.height;
+}
+```
+
+**Listing 30.3: Local quoted header with `#c_struct` and headerless `extern proc` (`code/ch30/04_local_header_and_headerless.tnc`)**
+
+```tinoc
+import std.io;
+
+// Local quoted header (`extern "file.h"`) with tagged `#c_struct`
+pub extern "native_helper.h" {
+    #c_struct
+    struct NativeBox {
+        width: c_int;
+        height: c_int;
+    }
+    proc native_box_area(b: NativeBox): c_int;
+}
+
+// Headerless `extern proc` with `#cname`
+#cname "abs"
+extern proc c_abs(x: c_int): c_int;
+
+proc main(): i32 {
+    let box_val: NativeBox = .{ .width = 12, .height = 7 };
+    let area: c_int = native_box_area(box_val);
+    let dist: c_int = c_abs(-42);
+
+    io.printlnf("NativeBox 12x7 area = {}", area);
+    io.printlnf("c_abs(-42)          = {}", dist);
+    return 0;
+}
+```
+
+Exact terminal output:
+
+```text
+tinoc[RUN]: code/ch30/04_local_header_and_headerless.tnc
+  ╭─[ debug · builtin ]
+  ├─ front   14.95 ms  lex · parse · sema · codegen
+  ├─ cc       2.25 ms  <jit>
+  ╰─ ok      17.20 ms
+NativeBox 12x7 area = 84
+c_abs(-42)          = 42
+```
+
+## Passing Tinoc Callbacks to C and Named `#export`
+
+Many C APIs (such as `qsort`, GUI event loops, and SQLite row handlers) take a C function pointer as a callback. In Tinoc, a procedure type alias like `type CompareFn = proc(a: *void, b: *void): c_int;` (from [Chapter 10](/chapters/10-methods-and-fn-pointers/)) is directly ABI-compatible with a C function pointer.
+
+Meanwhile, if a C program or shared library needs to call *your* Tinoc procedure under a custom C symbol name, attach `#export "c_symbol_name"`.
+
+**Listing 30.4: Sorting with C `qsort` callback and `#export` (`code/ch30/02_c_callbacks_and_export.tnc`)**
 
 ```tinoc
 import std {
@@ -162,8 +331,6 @@ Leaderboard (sorted via C qsort):
   #3 Avi — 89 pts
 ```
 
-Look closely at how `c_str` converts back to Tinoc `str`: `string.from_cstr(@cast([*]u8, board[i].name))` wraps the null-terminated C pointer into a zero-copy Tinoc `str` slice so `io.printlnf` prints it safely.
-
 ## Opaque C Types and the Classic Value Mistake
 
 Many C libraries hide internal struct fields behind an **opaque type** — you only ever hold a pointer to it (`*mut FILE`, `*mut sqlite3`). Declare an opaque struct with a semicolon and no body:
@@ -176,7 +343,9 @@ extern <stdio.h> {
 }
 ```
 
-Because the compiler does not know the size or fields of an opaque C struct, you can pass `*FILE` and `*mut FILE`, but you can **never** allocate or construct a `FILE` by value. Look at `code/ch30/fail_01_opaque_by_value.tnc`:
+Because the compiler does not know the size or fields of an opaque C struct, you can pass `*FILE` and `*mut FILE`, but you can **never** allocate or construct a `FILE` by value.
+
+**Listing 30.5: Attempting to construct an opaque C struct by value (`code/ch30/fail_01_opaque_by_value.tnc`)**
 
 ```tinoc
 extern <stdio.h> {
@@ -191,7 +360,7 @@ proc main(): i32 {
 }
 ```
 
-Exact compiler diagnostic:
+Compiler error:
 
 ```text
 error[TYPE]: opaque struct 'FILE' cannot be used in a struct literal
@@ -214,31 +383,35 @@ Whenever you wrap a C library in Tinoc, put all raw `extern` declarations inside
 </div>
 </aside>
 
+## Exercises
+
 <aside class="callout callout-try-it">
 <div class="callout-title">Try It Yourself</div>
 <div class="callout-body">
 
-### Exercises
+**Warm-Up**
 
-### Warm-Up
 1. In `01_c_headers_and_link.tnc`, declare `ceil(x: f64): f64` and `floor(x: f64): f64` inside `extern <math.h>` and print `ceil(3.2)` and `floor(3.8)` with `io.printlnf`.
 2. Add `strcmp(a: c_str, b: c_str): c_int` to `extern <string.h>` in `01_c_headers_and_link.tnc` and compare `"Avi"` against `"Yash"`.
 3. In `02_c_callbacks_and_export.tnc`, change `cmp_desc` into `cmp_asc` so the leaderboard sorts from lowest score to highest.
 4. Run `tinoc emit code/ch30/02_c_callbacks_and_export.tnc` and search the emitted C file for `tinoc_bonus_points` to see how `#export` emits the C symbol name.
 
-### Practice
-5. Declare `extern <stdlib.h> { proc abs(n: c_int): c_int; }` with `#cname "abs"` named `c_abs` in Tinoc, and test it on `-42` and `17`.
-6. Use `extern <stdio.h>` with opaque `struct FILE`, `fopen`, `fputs`, and `fclose` (with `defer`!) to write `"Hello from C stdio!\n"` to `/tmp/tinoc_c_stdio.txt`, checking for `nullptr` before writing.
-7. Add a `#c_struct` `Vec3C { x: f32; y: f32; z: f32; }` and verify `@size_of(Vec3C) == 12` using `@assert_eq`.
+**Practice**
+
+5. Extend `extern import c` in `03_extern_import_and_variadic.tnc` to include `<ctype.h>` and call `c.toupper` with an explicit `c_int` target type.
+6. Use `extern <stdio.h>` with opaque `struct FILE`, `fopen`, `fputs`, and `fclose` (with `defer`!) to write `"Hello from C stdio!\n"` to a file inside `os.temp_dir()`, checking for `nullptr` before writing.
+7. Add a `#align 16` struct `MatRow { a: f32; b: f32; c: f32; d: f32; }` and verify `@align_of(MatRow) == 16` and `@size_of(MatRow) == 16` using `@assert_eq`.
 8. Sort an array of 6 `i32` values using C's `qsort` and print the sorted array with `io.printlnf`.
 
-### Build It
+**Build It**
+
 9. Create a tiny `mod_cmath.tnc` wrapper module that hides `extern <math.h>` and exports safe Tinoc procedures `pub proc hypotenuse(a: f64, b: f64): f64` and `pub proc safe_sqrt(x: f64): Option(f64)` (returning `Option(f64).none()` when `x < 0.0`).
 10. Write a C `snprintf` wrapper in Tinoc that formats a floating-point value into a stack `[64]u8` buffer and returns a `str` slice via `string.from_cstr`.
 11. Extend `PlayerScore` in `02_c_callbacks_and_export.tnc` so ties in `score` are broken alphabetically by `name` using C's `strcmp`.
 
-### Challenge
-12. Create a small local C file `helper.c` + `helper.h` defining `int c_checksum(const unsigned char *buf, size_t len);`, compile and link it into a Tinoc project using `tinoc.tncc` (`build.c_flags` / `extern "helper.h"`), and verify it from Tinoc.
+**Challenge**
+
+12. Add a second function `native_box_perimeter(struct NativeBox b)` to `code/ch30/native_helper.h`, declare it in `04_local_header_and_headerless.tnc`, and verify it with `@assert_eq`.
 13. Write a safe `CFile` wrapper struct in Tinoc around `*mut FILE` with Associated Procedure `CFile.open_write(path: c_str): Option(CFile)` and Receiver Procedures `.write_cstr(s: c_str): bool` and `.close(): void` that sets the inner pointer to `nullptr` to prevent double-close bugs.
 
 </div>

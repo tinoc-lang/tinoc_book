@@ -30,7 +30,19 @@ proc double_num(val: $T): $T
 }
 ```
 
-Tinoc provides built-in type predicates including `@is_int($T)`, `@is_float($T)`, `@is_struct($T)`, `@is_pointer($T)`, `@has_field($T, "name")`, and `@type_name($T)`.
+Tinoc provides a complete set of compile-time type predicates and introspection builtins:
+
+| Builtin | What it checks or returns |
+| :--- | :--- |
+| `@is_int($T)`, `@is_signed($T)`, `@is_unsigned($T)` | Integer family and signedness |
+| `@is_float($T)`, `@is_bool($T)` | Floating-point (`f32`/`f64`) and `bool` |
+| `@is_pointer($T)`, `@is_ref($T)` | Raw/multi pointer (`*T`, `[*]T`) vs. reference (`&T`) |
+| `@is_slice($T)`, `@is_array($T)` | Slice (`[]T`) vs. fixed-size array (`[N]T`) |
+| `@is_struct($T)`, `@is_union($T)`, `@is_enum($T)` | Aggregate and enum kinds |
+| `@has_field($T, "name")`, `@type_name($T)` | Field existence check and human-readable type name |
+| `@enum_name(val)` | Variant name (`str`) of an `enum` value at runtime |
+
+You can attach `where` clauses not only to `proc`, but also to generic `struct`, `enum`, `union`, and `type` declarations, and combine multiple conditions with commas (`where Numeric($T), @size_of($T) >= 4`).
 
 ### Compile-Time `when` / `else when` / `else`
 
@@ -107,9 +119,11 @@ proc print_tagged(args: ...$Args): void {
 }
 ```
 
+A variadic pack also supports **`args.len`** (the compile-time argument count), **pack forwarding** with `...args` to pass the pack straight into another variadic procedure (such as `io.println(...args)`), and an optional index capture in `when for args -> arg, idx`.
+
 ### Zero-Cost Struct Reflection (`@fields_of` & `@field`)
 
-You can also loop over every field of **any** struct at compile time using **`when for @fields_of($T) -> f`** and read each field by name with **`@field(val.&, f.name)`**! That lets you write one generic `dump_struct`, serializer, or deep-equality checker that works automatically for every struct in your project.
+You can also loop over every field of **any** struct at compile time using **`when for @fields_of($T) -> f`** (or `-> f, idx`) and read each field by name with **`@field(val.&, f.name)`**! Each compile-time field descriptor exposes `f.name` (`str`), `f.index` (`usize`), and `f.is_pub` (`bool`). That lets you write one generic `dump_struct`, serializer, or deep-equality checker that works automatically for every struct in your project.
 
 **Listing 22.2: Variadic Packs and Compile-Time Reflection (`code/ch22/02_variadics_and_reflection.tnc`)**
 
@@ -222,23 +236,27 @@ error[SEMA]: generic 'where' constraint 'Numeric($T)' not satisfied
 
 :::try-it
 **Warm-Up**
+
 1. Define `const SmallType($T): bool = @size_of($T) <= 8;` and a procedure `check_small(val: $T): void where SmallType($T)`.
 2. Write `type_report($T): void` that prints `@type_name($T)`, `@size_of($T)`, and `@align_of($T)`.
 3. Write a variadic `count_args(args: ...$Args): usize` that counts how many arguments were passed using `when for args -> _`.
 4. Call `dump_struct` from Listing 22.2 on a brand-new `struct Point { x: f64; y: f64; }` without modifying `dump_struct` at all!
 
 **Practice**
+
 5. Write `abs_val(x: $T): $T where Numeric($T)` that returns `-x` if `x < @cast($T, 0)` else `x`.
 6. Write `is_zero(val: $T): bool` using `when @is_int($T)`, `else when @is_float($T)`, and `else when $T == str` (checking `val.len == 0`).
 7. Write a variadic `sum_f64(args: ...$Args): f64` that casts each argument to `f64` and returns their sum.
 8. Use `@has_field($T, "id")` inside a `when` block to print `val.id` if a struct has an `id` field, or `"(no id)"` otherwise.
 
 **Build It**
+
 9. **Generic Struct Field Counter:** Write `field_count($T): usize` using `when for @fields_of($T) -> _` and test it on 3 different structs.
 10. **Variadic Logger with Prefix:** Write `log_line(tag: str, args: ...$Args): void` that prints `[TAG] ` followed by every argument separated by spaces.
 11. **Compile-Time Safe Cast Helper:** Write `to_u64(x: $T): u64 where @is_int($T)` that rejects floats and strings at compile time.
 
 **Challenge**
+
 12. **Generic Deep Equality:** Write `struct_eq(a: &$T, b: &$T): bool` using `when @is_struct($T)` and `when for @fields_of($T) -> f` to compare all fields recursively!
 13. **CSV Row Printer for Any Struct:** Write `print_csv_row(val: &$T): void` that prints a struct's field values separated by commas using `@fields_of($T)` and `@field`.
 :::

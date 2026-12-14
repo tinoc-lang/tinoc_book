@@ -23,6 +23,41 @@ def strip_frontmatter(text: str) -> tuple[dict[str, str], str]:
     return meta, text[end + 5 :].lstrip("\n")
 
 
+def split_md_table_row(line: str) -> list[str]:
+    """Split a GFM table row on unescaped `|` outside inline code spans."""
+    s = line.strip()
+    if s.startswith("|"):
+        s = s[1:]
+    if s.endswith("|") and not s.endswith("\\|"):
+        s = s[:-1]
+
+    cells: list[str] = []
+    buf: list[str] = []
+    in_code = False
+    i = 0
+    n = len(s)
+    while i < n:
+        ch = s[i]
+        if ch == "\\" and i + 1 < n and s[i + 1] == "|":
+            buf.append("|")
+            i += 2
+            continue
+        if ch == "`":
+            in_code = not in_code
+            buf.append(ch)
+            i += 1
+            continue
+        if ch == "|" and not in_code:
+            cells.append("".join(buf).strip())
+            buf = []
+            i += 1
+            continue
+        buf.append(ch)
+        i += 1
+    cells.append("".join(buf).strip())
+    return cells
+
+
 def escape_typst_inline(text: str) -> str:
     # 1. Protect inline code spans first so markdown transforms never touch code.
     code_spans: list[str] = []
@@ -76,6 +111,21 @@ def escape_typst_inline(text: str) -> str:
     return protected
 
 
+def emit_numbered_run(items: list[tuple[int, str]], out: list[str]) -> None:
+    """Emit a contiguous numbered list, preserving start number > 1 in Typst."""
+    if not items:
+        return
+    start_num = items[0][0]
+    if start_num == 1:
+        for _, text in items:
+            out.append(f"+ {escape_typst_inline(text)}")
+    else:
+        out.append(f"#enum(start: {start_num},")
+        for _, text in items:
+            out.append(f"  [{escape_typst_inline(text)}],")
+        out.append(")")
+
+
 def md_to_typst(md_text: str, title: str) -> str:
     lines = md_text.splitlines()
     out: list[str] = [
@@ -94,6 +144,12 @@ def md_to_typst(md_text: str, title: str) -> str:
             i += 1
             continue
 
+        if re.match(r"^\s*---\s*$", line):
+            out.append("#line(length: 100%, stroke: 0.5pt + luma(215))")
+            out.append("")
+            i += 1
+            continue
+
         m_call = re.match(r"^:::(note|pro-tip|watch-out|try-it)\s*$", line)
         if m_call:
             kind = m_call.group(1)
@@ -103,16 +159,29 @@ def md_to_typst(md_text: str, title: str) -> str:
                 body_lines.append(lines[i])
                 i += 1
             i += 1
-            rendered = []
-            for bl in body_lines:
+            rendered: list[str] = []
+            j = 0
+            bn = len(body_lines)
+            while j < bn:
+                bl = body_lines[j]
                 if bl.startswith("### "):
                     rendered.append(f"*{escape_typst_inline(bl[4:])}*")
+                    j += 1
                 elif bl.startswith("- "):
                     rendered.append(f"- {escape_typst_inline(bl[2:])}")
-                elif re.match(r"^\d+\.\s+", bl):
-                    rendered.append("+ " + escape_typst_inline(re.sub(r"^\d+\.\s+", "", bl)))
+                    j += 1
+                elif re.match(r"^(\d+)\.\s+", bl):
+                    run: list[tuple[int, str]] = []
+                    while j < bn:
+                        m_num = re.match(r"^(\d+)\.\s+(.*)$", body_lines[j])
+                        if not m_num:
+                            break
+                        run.append((int(m_num.group(1)), m_num.group(2)))
+                        j += 1
+                    emit_numbered_run(run, rendered)
                 else:
                     rendered.append(escape_typst_inline(bl))
+                    j += 1
             out.append(f"#{kind}[")
             out.extend(rendered)
             out.append("]")
@@ -161,8 +230,7 @@ def md_to_typst(md_text: str, title: str) -> str:
         if line.startswith("|") and i + 1 < n and lines[i + 1].startswith("|"):
             rows = []
             while i < n and lines[i].startswith("|"):
-                cells = [c.strip() for c in lines[i].strip().strip("|").split("|")]
-                rows.append(cells)
+                rows.append(split_md_table_row(lines[i]))
                 i += 1
             if len(rows) >= 2:
                 header = rows[0]
@@ -195,9 +263,15 @@ def md_to_typst(md_text: str, title: str) -> str:
             out.append(f"- {escape_typst_inline(line[2:])}")
             i += 1
             continue
-        if re.match(r"^\d+\.\s+", line):
-            out.append("+ " + escape_typst_inline(re.sub(r"^\d+\.\s+", "", line)))
-            i += 1
+        if re.match(r"^(\d+)\.\s+", line):
+            run = []
+            while i < n:
+                m_num = re.match(r"^(\d+)\.\s+(.*)$", lines[i])
+                if not m_num:
+                    break
+                run.append((int(m_num.group(1)), m_num.group(2)))
+                i += 1
+            emit_numbered_run(run, out)
             continue
 
         if line.strip() == "":

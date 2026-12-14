@@ -144,7 +144,7 @@ When an expression has multiple operators, Tinoc evaluates higher-priority rows 
 | 5 | `<<`, `>>` | Bit shifts |
 | 6 | `&` | Bitwise AND |
 | 7 | `^` | Bitwise XOR |
-| 8 | `|` | Bitwise OR |
+| 8 | `\|` | Bitwise OR |
 | 9 | `<`, `<=`, `>`, `>=` | Relational |
 | 10 | `==`, `!=` | Equality |
 | 11 | `and` | Logical AND |
@@ -153,25 +153,31 @@ When an expression has multiple operators, Tinoc evaluates higher-priority rows 
 
 Assignment (`=`, `+=`, etc.) is a **statement**, not an expression. That means you can never accidentally write `if x = 5` when you meant `if x == 5`. See [Appendix A](./appendix-a-language-reference.md) for the complete grammar reference.
 
+## Exercises
+
 :::try-it
-### Warm-Up
+**Warm-Up**
+
 1. Run `code/ch04/01_math_and_compare.tnc` and `code/ch04/02_logic_and_bitwise.tnc`.
 2. Predict the output of `2 + 3 * 4` vs. `(2 + 3) * 4`, then check in Tinoc.
 3. What is `17 / 5` and `17 % 5`? Verify with `io.printlnf`.
 
-### Practice
+**Practice**
+
 4. Write an expression that checks if a number `n` is even (`n % 2 == 0`) and test it on `4`, `7`, and `0`.
 5. Check whether `x` is between `10` and `20` inclusive using `and`.
 6. Check whether a year `y` is a leap year: `(y % 4 == 0 and y % 100 != 0) or (y % 400 == 0)`. Test `2000`, `1900`, `2024`, and `2026`.
 7. Start with `mut flags: u8 = 0;` and set bit 0 and bit 3 using `|=` and `<<`. Print the final value (`9`).
 
-### Build It
+**Build It**
+
 8. Given `let flags: u8 = 0b1011;`, clear bit 1 using `&= ~(1 << 1)` and print the result (`0b1001`, which is `9`).
 9. Toggle bit 2 of `mut flags: u8 = 0b0101;` twice using `^= (1 << 2)` and print after each toggle.
 10. Build a constant greeting using `const` and `++` from three separate string literals.
 11. Calculate the area and perimeter of a rectangle (`width: f64`, `height: f64`) and print both.
 
-### Challenge
+**Challenge**
+
 12. Swap two `mut` integers `a` and `b` using XOR (`a ^= b; b ^= a; a ^= b;`) and verify they swapped.
 13. Extract the red, green, and blue bytes from `let color: u32 = 0x1E_90_FF;` using `>>` and `& 0xFF`.
 14. Check whether `n` is a power of two using `(n > 0) and ((n & (n - 1)) == 0)`. Test it on `1`, `2`, `6`, `8`, and `16`.

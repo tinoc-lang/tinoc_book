@@ -1,0 +1,31 @@
+import std {
+    io;
+    math;
+    time;
+    term;
+}
+
+proc safe_divide(a: i64, b: i64): i64 {
+    return math.div_checked_i64(a, b) catch -> e {
+        io.printlnf("Caught math error: {}", @error_name(e));
+        return -1;
+    };
+}
+
+proc main(): i32 {
+    // 1. Checked arithmetic catches overflow and division by zero cleanly
+    let safe_sum: i64 = math.add_checked_i64(100, 250) catch 0;
+    let div_res: i64 = safe_divide(42, 0);
+
+    // 2. Integer/bit helpers and Duration arithmetic
+    let g: u64 = math.gcd(48, 18);
+    let p2: u64 = math.next_pow2(37);
+    let bits: u32 = math.popcount_u64(0b1011_0101);
+    let d1: time.Duration = time.Duration.from_ms(250);
+    let d2: time.Duration = d1.mul(3);
+    let sz: term.TermSize = term.term_size();
+
+    io.printlnf("safe_sum={} div_fallback={} gcd(48,18)={} next_pow2(37)={} popcount={}", safe_sum, div_res, g, p2, bits);
+    io.printlnf("250ms * 3 = {} ms | term cols={} rows={}", d2.as_ms(), sz.cols, sz.rows);
+    return 0;
+}

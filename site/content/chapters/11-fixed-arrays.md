@@ -260,23 +260,27 @@ Fixed-size arrays live on the **stack** ([Chapter 23](/chapters/23-stack-heap-an
 <div class="callout-body">
 
 **Warm-Up**
+
 1. Create a `[5]f64` array of product prices, print its `.len`, and print the first and last prices.
 2. Declare a zero-initialized `mut counts: [6]i32 = [];` and print all 6 values to confirm they start at `0`.
 3. Use `@size_of([10]u8)` and `@size_of([10]i32)` to verify that an array's byte size equals `N * @size_of(T)`.
 4. Write a loop that prints an array of 5 integers in reverse order (from index `4` down to `0`).
 
 **Practice**
+
 5. Write a procedure `min_of_five(a: [5]i32): i32` that returns the smallest value in a 5-element array.
 6. Write a procedure `clamp_all(a: &mut [5]i32, lo: i32, hi: i32): void` that replaces any element below `lo` with `lo` and any element above `hi` with `hi`.
 7. Create a `[3][3]i32` matrix and compute the sum of its main diagonal (`m[0][0] + m[1][1] + m[2][2]`).
 8. Write a procedure `count_even(a: &[6]i32): usize` that counts how many elements in the array are even without copying the array.
 
 **Build It**
+
 9. **Daily Rainfall Tracker:** Store 7 daily rainfall numbers (`[7]f64`), then print the total, average, wettest day index, and driest day index.
 10. **Matrix Transpose:** Given a `[2][3]i32` array, build and return a `[3][2]i32` array where rows and columns are swapped (`out[c][r] = in[r][c]`).
 11. **Histogram Counter:** Given a `[10]i32` array of quiz scores between `0` and `5`, fill a `[6]i32` frequency array where `freq[s]` counts how many times score `s` appeared.
 
 **Challenge**
+
 12. **In-Place Array Reverse:** Write `reverse_five(a: &mut [5]i32): void` that reverses the array in place using only one temporary `i32` variable (no second array).
 13. **Tic-Tac-Toe Row Checker:** Represent a 3×3 board as `[3][3]u8` (using `0` for empty, `1` for X, `2` for O). Write a procedure `winner(b: &[3][3]u8): u8` that checks all 3 rows, 3 columns, and 2 diagonals and returns `1`, `2`, or `0`.
 

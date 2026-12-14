@@ -13,6 +13,7 @@ Calling `alloc` and `free` one object at a time works, **but** in real systems�
 
 An **`Arena`** grabs one big chunk of memory up front (or wraps an existing slice via `Arena.from_buf(buf)`). Each allocation simply bumps an offset pointer forward—taking just a few CPU instructions!
 
+- **Fallible creation & stack backing:** Use `Arena.try_create(cap)` to handle out-of-memory errors with `MemErr!Arena`, or `Arena.from_buf(buf)` to wrap a stack slice (`owns_backing = false`, so you do not need `destroy()`). You can also expose any `Arena` as a standard `mem.Allocator` via `arena.allocator()` and check free space with `arena.remaining()`.
 - **No individual frees needed:** When the request or phase finishes, one call to `arena.destroy()` (or `arena.reset()` to reuse the memory from offset `0`) frees **thousands** of allocations instantly!
 - **Temporary scratch checkpoints (`arena.temp()`):** Need temporary working memory inside a function without wasting arena space? Call `let scratch = arena.temp();`, allocate freely, and call `scratch.end();` to rewind the arena back to the exact byte where you started!
 
@@ -75,7 +76,9 @@ Choosing the right allocator gives you huge wins with zero changes to the rest o
 | `Arena` | Heap or slice | Per-request / per-frame bulk allocations freed together |
 | `FixedBufferAllocator` | Any `[]mut u8` (even on the stack!) | Zero-heap-syscall code, embedded targets, tight budgets |
 | `PoolAllocator` | Any `[]mut u8` + fixed `block_size` | O(1) allocation & recycling of same-sized objects (nodes, bullets) |
-| `TrackingAllocator` | Wraps any parent `Allocator` | Automated tests & debugging to catch memory leaks (`has_leaks()`) |
+| `TrackingAllocator` | Wraps any parent `Allocator` | Automated tests & debugging to catch memory leaks (`has_leaks()`, `leaked_count()`, `leaked_bytes()`) |
+
+Both `FixedBufferAllocator` and `PoolAllocator` also provide `.reset()` to wipe and reuse their backing buffer in O(1) without touching the OS, and `TrackingAllocator` tracks full counters (`alloc_count`, `free_count`, `bytes_allocated`, `bytes_freed`, `peak_bytes`) alongside `has_leaks()`, `leaked_count()`, and `leaked_bytes()`.
 
 **Listing 24.2: Fixed Buffer, Pool, and Leak Tracking (`code/ch24/02_fixed_pool_tracking.tnc`)**
 
@@ -171,23 +174,27 @@ error[SEMA]: cannot call '&mut' receiver method on an immutable value
 
 :::try-it
 **Warm-Up**
+
 1. Create a 4 KB `Arena`, allocate two `i64` values with `alloc_one`, print `arena.used()` and `arena.remaining()`, and clean up with `defer arena.destroy();`.
 2. Create an `Arena` backed by a `[128]u8` stack array using `mem.Arena.from_buf(buf[..])` (no `destroy()` needed!).
 3. Run `make_squares` from [Chapter 23](./23-stack-heap-and-allocators.md) using `fba.allocator()` from a `FixedBufferAllocator`—zero heap allocations!
 4. Allocate 2 items with a `TrackingAllocator`, free only 1, and print `tracker.leaked_count()` and `tracker.leaked_bytes()`.
 
 **Practice**
+
 5. Use `arena.temp()` inside a `for` loop running 5 times, allocating 512 bytes each iteration and calling `t.end()` at the end of each iteration—confirm `arena.used()` never grows!
 6. Use `string.concat(&mut arena, "hello, ", "arena")` and `string.to_upper_ascii(&mut arena, ...)` from [Chapter 13](./13-strings-bytes-and-utf8.md) and print the result.
 7. Allocate all 8 blocks from a `PoolAllocator` (`[256]u8`, `block_size = 32`), verify `used_blocks() == 8`, free 3 of them, and allocate 3 again.
-8. Test `fba.try_alloc_slice(u8, 1000)` on a 256-byte `FixedBufferAllocator` and catch the `MemErr` to print `@error_name(e)`.
+8. Test `fba.allocator().try_alloc_slice(u8, 1000)` on a 256-byte `FixedBufferAllocator` and catch the `MemErr` to print `@error_name(e)`.
 
 **Build It**
+
 9. **Frame Allocator Loop:** Simulate 10 game frames using a single `Arena`: allocate 3 temporary arrays per frame, print `arena.used()`, and call `arena.reset()` at the end of every frame.
 10. **Leak-Checked `Vec`:** Create a `Vec(i32).init_in(ta)` ([Chapter 25](./25-standard-collections.md)) backed by a `TrackingAllocator`, push 50 integers, call `deinit()`, and assert `!tracker.has_leaks()`.
 11. **Arena String Builder:** Use `string.join(&mut arena, parts[..], " | ")` on a `[4]str` array and free everything with one `arena.destroy()`.
 
 **Challenge**
+
 12. **Nested Temp Checkpoints:** Create an outer `temp()` checkpoint, allocate 64 bytes, create an inner `temp()` checkpoint, allocate 128 bytes, end inner, verify `used()`, then end outer and verify `used()` returns to 0.
 13. **Pool-Backed Object Recycling:** Allocate and recycle 100 `struct Particle { x: f64; y: f64; vx: f64; vy: f64; }` objects (32 bytes each) through a 10-block `PoolAllocator` without ever hitting the OS heap.
 :::

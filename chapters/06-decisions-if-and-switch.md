@@ -172,24 +172,30 @@ error[SEMA]: duplicate case value in 'switch'
 **Already know Rust?** If you accidentally type `match` instead of `switch`, Tinoc catches it and reminds you to use `switch`.
 :::
 
+## Exercises
+
 :::try-it
-### Warm-Up
+**Warm-Up**
+
 1. Run `code/ch06/01_if_else.tnc` and `code/ch06/02_switch.tnc`.
 2. Change `temp` in Listing 6.1 to `10` and `35` and check which branch runs each time.
 3. Run `tinoc check code/ch06/fail_01_duplicate_case.tnc` and read the error message.
 
-### Practice
+**Practice**
+
 4. Write a program that checks an `i32` number `n` and prints `"positive"`, `"negative"`, or `"zero"`.
 5. Write a `grade(score: i32): str` procedure using `if`/`else if`: `90+` is `"A"`, `80+` is `"B"`, `70+` is `"C"`, `60+` is `"D"`, else `"F"`.
 6. Use `switch` on a month number (`1` to `12`) to return how many days it has (`31`, `30`, or `28`, and `0` for `else`).
 7. Use `switch` on a `char` operator (`'+'`, `'-'`, `'*'`, `'/'`) to perform math on two `i32` numbers.
 
-### Build It
+**Build It**
+
 8. Write an HTTP status helper using `switch`: `200` -> `"OK"`, `201` -> `"Created"`, `400` -> `"Bad Request"`, `404` -> `"Not Found"`, `500` -> `"Server Error"`, `else` -> `"Other"`.
 9. Write a ticket-price program: children under 12 pay `5`, seniors 65+ pay `7`, students (`is_student: bool`) pay `8`, everyone else pays `12`.
 10. Combine `io.read_line()` ([Chapter 5](./05-comments-formatting-and-io.md)) with `string.parse_i64` ([Chapter 13](./13-strings-bytes-and-utf8.md)) and `if`/`else` to tell the user if the number they typed is even or odd.
 
-### Challenge
+**Challenge**
+
 11. Try writing `switch` on a `str` variable and read the exact compiler error explaining which types `switch` supports.
 12. Put an `else =>` arm *before* another case in a `switch` and check how Tinoc reports it.
 :::

@@ -215,8 +215,6 @@ error[SEMA]: 'errdefer' can only be used inside a procedure returning an error u
   ╰─
 ```
 
----
-
 With Part IV complete, you now master Tinoc's entire safety and cleanup toolkit: `&T`, `*T`, `[*]T`, `Option($T)`, `Err!T`, `try`, `catch`, `defer`, and `errdefer`. In **Part V** ([Chapter 21](/chapters/21-generic-procedures-and-types/)), we unlock **Generics, Compile-Time Code, and Explicit Allocators**!
 
 ## Exercises
@@ -226,23 +224,27 @@ With Part IV complete, you now master Tinoc's entire safety and cleanup toolkit:
 <div class="callout-body">
 
 **Warm-Up**
+
 1. Write a procedure with three `defer io.println(...)` lines (`"A"`, `"B"`, `"C"`) and verify they print in `"C"`, `"B"`, `"A"` order.
 2. Put a `defer` inside an `if true { ... }` block and verify it runs when the `if` block ends—*before* the rest of the procedure!
 3. Put a `defer` inside a `for` loop running 3 times and observe it running at the end of **each** iteration.
 4. Allocate 128 bytes with `mem.alloc_raw(128)` and pair it immediately with `defer mem.free_raw(p);`.
 
 **Practice**
+
 5. Write a fallible procedure `load_two(fail_second: bool): SetupErr!i32` that logs `"init 1"` (with `errdefer io.println("rollback 1")`) and `"init 2"` (with `errdefer io.println("rollback 2")`), then test both `true` and `false`.
 6. Combine `defer` and `errdefer` in the same fallible procedure and trace the exact order they print on failure vs. success.
 7. Write a procedure that uses `errdefer -> e` to print `@error_name(e)` whenever any of 3 `try` calls fail.
 8. Wrap a `String` from `std.collections.string` ([Chapter 13](/chapters/13-strings-bytes-and-utf8/)) with `defer s.deinit();` and push two strings into it.
 
 **Build It**
+
 9. **Scoped Timer Logger:** Write a procedure `work(n: i32): void` that prints `"enter work"` and immediately schedules `defer io.println("exit work")`, with 3 different early-return branches—confirm `"exit work"` prints on every single branch.
 10. **Two-Buffer Transaction:** Write `alloc_pair(fail_mid: bool): SetupErr!void` that allocates `buf_a` with `errdefer mem.free_raw(buf_a)`, checks `fail_mid`, allocates `buf_b` with `errdefer mem.free_raw(buf_b)`, and frees both on success with `defer`.
 11. **Temporary State Restorer:** Pass `mut debug_mode: bool` by `&mut bool`, set it to `true` inside a procedure, and use `defer` to restore its previous value automatically on exit.
 
 **Challenge**
+
 12. **Nested Scope Trace:** Write a procedure with outer, middle, and inner `{ ... }` blocks—each registering a `defer`—and predict the exact output before running it.
 13. **Simulated File Copy:** Write `copy_mock(src_ok: bool, dst_ok: bool, write_ok: bool): SetupErr!void` using `defer` to close opened handles and `errdefer` to delete the partial destination file only if writing fails.
 

@@ -1,0 +1,25 @@
+import std.io;
+
+// Local quoted header (`extern "file.h"`) with tagged `#c_struct`
+pub extern "native_helper.h" {
+    #c_struct
+    struct NativeBox {
+        width: c_int;
+        height: c_int;
+    }
+    proc native_box_area(b: NativeBox): c_int;
+}
+
+// Headerless `extern proc` with `#cname`
+#cname "abs"
+extern proc c_abs(x: c_int): c_int;
+
+proc main(): i32 {
+    let box_val: NativeBox = .{ .width = 12, .height = 7 };
+    let area: c_int = native_box_area(box_val);
+    let dist: c_int = c_abs(-42);
+
+    io.printlnf("NativeBox 12x7 area = {}", area);
+    io.printlnf("c_abs(-42)          = {}", dist);
+    return 0;
+}

@@ -23,7 +23,7 @@ import std.collections : Vec, String, HashMap, HashSet, Deque;
 | `BitSet` | Compact bit array (64-bit words) | Dense boolean flags and integer sets |
 | `StrPool` | Arena-backed string interner (`u32` IDs) | Deduplicating repeated strings in compilers/parsers |
 
-Every collection follows the same clean lifecycle: **`.init()`** (or `.with_capacity(n)` / `.init_in(alloc)` where supported) paired immediately with **`defer x.deinit();`**.
+Every collection follows the same clean lifecycle: **`.init()`** (or `.with_capacity(n)`, plus **`.init_in(alloc)`** on `Vec` and `String` when you want a custom allocator like `TrackingAllocator` or `Arena`) paired immediately with **`defer x.deinit();`**.
 
 ## `Vec($T)` and `String`
 
@@ -148,6 +148,13 @@ set a len=3, intersect len=2, has 3=true
 deque front=10, back=30, left=1
 ```
 
+## `BitSet` and `StrPool`
+
+When you need compact bit flags or fast string deduplication, `std.collections` includes two more focused tools:
+
+- **`BitSet`:** Store thousands of boolean flags in packed 64-bit words. Create with `BitSet.init(num_bits)` + `defer bs.deinit();`, then use `.set(i)`, `.clear(i)`, `.toggle(i)`, `.test(i)`, `.count()`, and bitwise `.union_with(&other)` / `.intersect_with(&other)`.
+- **`StrPool`:** Intern repeated strings into an internal arena so each unique string gets a compact `u32` ID (`StrId`). Create with `StrPool.init()` + `defer pool.deinit();`, intern with `let id = pool.intern("tinoc");`, and look up the stored `str` anytime with `pool.get(id)`. Comparing two interned strings becomes a single integer comparison!
+
 ## Common Compile-Time Mistake: Wrong Element Type in a Collection
 
 Because collections are generic types (`Vec(i32)`), pushing the wrong type is caught immediately at compile time.
@@ -182,31 +189,33 @@ error[TYPE]: argument type mismatch
   ╰─ expected: i32
 ```
 
----
-
 You have now completed **Part V**! You can write zero-cost generic libraries, compile-time reflection, custom allocator strategies, and real data structures. In **Part VI** ([Chapter 26](./26-modules-and-imports.md)), we move to **Projects, Standard Library, Tooling, and C Interop**!
 
 ## Exercises
 
 :::try-it
 **Warm-Up**
+
 1. Create a `Vec(i32)`, push the numbers `1` through `10`, call `nums.reverse()`, and print `nums.first()` and `nums.last()`.
 2. Use `slice.sort(nums.as_mut_slice())` to sort a `Vec(i32)` in place!
 3. Build a `String` starting from `"Tinoc"`, append `" is fast"` with `push_str`, and check `s.starts_with("Tinoc")` and `s.contains("fast")`.
 4. Create a `HashMap(str, u16)` of 3 service ports (`"http" -> 80`, `"https" -> 443`, `"ssh" -> 22`), remove `"ssh"`, and print the remaining `.len()`.
 
 **Practice**
-5. Iterate over every entry in a `HashMap(str, i32)` using `mut it = m.iter();` and `it.next()` (`MapEntry` has `.key` and `.value`), printing each pair.
+
+5. Iterate over every entry in a `HashMap(str, i32)` using `mut it = m.iter();` and `it.next()` (`MapEntry` has `.key` and `.val`), printing each pair.
 6. Use `HashSet(str)` to count how many **unique** words appear in `"go rust tinoc zig tinoc rust"` (split with `string.split`).
 7. Use a `Deque(str)` as a FIFO queue: push 4 tasks with `push_back`, then process and print them in order with `pop_front`.
 8. Test `Vec.swap_remove(1)` vs `Vec.remove(1)` on `[10, 20, 30, 40]` and print how the remaining order differs!
 
 **Build It**
+
 9. **Word Frequency Counter:** Given `"red blue red green blue red"`, split words and count each word's frequency inside a `HashMap(str, i32)` using `get_ptr` (or `get_or` + `put`).
 10. **Set Algebra Demo:** Create two `HashSet(i32)` sets and print the lengths of their `union_with`, `intersect`, and `difference` (remember `defer .deinit()` on each!).
 11. **Comma-Separated Builder:** Write `join_ints(xs: []i32): String` that formats a slice of integers into `"1, 2, 3"` inside a `String` (using `String.with_capacity`).
 
 **Challenge**
+
 12. **Custom-Allocator `Vec`:** Create a `Vec(i32).init_in(tracker.allocator())` backed by a `TrackingAllocator` ([Chapter 24](./24-arenas-buffers-pools-tracking.md)), push 100 items, call `shrink_to_fit()`, `deinit()`, and assert `!tracker.has_leaks()`.
 13. **Undo/Redo Stack Pair:** Build a tiny text editor history using two `Vec(str)` stacks (`undo` and `redo`) with `do_action`, `undo`, and `redo` procedures.
 :::

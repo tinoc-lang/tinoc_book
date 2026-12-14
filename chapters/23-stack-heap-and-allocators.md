@@ -27,6 +27,7 @@ An `Allocator` is a lightweight interface struct that any memory strategy can im
 | `alloc.dupe($T, src)` | `alloc.free_slice(slice)` | A heap copy of any slice |
 | `alloc.dupe_str(s)` | `alloc.free_str(s)` | A heap copy of a `str` |
 | `alloc.alloc(size, align)` / `try_alloc(...)` | `alloc.free(ptr, size, align)` | Untyped raw bytes (`*mut void`) |
+| `alloc.realloc(ptr, old, new, align)` / `try_realloc(...)` | `alloc.free(ptr, new, align)` | Resizes an existing raw allocation |
 
 Always pair every allocation with **`defer`** (or **`errdefer`** when returning ownership, [Chapter 20](./20-cleanup-defer-and-errdefer.md)) on the very next line!
 
@@ -88,7 +89,7 @@ The real superpower of `mem.Allocator` is **dependency injection**: when a proce
 - In tests, the caller can pass a `TrackingAllocator` to prove your code has **zero memory leaks**!
 - In embedded or hot loops, the caller can pass a `FixedBufferAllocator` backed by stack memory!
 
-Use `try_alloc_slice` / `try_alloc_one` whenever you want out-of-memory conditions returned as a `mem.MemErr` error union ([Chapter 19](./19-error-unions-try-and-catch.md)).
+Under the hood, `mem.Allocator` is a plain four-field struct (`ctx: *mut void`, `alloc_fn`, `realloc_fn`, and `free_fn`), so passing it by value is cheap and writing your own custom allocator is straightforward. Use `try_alloc_slice` / `try_alloc_one` / `try_realloc` whenever you want allocation failures returned as a **`mem.MemErr`** error union (`OutOfMemory`, `InvalidAlign`, `Overflow`, `BufferTooSmall`, see [Chapter 19](./19-error-unions-try-and-catch.md)).
 
 **Listing 23.2: Allocator-Agnostic `make_squares` (`code/ch23/02_allocator_injection.tnc`)**
 
@@ -138,7 +139,7 @@ squares: 1, 4, 9, 16, 25, 36
 
 ## Common Compile-Time Mistake: Mixing `destroy_one` and `free_slice`
 
-Because Tinoc's `Allocator` methods are typed with `$T`, passing a single-item `*mut i32` pointer to `free_slice` is caught right at compile time instead of crashing at runtime!
+Because Tinoc's `Allocator` Receiver Procedures are typed with `$T`, passing a single-item `*mut i32` pointer to `free_slice` is caught right at compile time instead of crashing at runtime!
 
 **Listing 23.3: Intentionally Failing — Wrong Free Procedure (`code/ch23/fail_01_wrong_free_call.tnc`)**
 
@@ -176,23 +177,27 @@ Always free memory with the **same** `Allocator` that allocated it, and never us
 
 :::try-it
 **Warm-Up**
+
 1. Allocate a single `f64` with `alloc.alloc_one(f64)`, store `3.14`, print it, and free it with `defer alloc.destroy_one(p);`.
 2. Allocate a `[]mut i32` of length 8, fill it with `1..8`, print its sum using `slice.sum`, and free it with `defer alloc.free_slice(...)`.
 3. Duplicate `"hello"` with `alloc.dupe_str`, print it, and free it with `defer alloc.free_str(...)`.
 4. Duplicate a stack array `[4]i32` onto the heap with `alloc.dupe(i32, arr[..])` and verify both are equal with `slice.eq`.
 
 **Practice**
+
 5. Write `make_range(alloc: mem.Allocator, start: i32, count: usize): mem.MemErr![]mut i32` that fills `[start, start+1, ...]`.
 6. Write `clone_reversed(alloc: mem.Allocator, src: []i32): mem.MemErr![]mut i32` that allocates a new reversed copy of `src`.
 7. Allocate a `struct Config { port: u16; workers: u32; }` on the heap with `try_alloc_one`, set fields, and free with `defer`.
 8. Write a procedure that allocates two slices (`a` and `b`) using `errdefer alloc.free_slice(a)` if allocating `b` fails.
 
 **Build It**
+
 9. **Dynamic Matrix:** Write `alloc_matrix(alloc: mem.Allocator, rows: usize, cols: usize): mem.MemErr![]mut f64` storing `rows * cols` floats in row-major order, plus a helper `mat_get(m: []f64, cols: usize, r: usize, c: usize): f64`.
 10. **String Joiner:** Write `join_two(alloc: mem.Allocator, a: str, b: str): mem.MemErr![]mut u8` that allocates `a.len + b.len` bytes and copies both strings into it with `mem.copy`.
 11. **Filtered Copy:** Write `filter_positive(alloc: mem.Allocator, xs: []i32): mem.MemErr![]mut i32` that counts positive items first, allocates the exact size needed, and copies only positive numbers.
 
 **Challenge**
+
 12. **Heap Linked List:** Rewrite Listing 16.2 using heap-allocated `Node`s (`alloc.alloc_one(Node)`) and write a `free_list(alloc: mem.Allocator, head: *mut Node): void` procedure that frees every node cleanly.
 13. **Growable Buffer by Hand:** Allocate a 4-byte buffer with `alloc.alloc(4, 1)`, grow it to 16 bytes with `alloc.realloc(p, 4, 16, 1)`, and free it with `alloc.free(p, 16, 1)`.
 :::

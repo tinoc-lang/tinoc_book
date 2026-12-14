@@ -1,0 +1,16 @@
+// Public facade module: re-exports selected items from mod_team
+pub import .mod_team : self, Member, print_badge;
+pkg import .mod_team : team_tag;
+
+pub struct SecretBadge {
+    pub owner: str;
+    clearance: i32; // private field: only mod_facade can read/write it
+}
+
+pub proc SecretBadge.create(owner: str, level: i32): SecretBadge {
+    return SecretBadge { .owner = owner, .clearance = level };
+}
+
+pub proc (b: SecretBadge) is_lead(): bool {
+    return b.clearance >= 3;
+}

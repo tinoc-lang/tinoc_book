@@ -1,0 +1,9 @@
+import std.io;
+import .mod_facade : SecretBadge;
+
+proc main(): i32 {
+    let b: SecretBadge = SecretBadge.create("Prathmesh", 4);
+    // Error: 'clearance' is a private field on SecretBadge
+    io.printlnf("clearance = {}", b.clearance);
+    return 0;
+}

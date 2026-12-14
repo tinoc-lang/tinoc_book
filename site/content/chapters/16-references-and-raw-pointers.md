@@ -26,11 +26,11 @@ Notice the two different postfix dereference operators: **`.&`** for references 
 
 ## Converting Between References and Raw Pointers
 
-Taking the address of a variable with `&x` or `&mut x` always creates a **reference** (`&T` or `&mut T`). Because Tinoc keeps non-null references and nullable pointers strictly separate, turning a reference into a raw pointer requires an explicit `@cast`:
+Taking the address of a variable with `&x` or `&mut x` always creates a **reference** (`&T` or `&mut T`). To get a raw pointer directly from a variable, Tinoc also gives you **`&raw x`** (produces `*T`) and **`&raw mut x`** (produces `*mut T`). If you already hold a reference, turning it into a raw pointer requires an explicit `@cast`:
 
 ```tinoc
-let p: *i32 = @cast(*i32, &score);
-let pm: *mut i32 = @cast(*mut i32, &mut score);
+let p: *i32 = &raw score;            // or @cast(*i32, &score)
+let pm: *mut i32 = &raw mut score;   // or @cast(*mut i32, &mut score)
 ```
 
 And whenever you have a raw pointer, always check `if p != nullptr` before writing `p.*`.
@@ -244,23 +244,27 @@ error[SEMA]: cannot assign to immutable value
 <div class="callout-body">
 
 **Warm-Up**
+
 1. Declare `mut n: i32 = 12;`, create a `&mut i32` reference to it, triple `n` through the reference, and print `n`.
 2. Create a `*f64` pointer set to `nullptr`, check if it is `nullptr`, and print `"empty"` when it is.
 3. Print `@size_of(&u8)`, `@size_of(*u8)`, `@size_of(&f64)`, and `@size_of(*f64)`—confirm all four are identical.
 4. Write `safe_read_or(p: *i32, fallback: i32): i32` that returns `p.*` when `p != nullptr`, or `fallback` otherwise.
 
 **Practice**
+
 5. Write `try_write(p: *mut i32, val: i32): bool` that writes `val` if `p != nullptr` and returns `true`, or returns `false` if `p == nullptr`.
 6. Extend Listing 16.2 with a procedure `count_nodes(head: *Node): usize` that counts how many nodes are in the list.
 7. Extend Listing 16.2 with `contains_val(head: *Node, target: i32): bool` that returns `true` if any node holds `target`.
 8. Write a procedure `max_ref(a: &i32, b: &i32): &i32` that returns a reference to whichever of `a` or `b` holds the larger value.
 
 **Build It**
+
 9. **Mutable Linked List Updater:** Create a `MutNode { value: i32; next: *mut MutNode; }` struct and write `add_to_all(head: *mut MutNode, delta: i32): void` to add `delta` to every node in place.
 10. **Binary Tree Sum:** Define `struct TreeNode { val: i32; left: *TreeNode; right: *TreeNode; }`, wire up a 5-node tree on the stack, and write a recursive `tree_sum(root: *TreeNode): i32`.
 11. **Optional Target Output:** Write `divmod(a: i32, b: i32, out_rem: *mut i32): i32` that returns `a / b` and only writes the remainder `a % b` into `out_rem.*` when `out_rem != nullptr`.
 
 **Challenge**
+
 12. **Find Last Node:** Write `tail_node(head: *Node): *Node` that returns a pointer to the last node in a linked list (or `nullptr` if empty).
 13. **Pointer Address Inspection:** Cast `&x` and `&y` (two local `i32` variables) to `usize` via `@cast(usize, @cast(*i32, &x))` and print their addresses and byte distance in stack memory.
 

@@ -233,23 +233,27 @@ error[SEMA]: cannot assign to immutable value
 
 :::try-it
 **Warm-Up**
+
 1. Create a `[8]i32` array, take its first half (`[..4]`) and second half (`[4..]`), and print the sum of each half using `slice.sum`.
 2. Use `slice.fill` to set every element of a `[5]i32` array to `-1`, then print it.
 3. Check if `[1, 2, 3, 4]` starts with `[1, 2]` and ends with `[3, 4]` using `slice.starts_with` and `slice.ends_with`.
 4. Verify with `@size_of([]u8)` and `@size_of([]f64)` that both slice types are the same size in bytes.
 
 **Practice**
+
 5. Write `count_above(xs: []i32, limit: i32): usize` that counts how many elements in a slice are strictly greater than `limit`.
 6. Write `scale_slice(xs: []mut f64, factor: f64): void` that multiplies every element in place by `factor`.
 7. Use `slice.copy` to copy a 3-element slice into the middle of a zero-initialized `[7]i32` buffer (`buf[2..5]`).
 8. Use `slice.rotate_left` on `[1, 2, 3, 4, 5]` by `2` positions and print the result.
 
 **Build It**
+
 9. **Median Finder:** Write a procedure `median(xs: []mut i32): i32` that sorts the slice with `slice.sort` and returns the middle element (or average of the two middle elements for even lengths).
 10. **Top-3 Scores:** Given a `[10]i32` array of scores, sort descending with `slice.sort_by` and print only the top 3 using a sub-slice `scores[0..3]`.
 11. **Unique Word Lengths:** Given an array of lengths `[8]usize`, sort it, call `slice.dedup`, and print how many distinct lengths exist.
 
 **Challenge**
+
 12. **Sliding Window Maximum:** Write `max_window_sum(xs: []i32, k: usize): i32` that finds the largest sum among all contiguous sub-slices of length `k` (using `xs[i..i + k]`).
 13. **Custom Sort by Distance:** Write a comparator `cmp_by_abs(a: i32, b: i32): i32` and use `slice.sort_by` to sort `[-20, 5, -3, 12, -1, 8]` by their distance from zero (`-1, -3, 5, 8, 12, -20`).
 :::

@@ -183,23 +183,27 @@ Multi-pointers do **not** know how long the buffer is. Reading or writing past t
 
 :::try-it
 **Warm-Up**
+
 1. Obtain a `[*]u8` multi-pointer from `"Tinoc".ptr` and print each byte in a loop from `0` to `5`.
 2. Re-slice `"Hello, Tinoc".ptr` with `[7..12]` into a `[]u8` slice and verify its `.len` is `5`.
 3. Print `mem.align_up(1, 16)`, `mem.align_up(16, 16)`, and `mem.align_down(31, 16)`.
 4. Use `mem.swap` to swap two `f64` variables and print them before and after.
 
 **Practice**
+
 5. Write `fill_raw(p: [*]mut u8, len: usize, val: u8): void` and use it to fill a `[8]u8` buffer with `42`.
 6. Use `mem.move_bytes` to shift the first 4 bytes of `[1, 2, 3, 4, 0, 0]` right by 2 positions (into indices `2..6`) safely despite the overlapping memory!
 7. Use `mem.index_of_byte` to find the index of `'c'` (`99`) inside a `[5]u8` array of `"tinoc"` bytes.
 8. Print `mem.kb(1)`, `mem.mb(1)`, and `mem.gb(1)` and check `mem.is_power_of_two` on `0`, `1`, `12`, and `1024`.
 
 **Build It**
+
 9. **Struct Byte Inspector:** Create a `struct Pair { a: u16; b: u16; }`, cast `@cast(*void, &pair)` to `[*]u8`, and print all 4 raw bytes of the struct in memory.
 10. **Raw C-String Length:** Write `cstr_len(p: [*]u8): usize` that counts bytes starting from `p[0]` until it hits the null terminator `0` (`'\0'`). Test it on `[72, 105, 0]`.
 11. **Buffer Wipe:** Write `secure_wipe(buf: []mut u8): void` using `mem.zero` and verify every byte is `0` afterward.
 
 **Challenge**
+
 12. **In-Place Swap of Two Buffers:** Given two `[4]i32` arrays, use `mem.swap_bytes` to swap their entire contents in one call (`4 * @size_of(i32)` bytes).
 13. **Aligned Offset Calculator:** Given a list of 4 allocation sizes `[3, 17, 8, 5]`, compute each allocation's 8-byte-aligned starting offset inside a single flat byte buffer using `mem.align_up`.
 :::

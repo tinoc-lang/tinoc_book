@@ -196,26 +196,32 @@ Use `tinoc check file.tnc` while you edit. It skips C compilation and reports sy
 </div>
 </aside>
 
+## Exercises
+
 <aside class="callout callout-try-it">
 <div class="callout-title">Try It Yourself</div>
 <div class="callout-body">
 
-### Warm-Up
+**Warm-Up**
+
 1. Run `tinoc --version` and `tinoc --help` and read the list of flags.
 2. Run `tinoc run code/ch01/01_hello.tnc` and look at the `<jit>` line from the builtin `libtcc` backend.
 3. Run `tinoc run --cc gcc code/ch01/01_hello.tnc` (or `--cc clang`) twice in a row and notice how the external compiler caches the binary in `.tinoc/bin/` on the second run.
 
-### Practice
+**Practice**
+
 4. Copy `code/ch01/01_hello.tnc` to a new file `intro.tnc` and print three lines: your name, your city, and why you are learning Tinoc.
 5. Change `return 0;` in `code/ch01/02_exit_code.tnc` to `return 42;`, run it, and check `echo $?` in your shell.
 6. Run `tinoc check code/ch01/01_hello.tnc`. Then delete one semicolon `;` on purpose, run `tinoc check` again, and read the error message.
 
-### Build It
+**Build It**
+
 7. Run `tinoc new my_first_app`, enter the folder (`cd my_first_app`), inspect `tinoc.tncc` and `src/main.tnc`, and run `tinoc run`.
 8. Run `tinoc emit code/ch01/01_hello.tnc` and read the C code Tinoc generated for `main`.
 9. Build a release binary with `tinoc build --release code/ch01/01_hello.tnc -o hello_bin` and run `./hello_bin`.
 
-### Challenge
+**Challenge**
+
 10. Compare the `cc` timing of default `builtin` (`libtcc` JIT) against `--cc gcc` (or `--cc clang`) on `code/ch01/01_hello.tnc`.
 11. Try passing `-q` (`tinoc run -q code/ch01/01_hello.tnc`) to see quiet mode hide the build box.
 12. Create a tiny program that prints a 3-line ASCII box around your name using `io.println`.

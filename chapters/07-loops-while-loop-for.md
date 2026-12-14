@@ -146,24 +146,30 @@ Use `for 0..n -> i` and `for items -> x` as your everyday defaults. They are sho
 In a C-style `for`, any of the three parts (init, condition, step) can be left empty—for example `for ; i < 10; i += 1 { ... }`. Notice also that Tinoc does not have labeled `break`/`continue`; for exiting deeply nested loops cleanly, put the loops inside a helper procedure ([Chapter 8](./08-procedures-and-scope.md)) and `return`.
 :::
 
+## Exercises
+
 :::try-it
-### Warm-Up
+**Warm-Up**
+
 1. Run `code/ch07/01_while_and_loop.tnc` and `code/ch07/02_for_loops.tnc`.
 2. Print all numbers from `1` to `10` using `for 1..=10 -> i`.
 3. Print all numbers from `10` down to `1` using a `while` loop.
 
-### Practice
+**Practice**
+
 4. Compute the sum of all even numbers from `1` to `100`.
 5. Write classic **FizzBuzz** for `1..=30`: print `"FizzBuzz"` if divisible by 15, `"Fizz"` if by 3, `"Buzz"` if by 5, otherwise print the number.
 6. Print the multiplication table for `7` (`7 x 1 = 7` up to `7 x 10 = 70`).
 7. Loop over `let nums: [5]i32 = [12, 4, 27, 9, 18];` with `for nums -> n` and find the largest value.
 
-### Build It
+**Build It**
+
 8. Print a right-angled triangle of `*` characters with 5 rows using nested `for` loops.
 9. Write a program that counts how many digits are in `let num: i32 = 98765;` by dividing by `10` in a `while` loop.
 10. Use `loop` with `break` to find the first number greater than `100` that is divisible by both `7` and `11`.
 
-### Challenge
+**Challenge**
+
 11. Print the first 15 Fibonacci numbers (`0, 1, 1, 2, 3, 5, 8, ...`).
 12. Write a loop that checks whether `let n: i32 = 97;` is a prime number and prints `true` or `false`.
 13. Print a 5×5 multiplication grid with neat spacing using nested `for 1..=5` loops.

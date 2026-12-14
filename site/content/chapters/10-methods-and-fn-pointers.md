@@ -159,27 +159,33 @@ Tinoc function pointers are plain non-capturing C function pointers with zero he
 
 You have now finished **Part II**! You can branch, loop, write procedures, pass references safely, attach associated and receiver procedures to structs, and pass function pointers. Next up is **Part III**, starting with fixed arrays in [Chapter 11](/chapters/11-fixed-arrays/).
 
+## Exercises
+
 <aside class="callout callout-try-it">
 <div class="callout-title">Try It Yourself</div>
 <div class="callout-body">
 
-### Warm-Up
+**Warm-Up**
+
 1. Run `code/ch10/01_methods.tnc` and `code/ch10/02_fn_pointers.tnc`.
 2. In Listing 10.1, change `mut acct` to `let acct` and run `tinoc check` to see why `acct.deposit(250)` requires `mut`.
 3. Add a `sub(a: i32, b: i32): i32` procedure to Listing 10.2 and call `apply(sub, 20, 8)`.
 
-### Practice
+**Practice**
+
 4. Add a `withdraw(amount: i64): bool` receiver procedure to `BankAccount` that subtracts `amount` and returns `true` only if `amount > 0` and `amount <= self.&.balance`.
 5. Create a `Counter` struct with `Counter.init()`, `inc()`, `dec()`, and `value(): i32`.
 6. Create a `Rect` struct (`w: i32`, `h: i32`) with `Rect.new(w, h)`, `area(): i32`, and `scale(factor: i32)` (`&mut Rect`).
 7. Write a `run_twice(f: proc(x: i32): i32, val: i32): i32` procedure that returns `f(f(val))` and test it with `double_val`.
 
-### Build It
+**Build It**
+
 8. Write a `Timer` struct (`seconds: i32`) with `tick()` (adds 1), `add_minutes(m: i32)`, and `print_mm_ss()` (prints minutes and seconds using `/` and `%`).
 9. Write a `pick_op(symbol: char): proc(a: i32, b: i32): i32` procedure using `switch` ([Chapter 6](/chapters/06-decisions-if-and-switch/)) that returns `add`, `sub`, or `mul`.
 10. Add a `transfer_to(other: &mut BankAccount, amount: i64): bool` receiver procedure to `BankAccount` and test moving money between two accounts.
 
-### Challenge
+**Challenge**
+
 11. Store a `proc(x: i32): i32` function pointer as a field inside a `struct Transform { step: proc(x: i32): i32; }` and call it through a receiver procedure.
 12. Why does Tinoc require receiver procedures to be declared in the same module as their owner struct? Think about what happens in large projects if any file could attach random procedures to `i32` or `BankAccount`.
 

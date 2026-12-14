@@ -1,0 +1,37 @@
+import std {
+    io;
+    math;
+    testing;
+}
+
+// Bare `#test` without a description string uses the procedure name
+#test
+proc test_numeric_and_float_expectations(): void {
+    testing.expect_lt(5, 10);
+    testing.expect_le(10, 10);
+    testing.expect_gt(20, 15);
+    testing.expect_ge(20, 20);
+    testing.expect_approx(math.sqrt(2.0) * math.sqrt(2.0), 2.0, 0.0001);
+}
+
+#test "string, slice, and pointer expectations"
+proc test_str_slice_ptr(): void {
+    testing.expect_str_eq("Prathmesh", "Prathmesh");
+    testing.expect_str_ne("Yash", "Avi");
+    testing.expect_str_starts_with("tinoc-book", "tinoc");
+    testing.expect_str_ends_with("tinoc-book", "book");
+
+    let a: [3]i32 = [10, 20, 30];
+    let b: [3]i32 = [10, 20, 30];
+    testing.expect_slice_eq(a[0..3], b[0..3]);
+
+    let p_null: *i32 = nullptr;
+    let val: i32 = 99;
+    testing.expect_null(p_null);
+    testing.expect_not_null(&raw val);
+}
+
+proc main(): i32 {
+    io.printlnf("Run `tinoc test code/ch29/03_testing_assertions_suite.tnc` to execute {} test suites!", 2);
+    return 0;
+}

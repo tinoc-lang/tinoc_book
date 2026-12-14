@@ -1,0 +1,10 @@
+import std.io;
+// Consumers import only the facade without touching mod_team directly
+import .mod_facade : Member, print_badge;
+
+proc main(): i32 {
+    let avi: Member = .{ .name = "Avi", .role = "Release Lead", .points = 96 };
+    io.println("Using re-exported symbols from mod_facade:");
+    print_badge(avi);
+    return 0;
+}

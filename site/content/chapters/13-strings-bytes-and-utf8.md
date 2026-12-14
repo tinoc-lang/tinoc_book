@@ -258,23 +258,27 @@ If you need editable text, use a `[]mut u8` byte buffer or a heap-owned `String`
 <div class="callout-body">
 
 **Warm-Up**
+
 1. Print the byte length and codepoint count of `"hello"` and `"caf\xc3\xa9"`.
 2. Use `string.eq_ignore_ascii_case` to compare `"Tinoc"` and `"tInOc"`.
 3. Use `string.trim` and `string.is_empty` to check whether `"   \t\n  "` is blank.
 4. Parse `"1024"` with `string.parse_u64` and `"false"` with `string.parse_bool`, then print both.
 
 **Practice**
+
 5. Use `string.lines` to count how many lines are in `"alpha\nbeta\ngamma\ndelta"` and print each line with its 1-based line number.
 6. Write a procedure `count_digits(s: str): usize` that loops through the bytes of `s` and counts how many pass `utf8.is_digit`.
 7. Use `string.strip_suffix` to remove `".tnc"` from `"main.tnc"` and print `"main"`.
 8. Format the integer `42` in binary (`fmt.format_bin`), octal (`fmt.format_oct`), and hex (`fmt.format_hex`) and print all three.
 
 **Build It**
+
 9. **Key-Value Parser:** Given `"host=localhost\nport=8080\ndebug=true"`, iterate lines with `string.lines`, split each line on `"="`, and print the key and value.
 10. **CSV Sum:** Given `"12, 45, 7, 100, -4"`, split on `","`, trim each piece with `string.trim`, parse with `string.parse_i64`, and print the total sum.
 11. **UTF-8 Byte-Width Report:** Walk a multi-byte UTF-8 string with `utf8.CodepointIter` and print how many 1-byte, 2-byte, 3-byte, and 4-byte codepoints it contains (using `utf8.char_len(cp)`).
 
 **Challenge**
+
 12. **Palindrome Checker (ASCII):** Write `is_palindrome(s: str): bool` that checks if an ASCII string reads the same forward and backward, ignoring letter case with `utf8.to_lower_ascii`.
 13. **Aligned Receipt Table:** Use `fmt.format_pad_left` and `fmt.format_pad_right` with `fmt.format_f64_prec` to print a neatly aligned 3-item grocery receipt.
 

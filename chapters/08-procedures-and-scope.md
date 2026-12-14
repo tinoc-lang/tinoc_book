@@ -122,24 +122,30 @@ Keep each procedure focused on one clear job. If a procedure cannot be summarize
 By default, procedures are private to their file. When you split a project across multiple files in [Chapter 26](./26-modules-and-imports.md), you add `pub proc` (or `pkg proc`) to share them with other modules.
 :::
 
+## Exercises
+
 :::try-it
-### Warm-Up
+**Warm-Up**
+
 1. Run `code/ch08/01_procs_and_return.tnc` and `code/ch08/02_scope_and_recursion.tnc`.
 2. Write a `square(n: i32): i32` procedure and call it with `3`, `-4`, and `12`.
 3. Try accessing a variable declared inside `{ let secret = 5; }` from *outside* the braces and read the compiler error.
 
-### Practice
+**Practice**
+
 4. Write `is_even(n: i32): bool` and call it inside a `for 1..=10 -> i` loop.
 5. Write `max_of_three(a: i32, b: i32, c: i32): i32`.
 6. Write `clamp_i32(x: i32, lo: i32, hi: i32): i32` using early returns (and later compare it with Tinoc's builtin `@clamp(x, lo, hi)`).
 7. Write `celsius_to_fahrenheit(c: f64): f64` and `fahrenheit_to_celsius(f: f64): f64`.
 
-### Build It
+**Build It**
+
 8. Write a recursive `sum_to(n: u64): u64` that computes `1 + 2 + ... + n`.
 9. Write a recursive `power(base: i64, exp: u32): i64` procedure (`power(2, 10) == 1024`).
 10. Write a procedure `is_prime(n: i32): bool` and use it from `main` to print all prime numbers under `50`.
 
-### Challenge
+**Challenge**
+
 11. Write a recursive `gcd(a: u64, b: u64): u64` using Euclid's algorithm (`gcd(a, 0) = a`, `gcd(a, b) = gcd(b, a % b)`).
 12. Write a recursive `fib(n: u64): u64` and compare how fast it runs for `n = 10` vs. `n = 35`. Then write a loop version of `fib` and see why the loop is much faster!
 :::

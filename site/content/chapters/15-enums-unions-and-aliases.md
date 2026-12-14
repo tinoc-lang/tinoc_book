@@ -236,8 +236,6 @@ error[TYPE]: type mismatch in initializer
    ╰─ expected: Color
 ```
 
----
-
 With Part III complete, you can now model almost any real-world data with arrays, slices, strings, structs, enums, and unions. In **Part IV** ([Chapter 16](/chapters/16-references-and-raw-pointers/)), we go under the hood into **Pointers, Safety, and Error Handling**—starting with raw pointers and references!
 
 ## Exercises
@@ -247,23 +245,27 @@ With Part III complete, you can now model almost any real-world data with arrays
 <div class="callout-body">
 
 **Warm-Up**
+
 1. Define `enum Direction : u8 { North, East, South, West }` and print `@size_of(Direction)` and `@enum_name(.South)`.
 2. Write a `switch` on `Direction` that returns the opposite direction (`.North` -> `.South`, etc.).
 3. Create `enum HttpStatus : u16` with `Ok = 200`, `NotFound = 404`, and `ServerError = 500`, and print their numeric values with `@cast(u16, ...)`.
 4. Define `type Seconds = f64;` and `type Meters = f64;`, then write `speed(dist: Meters, time: Seconds): f64`.
 
 **Practice**
+
 5. Add a `Value.from_flag(b: bool): Value` Associated Procedure to Listing 15.2 and test it in `main`.
 6. Write a Receiver Procedure `(s: Status) is_finished(): bool` on `Status` from Listing 15.1 that returns `true` for `.Done` or `.Failed`.
 7. Use `RawBits` from Listing 15.2 to inspect all 4 individual bytes (`bits.bytes[0]`..`bits.bytes[3]`) of `0x12345678`—is your CPU little-endian or big-endian?
 8. Add a `union Big { a: u8; b: [16]u8; c: f64; }` and verify with `@size_of(Big)` that its size equals its largest field (`16` bytes).
 
 **Build It**
+
 9. **Traffic Light State Machine:** Create `enum Light : u8 { Red, Yellow, Green }` with a Receiver Procedure `(l: Light) next(): Light` and simulate 6 light transitions in a loop, printing `@enum_name` each step.
 10. **Tagged Shape Area:** Build a tagged union `Shape` supporting `Circle` (radius `f64`) and `Rect` (`w: f64`, `h: f64`). Add `Shape.circle(r)`, `Shape.rect(w, h)`, and `(s: Shape) area(): f64`.
 11. **Simple Token List:** Create `enum TokenKind : u8 { Number, Plus, Minus, Eof }` and `struct Token { kind: TokenKind; value: i64; }`. Put 4 tokens in an array and print each one using `@enum_name`.
 
 **Challenge**
+
 12. **Tagged JSON-Like Value Equality:** Extend `Value` from Listing 15.2 with `(a: Value) equals(b: Value): bool` that returns `false` if their `kind` tags differ, and compares the active union field when their tags match.
 13. **Mini Command Evaluator:** Build a tagged union `Cmd` with variants `Add` (two `i32`s), `Sub` (two `i32`s), and `Neg` (one `i32`). Write `(c: Cmd) eval(): i32` and run an array of 5 commands.
 

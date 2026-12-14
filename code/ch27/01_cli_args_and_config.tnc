@@ -9,12 +9,31 @@ pub struct AppConfig {
     pub mode: str;
 }
 
-pub proc AppConfig.from_env(): AppConfig {
-    return AppConfig {
+pub proc AppConfig.from_env_and_args(argc: c_int, argv: [*]c_str): AppConfig {
+    mut cfg: AppConfig = .{
         .app_name = "tinoc-cli-demo",
         .owner    = os.env_or("TINOC_OWNER", "Prathmesh"),
         .mode     = os.env_or("TINOC_MODE", "debug"),
     };
+
+    mut cli = os.args(argc, @cast([*][*]u8, argv));
+    defer cli.deinit();
+
+    // Parse optional `--mode <value>` and `--owner <value>` CLI flags
+    mut i: usize = 1;
+    while i + 1 < cli.len() {
+        let arg: str = cli.get(i).unwrap_or("");
+        if arg == "--mode" {
+            cfg.mode = cli.get(i + 1).unwrap_or(cfg.mode);
+            i += 2;
+        } else if arg == "--owner" {
+            cfg.owner = cli.get(i + 1).unwrap_or(cfg.owner);
+            i += 2;
+        } else {
+            i += 1;
+        }
+    }
+    return cfg;
 }
 
 proc (cfg: AppConfig) print_banner(): void {
@@ -23,8 +42,8 @@ proc (cfg: AppConfig) print_banner(): void {
     io.printlnf("Mode  : {}", cfg.mode);
 }
 
-proc main(): i32 {
-    let cfg: AppConfig = AppConfig.from_env();
+proc main(argc: c_int, argv: [*]c_str): c_int {
+    let cfg: AppConfig = AppConfig.from_env_and_args(argc, argv);
     cfg.print_banner();
     io.printlnf("Temp dir ready: {}", os.temp_dir());
     return 0;

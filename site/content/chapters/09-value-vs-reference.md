@@ -178,27 +178,33 @@ In [Chapter 16](/chapters/16-references-and-raw-pointers/), we will compare non-
 </div>
 </aside>
 
+## Exercises
+
 <aside class="callout callout-try-it">
 <div class="callout-title">Try It Yourself</div>
 <div class="callout-body">
 
-### Warm-Up
+**Warm-Up**
+
 1. Run `code/ch09/01_value_vs_ref.tnc` and `code/ch09/02_swap_and_stats.tnc`.
 2. Run `tinoc check code/ch09/fail_01_mutate_const_ref.tnc` and fix a copy so it compiles and prints `6`.
 3. Try passing `&mut count` when `count` is declared with `let` instead of `mut`. Read the compiler error.
 
-### Practice
+**Practice**
+
 4. Write `double_in_place(x: &mut i32)` that multiplies `x.&` by `2`.
 5. Write `clamp_in_place(x: &mut i32, lo: i32, hi: i32)` that updates `x.&` if it is below `lo` or above `hi`.
 6. Write `reset_to_zero(a: &mut i32, b: &mut i32)` and verify both variables become `0`.
 7. Write `add_to(target: &mut f64, delta: &f64)` using one mutable ref and one read-only ref.
 
-### Build It
+**Build It**
+
 8. Write `div_rem(a: i32, b: i32, q: &mut i32, r: &mut i32)` that fills `q.& = a / b` and `r.& = a % b`.
 9. Write `sort_two(a: &mut i32, b: &mut i32)` that swaps `a` and `b` if `a.& > b.&`.
 10. Write `sort_three(a: &mut i32, b: &mut i32, c: &mut i32)` by calling your `sort_two` procedure three times.
 
-### Challenge
+**Challenge**
+
 11. Write `apply_discount(price_cents: &mut i64, percent: i64): bool` that reduces `price_cents.&` and returns `true` only if `percent` is between `1` and `90`.
 12. Explain in 2 sentences why Tinoc makes you write `&mut x` at the *call site* instead of hiding it like C++ references (`int&`).
 

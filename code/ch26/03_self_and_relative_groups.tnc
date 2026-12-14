@@ -1,0 +1,17 @@
+// Relative grouped import, `: self` namespace+symbol import, and full `std` facade
+import std as s;
+import std.io : self as io_ns, STDOUT_FD;
+import . {
+    mod_team as team;
+    mod_facade : self as facade, SecretBadge;
+}
+
+proc main(): i32 {
+    let badge: SecretBadge = SecretBadge.create("Prathmesh", 4);
+    let yash_m: team.Member = .{ .name = "Yash", .role = "Compiler", .points = 94 };
+
+    io_ns.fprintlnf(STDOUT_FD, "Lead check for {}: {}", badge.owner, badge.is_lead());
+    s.io.printlnf("Facade tag: {}", facade.team_tag());
+    facade.print_badge(yash_m);
+    return 0;
+}

@@ -1,0 +1,54 @@
+import std {
+    io;
+    fs;
+    os;
+    fmt;
+}
+
+proc run_stream_demo(): fs.FsErr!void {
+    mut path_buf = fmt.format("{}/tinoc_ch28_stream.txt", os.temp_dir());
+    defer path_buf.deinit();
+    let path: str = path_buf.as_str();
+
+    // 1. Streaming write with fs.File
+    mut out_f: fs.File = try fs.File.create(path);
+    try out_f.write_str("Lead: Prathmesh\n");
+    try out_f.write_str("Team: Yash, Avi\n");
+    try out_f.flush();
+    out_f.close();
+    defer {
+        fs.remove(path) catch {};
+    }
+
+    // 2. Read back as heap String (no Arena needed) and as Vec(u8) bytes
+    mut whole = try fs.read_to_string(path);
+    defer whole.deinit();
+    mut raw = try fs.read_bytes(path);
+    defer raw.deinit();
+
+    io.printlnf("read_to_string len : {} bytes", whole.len());
+    io.printlnf("read_bytes len     : {} bytes", raw.len());
+}
+
+proc main(): i32 {
+    run_stream_demo() catch -> e {
+        io.printlnf("File error: {}", @error_name(e));
+        return 1;
+    };
+
+    // 3. Subprocess capture and working directory
+    mut cwd = os.cwd() catch -> e {
+        io.printlnf("cwd error: {}", @error_name(e));
+        return 1;
+    };
+    defer cwd.deinit();
+    io.printlnf("CWD length         : {} bytes", cwd.len());
+
+    mut cmd = os.run_capture("echo hello-from-tinoc") catch -> e {
+        io.printlnf("run_capture error: {}", @error_name(e));
+        return 1;
+    };
+    defer cmd.deinit();
+    io.printlnf("Subprocess ok={} -> {}", cmd.ok(), cmd.stdout.as_str());
+    return 0;
+}

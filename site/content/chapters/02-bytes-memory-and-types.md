@@ -184,26 +184,32 @@ When you are not sure which number type to pick, use **`i32`** (or `i64`) for wh
 </div>
 </aside>
 
+## Exercises
+
 <aside class="callout callout-try-it">
 <div class="callout-title">Try It Yourself</div>
 <div class="callout-body">
 
-### Warm-Up
+**Warm-Up**
+
 1. Run `code/ch02/01_types_and_literals.tnc` and `code/ch02/02_sizes_in_memory.tnc`.
 2. In your head, convert `0b0000_1111` and `0x10` to decimal, then print them in Tinoc to check your answer.
 3. What is the difference between `i8` and `u8`? Write down the smallest and largest number each can hold.
 
-### Practice
+**Practice**
+
 4. Write a program that stores your age (`u8`), the current year (`u16`), and the population of Earth (`u64`) using `_` digit separators, then prints them.
 5. Print `@size_of` and `@align_of` for `u16`, `u32`, `u64`, and `isize`.
 6. Store the RGB color `#1E90FF` as a `u32` hex literal (`0x1E_90_FF`) and print it.
 
-### Build It
+**Build It**
+
 7. Write a program that declares one variable for every single primitive type in the table above (except `void`) and prints them cleanly.
 8. Try storing `300` inside a `u8` (`let x: u8 = 300;`) and see what `tinoc check` tells you.
 9. Write a program that stores a product price in cents (`i64`, e.g., `1999` for `$19.99`) and prints dollars and cents using `/` and `%` (covered next in [Chapter 4](/chapters/04-operators-and-expressions/)).
 
-### Challenge
+**Challenge**
+
 10. Why does `str` take `16` bytes on 64-bit CPUs regardless of whether the text is `"Hi"` or a 1,000-word essay? Explain in 2 sentences.
 11. Test `0.1 + 0.2 == 0.3` with `f64` in Tinoc and print the result.
 12. Check `std.math` constants (`I8_MIN`, `I8_MAX`, `U64_MAX`) by importing `std.math` and printing them.

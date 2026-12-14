@@ -143,23 +143,29 @@ wide=300, avg=3.5, whole=19, 1.0f32 bits=1065353216
 You will also see `const` used for compile-time generics and concepts later in [Chapter 21](./21-generic-procedures-and-types.md), and variable scope rules in [Chapter 8](./08-procedures-and-scope.md).
 :::
 
+## Exercises
+
 :::try-it
-### Warm-Up
+**Warm-Up**
+
 1. Run `code/ch03/01_let_mut_const.tnc` and `code/ch03/02_casts_and_bit_cast.tnc`.
 2. Run `tinoc check code/ch03/fail_01_mutate_let.tnc`, then fix it in a copy so it compiles and prints `2`.
 3. Explain in one sentence the difference between `let` and `const`.
 
-### Practice
+**Practice**
+
 4. Declare a `const TAX_RATE: f64 = 0.18;`, a `let subtotal: f64 = 250.0;`, and print the tax and grand total.
 5. Declare `mut hp: i32 = 100;`, subtract `35`, add `10`, and print `hp` after each step.
 6. Cast `i32` `5` and `i32` `4` to `f64` and print `5 / 4` as a decimal (`1.25`).
 
-### Build It
+**Build It**
+
 7. Write a Celsius-to-Fahrenheit converter using `const` for `9.0`, `5.0`, and `32.0`. Test it with `0.0`, `25.0`, and `100.0`.
 8. Write a program that converts a total number of seconds (`let total_sec: i32 = 3665;`) into hours, minutes, and remaining seconds.
 9. Test narrowing `@cast(u8, 256)` and `@cast(u8, 257)` and explain why you get `0` and `1`.
 
-### Challenge
+**Challenge**
+
 10. Use `@bit_cast(u32, @cast(f32, -1.0))` and compare its value with `@bit_cast(u32, @cast(f32, 1.0))`. Why do they differ by `2147483648` (`0x8000_0000`)?
 11. Try `@bit_cast(u64, @cast(f32, 1.0))` and read the compiler error explaining why sizes must match.
 12. Try using a `mut` variable inside a `const` expression (`const BAD: i32 = score;`) and read the compiler diagnostic.

@@ -249,23 +249,27 @@ If you truly want to ignore an error on purpose, write `ping() catch {};` so fut
 <div class="callout-body">
 
 **Warm-Up**
+
 1. Define `enum ParseAgeErr : error { Negative, TooOld }` and a procedure `validate_age(n: i32): ParseAgeErr!i32` that rejects `< 0` and `> 150`.
 2. Call `validate_age(-5)` with an inline fallback `catch 0` and print the result.
 3. Call `validate_age(200)` with `catch -> e { io.println(@error_name(e)); return 0; }`.
 4. Write a `ParseAgeErr!void` procedure `ensure_adult(n: i32)` and call it with `catch -> e`.
 
 **Practice**
+
 5. Write `safe_mod(a: i32, b: i32): MathErr!i32` and a caller `ratio_and_mod` that uses `try` on both `safe_div` and `safe_mod`.
 6. Define `enum WithdrawErr : error { NonPositive, InsufficientFunds }` and write `withdraw(bal: &mut i64, amt: i64): WithdrawErr!i64`.
 7. Use `switch e` inside a helper procedure to turn each `WithdrawErr` variant into a human-friendly sentence, and call it with `catch -> e`.
 8. Parse `"not-a-number"` with `string.parse_i64` ([Chapter 13](/chapters/13-strings-bytes-and-utf8/)) and catch the `ParseErr` to print `@error_name(e)`.
 
 **Build It**
+
 9. **Username Validator:** Define `enum NameErr : error { Empty, TooShort, HasSpace }`. Write `check_username(s: str): NameErr!str` that validates all three rules and returns `s` on success.
 10. **Multi-Step Pipeline:** Write three fallible procedures (`step1`, `step2`, `step3`) sharing one error enum, chain them with `try` inside `run_pipeline`, and test both success and failure at each step.
 11. **Safe Array Element Update:** Write `set_at(xs: []mut i32, idx: usize, val: i32): BoundsErr!void` returning `.OutOfBounds` when `idx >= xs.len`.
 
 **Challenge**
+
 12. **Hex Digit Decoder:** Define `enum HexErr : error { InvalidChar }` and write `hex_byte(hi: u8, lo: u8): HexErr!u8` using a `try`-chained helper `hex_nibble(b: u8): HexErr!u8`.
 13. **Error-Collecting Loop:** Loop over an array of 5 candidate port numbers `[80, 0, -3, 443, 8080]`, call `load_port` on each with `catch -> e`, count how many succeeded vs. failed, and print both counts.
 

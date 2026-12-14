@@ -208,23 +208,27 @@ error[TYPE]: unknown field 'z' in struct 'Point'
 
 :::try-it
 **Warm-Up**
+
 1. Define a `Book` struct with `title: str`, `pages: u32`, and `price: f64`. Construct one with a named literal and print all three fields.
 2. Create a zero-initialized `Book` using `.{}` and print its `pages` and `price`.
 3. Add an Associated Procedure `Book.short(title: str): Book` that sets `pages = 100` and `price = 9.99`.
 4. Add a read-only Receiver Procedure `(b: &Book) is_long(): bool` that returns `true` if `pages > 300`.
 
 **Practice**
+
 5. Add a Receiver Procedure `(v: Vec2) dot(other: Vec2): f64` that computes the dot product `v.x * other.x + v.y * other.y`.
 6. Add a mutable Receiver Procedure `(r: &mut Rect) grow(dw: f64, dh: f64): void` that increases `width` and `height`.
 7. Create a struct with fields `a: u16; b: u64; c: u8; d: u32;` and print `@size_of`. Then reorder the fields from largest to smallest and print `@size_of` again—how many bytes did you save?
 8. Define a `#align 64` struct `CacheLine` holding `[16]u32` and verify `@size_of(CacheLine) == 64` and `@align_of(CacheLine) == 64`.
 
 **Build It**
+
 9. **2D Bounding Box:** Add a Receiver Procedure `(r: Rect) contains(p: Vec2): bool` that returns `true` if point `p` lies inside rectangle `r`.
 10. **Temperature Converter:** Create a `Temp` struct storing `celsius: f64`, with Associated Procedures `Temp.from_c(c)` and `Temp.from_f(f)`, plus Receiver Procedures `to_f()` and `to_k()`.
 11. **Array of Structs:** Store `[4]Rect` in an array, write a procedure `largest_area(rects: []Rect): f64`, and print the largest area.
 
 **Challenge**
+
 12. **Rational Number:** Define `struct Rat { num: i64; den: i64; }` with an Associated Procedure `Rat.new(n, d)` and Receiver Procedures `add(other: Rat): Rat` and `mul(other: Rat): Rat`.
 13. **Packet Header Audit:** Design a `PacketHeader` struct with fields for `version: u8`, `flags: u8`, `port: u16`, `seq: u32`, and `timestamp: u64` such that `@size_of(PacketHeader)` is **exactly 16 bytes** with zero wasted padding.
 :::

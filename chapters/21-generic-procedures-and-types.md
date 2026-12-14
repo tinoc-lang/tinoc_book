@@ -100,6 +100,9 @@ For `struct`, `union`, `enum`, and `type` aliases, put generic parameters in par
 - `struct Pair($A, $B) { ... }`
 - `type SamePair($T) = Pair($T, $T);`
 - `struct FixedStack($T, $N: usize) { data: [$N]$T; count: usize; }`
+- **Default generic parameters:** You can supply defaults for trailing type or constant parameters, such as `struct Buffer($T = u8, $N: usize = 64) { data: [$N]$T; }`, so callers can write `Buffer()` or `Buffer(i32)` without repeating every argument.
+- **Generic `enum` and `union`:** `enum` and `union` declarations accept the same `($T, ...)` parameter list (for example, `union RawValue($A, $B)`).
+- **Explicit const-generic parameters in procedures:** Just like bare `$T`, a procedure can take `$N: usize` directly as a parameter (`proc fill_array($T, $N: usize, val: $T): [$N]$T`) when `$N` cannot be inferred from an array argument.
 
 You can attach both **Associated Procedures** (`proc FixedStack($T, $N: usize).init()`) and **Receiver Procedures** (`proc (s: &mut FixedStack($T, $N)) push(val: $T)`) to generic structs, just like ordinary structs from [Chapter 10](./10-methods-and-fn-pointers.md) and [Chapter 14](./14-structs-and-data-layout.md).
 
@@ -223,23 +226,27 @@ error[TYPE]: conflicting types inferred for generic parameter '$T'
 
 :::try-it
 **Warm-Up**
+
 1. Write a generic procedure `min_of(a: $T, b: $T): $T` and test it with `i32` and `f64`.
 2. Write `clamp(val: $T, lo: $T, hi: $T): $T` and test it on integers and floats.
 3. Define `struct Box($T) { value: $T; }` with `Box($T).new(v: $T)` and `(b: &Box($T)) get(): $T`.
 4. Define a generic type alias `type Grid($T, $R: usize, $C: usize) = [$R][$C]$T;` and create a `Grid(i32, 2, 3)`.
 
 **Practice**
+
 5. Add `(s: &FixedStack($T, $N)) peek(): Option($T)` and `is_empty(): bool` Receiver Procedures to Listing 21.2.
 6. Write a generic `count_eq(xs: []$T, target: $T): usize` that counts occurrences of `target` in any slice.
 7. Write a generic `fill_array($T, $N: usize, val: $T): [$N]$T` that builds and returns a fixed array filled with `val`.
 8. Define `struct Range($T) { start: $T; end: $T; }` with a Receiver Procedure `(r: Range($T)) contains(x: $T): bool`.
 
 **Build It**
+
 9. **Generic Pair Swap:** Add `(p: Pair($A, $B)) flip(): Pair($B, $A)` to `Pair` from Listing 21.2 and verify `Pair(str, i32)` flips into `Pair(i32, str)`.
 10. **Fixed-Capacity Ring Queue:** Build `struct RingQueue($T, $N: usize)` with `enqueue(val: $T): bool` and `dequeue(): Option($T)`.
 11. **Generic Slice Reverse:** Write your own `rev_slice(xs: []mut $T): void` and test it on both `[]mut i32` and `[]mut str`.
 
 **Challenge**
+
 12. **Generic `Either($L, $R)` Tagged Union:** Combine `enum Side : u8 { Left, Right }`, `union EitherData($L, $R)`, and `struct Either($L, $R)` with `Either.left(...)`, `Either.right(...)`, and `is_left()`.
 13. **Const-Generic Dot Product:** Write `dot(a: [$N]$T, b: [$N]$T): $T` that works for any fixed vector length `$N` and numeric type `$T`, testing it on `[3]f64` and `[4]i32`.
 :::

@@ -197,23 +197,27 @@ Calling `.unwrap()` on an `Option` that is `none` aborts your program! Always ch
 
 :::try-it
 **Warm-Up**
+
 1. Create an `Option(str).some("Tinoc")` and an `Option(str).none()`, and print `.unwrap_or("unknown")` for both.
 2. Write `first_item(xs: []i32): Option(i32)` that returns `none` if `xs.len == 0` and `some(xs[0])` otherwise.
 3. Use `.eq` to check whether `Option(i32).some(5)` equals `Option(i32).some(5)` and whether `none` equals `none`.
 4. Create a `mut opt = Option(i32).some(7);`, call `opt.clear()`, and verify `opt.is_none()` is `true`.
 
 **Practice**
+
 5. Write `safe_index(xs: []i32, idx: usize): Option(i32)` that returns `some(xs[idx])` if `idx < xs.len`, else `none`.
 6. Write `find_last_positive(xs: []i32): Option(i32)` that scans from the end of the slice and returns the last value `> 0`.
 7. Use `.map` with a helper `square(x: i32): i32` on both `Option(i32).some(6)` and `Option(i32).none()`.
 8. Chain `.filter` and `.or_else` so an `Option(i32)` only keeps values between `1` and `100`, falling back to `Option(i32).some(50)`.
 
 **Build It**
+
 9. **Optional Config Lookup:** Store 3 key/value pairs in a `[3]Entry` struct array (`struct Entry { key: str; val: i32; }`) and write `lookup(entries: []Entry, key: str): Option(i32)`.
 10. **One-Shot Slot:** Build a `struct Mailbox { msg: Option(str); }` with Receiver Procedures `put(s: str): Option(str)` (using `.replace`) and `receive(): Option(str)` (using `.take`).
 11. **Second Largest:** Write `second_largest(xs: []i32): Option(i32)` that returns `none` if the slice has fewer than 2 distinct values, or `some(...)` with the second-largest value.
 
 **Challenge**
+
 12. **Safe Middle Element:** Write `middle_or_none(xs: []i32): Option(i32)` that returns the exact middle element only if `xs.len` is odd and non-zero, else `none`.
 13. **Pointer-to-Option Pipeline:** Combine `Option(i32).from_ptr(p)` with `.filter` and `.map` to safely read a nullable `*i32`, keep only non-negative numbers, and double them—all without writing a single `if` statement!
 :::
