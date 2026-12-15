@@ -70,6 +70,7 @@ def escape_typst_inline(text: str) -> str:
     protected = re.sub(r"`[^`]+`", hold_code, text)
 
     # 2. Convert internal chapter links [Chapter 8](./08-foo.md) -> **Chapter 8** in print PDF.
+    protected = re.sub(r"\*\*\[([^\]]+)\]\(\./[a-z0-9-]+\.md\)\*\*", r"**\1**", protected)
     protected = re.sub(r"\[([^\]]+)\]\(\./[a-z0-9-]+\.md\)", r"**\1**", protected)
 
     # 3. Protect external links [Text](https://...) -> #link("https://...")[Text]
@@ -99,6 +100,12 @@ def escape_typst_inline(text: str) -> str:
         bold_spans.append(f"*{m.group(1)}*")
         return f"\x00BOLD{idx}\x00"
 
+    def hold_bold_italic(m: re.Match) -> str:
+        idx = len(bold_spans)
+        bold_spans.append(f"*_{m.group(1)}_*")
+        return f"\x00BOLD{idx}\x00"
+
+    protected = re.sub(r"\*\*\*([^*\n]+)\*\*\*", hold_bold_italic, protected)
     protected = re.sub(r"\*\*([^*]+)\*\*", hold_bold, protected)
     protected = re.sub(r"(?<!\*)\*([^*\n]+)\*(?!\*)", r"_\1_", protected)
 

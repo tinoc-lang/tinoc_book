@@ -3,55 +3,132 @@ name: Build and Publish Tinoc Book
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: publish-tinoc-book-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
+env:
+  ZOLA_VERSION: "0.23.6"
+
 jobs:
   build-web:
+    name: Build Web Book (Zola)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Sync chapters to Starlight
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Sync chapters and grammar to Zola
         run: python3 scripts/sync_site.py
-      - name: Install and build web book
-        working-directory: site
-        run: |
-          npm install
-          npm run build
-      - uses: actions/upload-pages-artifact@v3
+
+      - name: Cache Zola binary
+        id: cache-zola
+        uses: actions/cache@v4
         with:
-          path: site/dist
+          path: ~/.local/bin/zola
+          key: zola-${{ runner.os }}-${{ env.ZOLA_VERSION }}
+
+      - name: Install Zola
+        if: steps.cache-zola.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/.local/bin
+          curl -fsSL "https://github.com/getzola/zola/releases/download/v${ZOLA_VERSION}/zola-v${ZOLA_VERSION}-x86_64-unknown-linux-musl.tar.gz" \
+            | tar -xz -C ~/.local/bin
+          chmod +x ~/.local/bin/zola
+
+      - name: Build Zola site
+        run: |
+          ~/.local/bin/zola --version
+          ~/.local/bin/zola --root site build
+
+      - name: Upload Zola site artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tinoc-book-site
+          path: site/public
+          retention-days: 14
+
+      - name: Upload GitHub Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/public
 
   build-pdf:
+    name: Build PDF Book (Typst)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Install Typst
         uses: typst-community/setup-typst@v4
         with:
           typst-version: latest
-      - name: Download open-source fonts
-        run: ./scripts/fetch_fonts.sh
-      - name: Compile PDF
-        run: ./scripts/build_pdf.sh
-      - uses: actions/upload-artifact@v4
+
+      - name: Cache PDF fonts
+        id: cache-fonts
+        uses: actions/cache@v4
+        with:
+          path: pdf/fonts
+          key: pdf-fonts-${{ hashFiles('scripts/fetch_fonts.sh') }}
+
+      - name: Fetch open-source fonts (Newsreader, Bricolage Grotesque, Cascadia Code)
+        if: steps.cache-fonts.outputs.cache-hit != 'true'
+        run: sh scripts/fetch_fonts.sh
+
+      - name: Generate Typst chapters and compile PDF
+        run: sh scripts/build_pdf.sh
+
+      - name: Verify PDF output
+        run: |
+          test -s pdf/tinoc-book.pdf
+          ls -lh pdf/tinoc-book.pdf
+
+      - name: Upload PDF CI artifact
+        uses: actions/upload-artifact@v4
         with:
           name: tinoc-book-pdf
           path: pdf/tinoc-book.pdf
+          retention-days: 30
+
+      - name: Publish PDF to rolling GitHub Release (latest-pdf)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="latest-pdf"
+          NOTES="Automated PDF build of **The Tinoc Programming Book** (\`beta-v1.0-p1\`) from commit \`${GITHUB_SHA::7}\`."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" pdf/tinoc-book.pdf --clobber
+            gh release edit "$TAG" \
+              --title "The Tinoc Programming Book (Latest PDF)" \
+              --notes "$NOTES"
+          else
+            gh release create "$TAG" pdf/tinoc-book.pdf \
+              --title "The Tinoc Programming Book (Latest PDF)" \
+              --notes "$NOTES"
+          fi
 
   deploy-pages:
+    name: Deploy GitHub Pages
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build-web
     runs-on: ubuntu-latest
+    continue-on-error: true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - id: deployment
+      - name: Deploy to GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4

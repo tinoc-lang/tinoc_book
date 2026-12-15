@@ -7,7 +7,7 @@
   <meta name="description" content="{% block description %}{{ config.description }}{% endblock %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Cascadia+Code:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Cascadia+Code:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ get_url(path='style.css') }}">
   <script>
     (function () {
@@ -35,6 +35,7 @@
         <span class="search-trigger-text">Search</span>
         <kbd class="search-kbd">/</kbd>
       </button>
+      <a class="nav-link desktop-only" href="{{ config.extra.pdf_url }}" target="_blank" rel="noopener">PDF</a>
       <a class="nav-link desktop-only" href="{{ config.extra.repo_url }}" target="_blank" rel="noopener">GitHub</a>
       <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>
@@ -90,6 +91,7 @@
           </details>
         {% endfor %}
         <div class="sidebar-footer mobile-only">
+          <a href="{{ config.extra.pdf_url }}" target="_blank" rel="noopener">Download PDF ↗</a>
           <a href="{{ config.extra.repo_url }}" target="_blank" rel="noopener">Tinoc on GitHub ↗</a>
         </div>
       </div>

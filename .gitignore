@@ -1,7 +1,12 @@
-# Web build
-site/node_modules/
-site/dist/
-site/.astro/
+# Zola web build
+site/public/
+site/zola
+/zola
+
+# Python cache
+scripts/__pycache__/
+**/__pycache__/
+*.pyc
 
 # PDF build artifacts
 pdf/generated/

@@ -19,4 +19,6 @@ extra_grammars = ["syntaxes/tinoc.tmLanguage.json"]
 
 [extra]
 version = "beta-v1.0-p1"
-repo_url = "https://github.com/tinoc-lang/tinoc.git"
+repo_url = "https://github.com/tinoc-lang/tinoc"
+book_repo_url = "https://github.com/tinoc-lang/tinoc_book"
+pdf_url = "https://github.com/tinoc-lang/tinoc_book/releases/download/latest-pdf/tinoc-book.pdf"
