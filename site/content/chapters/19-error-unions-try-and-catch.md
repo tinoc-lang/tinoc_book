@@ -1,6 +1,6 @@
 +++
 title = "19. Error Unions: Err!T, try, and catch"
-description = "Declare typed error enums, return fallible E!T and E!void values, propagate errors with try, and handle every case with catch."
+description = "Declare typed error enums, return fallible E!T and E!void values, forward errors with try, and handle every case with catch."
 weight = 19
 
 [extra]
@@ -33,7 +33,7 @@ A fallible procedure's return type puts the error enum before `!` and the succes
 - `MathErr!i32` — returns either a `MathErr` variant (like `return .DivByZero;`) or an `i32` (like `return a / b;`).
 - `MathErr!void` — returns either a `MathErr` variant or plain `return;` on success.
 
-## Propagating Errors with `try`
+## Forwarding Errors with `try`
 
 Inside a procedure that returns the same error enum, prefix any fallible call with **`try`**:
 
@@ -107,7 +107,7 @@ caught error: DivByZero
 
 ## All Five `catch` Forms
 
-When you want to **handle** an error instead of forwarding it with `try`, use **`catch`**. Tinoc gives you five clean forms:
+When you want to **handle** an error instead of forwarding it with `try`, use **`catch`**. Tinoc gives you five forms:
 
 1. **Inline fallback value:** `expr catch 80`
 2. **Inline fallback expression with error capture (`-> e`):** `expr catch -> e default_for(e)`

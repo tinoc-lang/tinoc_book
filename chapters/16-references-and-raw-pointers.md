@@ -91,7 +91,7 @@ after *mut write: 99
 Both `&i32` and `*i32` are **8 bytes** on a 64-bit CPU—zero runtime overhead for the extra compile-time safety!
 
 :::note
-**Already know C or C++?** Tinoc uses C23's `nullptr` keyword instead of `NULL`, and puts dereferencing at the **end** (`p.*` and `p.*.value` instead of `*p` and `p->value`). Postfix dereferencing chains cleanly from left to right without needing parentheses like `(*p).value`.
+**Already know C or C++?** Tinoc uses C23's `nullptr` keyword instead of `NULL`, and puts dereferencing at the **end** (`p.*` and `p.*.value` instead of `*p` and `p->value`). Postfix dereferencing chains easily from left to right without needing parentheses like `(*p).value`.
 :::
 
 ## Linked Structures with Nullable Pointers

@@ -115,7 +115,7 @@ Look closely at those two parts of the output:
 - `import std.io;` loads the standard input/output module under the short name `io`. We will cover modules and imports in full in [Chapter 26](./26-modules-and-imports.md).
 - `proc main(): i32 { ... }` defines a **procedure** named `main`. Every executable Tinoc program starts running inside `main`. We will learn how to write our own procedures in [Chapter 8](./08-procedures-and-scope.md).
 - `: i32` says `main` returns a 32-bit signed integer ([Chapter 2](./02-bytes-memory-and-types.md)).
-- `io.println(...)` prints text to the screen and moves to a new line. `io.printlnf(...)` replaces each `{}` with the next value. We will explore console I/O in [Chapter 5](./05-comments-formatting-and-io.md).
+- `io.println(...)` prints text to the screen and moves to a new line. `io.printlnf(...)` replaces each `{}` with the next value. We will cover console I/O in [Chapter 5](./05-comments-formatting-and-io.md).
 - `return 0;` sends the exit code `0` back to the operating system.
 
 ## Exit Codes

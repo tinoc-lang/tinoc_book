@@ -145,7 +145,7 @@ tinoc build --fast -o tinoc-out/tncnotes-fast
 <div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><span>Pro Tip</span></div>
 <div class="callout-body">
 
-Want to ship your Tinoc tool to a machine that does not even have `tinoc` installed? Run `tinoc emit src/main.tnc -o tncnotes.c`! The generated C11 file compiles cleanly with any standard `cc`, `gcc`, or `clang` compiler.
+Want to ship your Tinoc tool to a machine that does not even have `tinoc` installed? Run `tinoc emit src/main.tnc -o tncnotes.c`! The generated C11 file compiles with any standard `cc`, `gcc`, or `clang` compiler.
 
 </div>
 </aside>

@@ -5,12 +5,12 @@ description: "Branch at compile time with when, constrain generics with where cl
 
 # Chapter 22: Comptime, Variadics, and Reflection
 
-In [Chapter 21](./21-generic-procedures-and-types.md), our generic procedures worked uniformly across types. Sometimes, though, you want a generic procedure to:
+In [Chapter 21](./21-generic-procedures-and-types.md), our generic procedures worked the same way for every type. Sometimes, though, you want a generic procedure to:
 
 1. **Reject invalid types clearly at the call site** (instead of printing a confusing error deep inside the body).
 2. **Choose different code depending on the type** (for example, hashing an integer differently from hashing a `str`).
 3. **Accept any number of arguments of different types** (just like `io.println` does!).
-4. **Inspect every field of any struct** automatically without writing boilerplate by hand.
+4. **Inspect every field of any struct** automatically without writing repetitive code by hand.
 
 Tinoc handles all four at **compile time** with zero runtime cost.
 
@@ -30,7 +30,7 @@ proc double_num(val: $T): $T
 }
 ```
 
-Tinoc provides a complete set of compile-time type predicates and introspection builtins:
+Tinoc gives you a full set of compile-time type checks and inspection builtins:
 
 | Builtin | What it checks or returns |
 | :--- | :--- |
@@ -42,7 +42,7 @@ Tinoc provides a complete set of compile-time type predicates and introspection 
 | `@has_field($T, "name")`, `@type_name($T)` | Field existence check and human-readable type name |
 | `@enum_name(val)` | Variant name (`str`) of an `enum` value at runtime |
 
-You can attach `where` clauses not only to `proc`, but also to generic `struct`, `enum`, `union`, and `type` declarations, and combine multiple conditions with commas (`where Numeric($T), @size_of($T) >= 4`).
+You can attach `where` clauses to `proc`, and also to generic `struct`, `enum`, `union`, and `type` declarations, and combine multiple conditions with commas (`where Numeric($T), @size_of($T) >= 4`).
 
 ### Compile-Time `when` / `else when` / `else`
 

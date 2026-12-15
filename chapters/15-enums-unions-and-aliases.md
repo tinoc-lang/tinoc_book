@@ -7,7 +7,7 @@ description: "Model fixed sets of states with enums, share memory safely with ta
 
 A `struct` holds **all** of its fields at the same time (an `x` **and** a `y`). Sometimes, though, a value can only be **one** choice out of a known list—like a task status (`Pending`, `Running`, `Done`, or `Failed`), or a packet payload that is either an integer **or** a float.
 
-That is where **enums**, **unions**, and **type aliases** shine.
+That is where **enums**, **unions**, and **type aliases** help.
 
 ## Enums: Fixed Sets of Named Choices
 
@@ -65,7 +65,7 @@ err = Failed (11): stopped with an error
 ```
 
 :::note
-You can also define **error enums** with `enum MyErr : error { ... }` for Tinoc's error-handling system. We will use those extensively in [Chapter 18](./18-option-missing-values.md) and [Chapter 19](./19-error-unions-try-and-catch.md).
+You can also define **error enums** with `enum MyErr : error { ... }` for Tinoc's error-handling system. We will use those a lot in [Chapter 18](./18-option-missing-values.md) and [Chapter 19](./19-error-unions-try-and-catch.md).
 :::
 
 ## Type Aliases and Raw Unions

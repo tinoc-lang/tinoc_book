@@ -7,7 +7,7 @@ description: "Build a multi-module CLI task manager in Tinoc using std.fs, std.s
 
 Up to now, you have learned every building block of Tinoc one piece at a time. In Part VII, we put those pieces together into real programs you can compile, test, and ship.
 
-Our first project is a **multi-module CLI Task Manager** that stores tasks on disk in a simple pipe-separated file (`id|done|owner|title`), supports `add`, `done`, and `list` commands, and cleans up every byte of memory cleanly with `defer` and `errdefer`.
+Our first project is a **multi-module CLI Task Manager** that stores tasks on disk in a simple pipe-separated file (`id|done|owner|title`), supports `add`, `done`, and `list` commands, and frees every byte of memory with `defer` and `errdefer`.
 
 ## Designing the Two-Module Architecture
 

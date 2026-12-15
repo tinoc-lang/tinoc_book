@@ -20,7 +20,7 @@ In Tinoc, an array type puts the length in square brackets **before** the elemen
 Read `[5]i32` aloud as *"an array of 5 `i32` values"*.
 
 :::note
-**Already know C or C++?** Tinoc puts the size before the type (`[5]i32`), just like Go and Zig, instead of `int a[5]`. This makes complex types like `[2][3]i32` ("2 rows of 3 `i32`s") read cleanly from left to right.
+**Already know C or C++?** Tinoc puts the size before the type (`[5]i32`), just like Go and Zig, instead of `int a[5]`. This makes complex types like `[2][3]i32` ("2 rows of 3 `i32`s") easy to read from left to right.
 :::
 
 There are two common ways to create a fixed array:

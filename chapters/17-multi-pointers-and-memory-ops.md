@@ -19,7 +19,7 @@ Tinoc gives that concept its own explicit type: the **multi-pointer**.
 | `[*]T` / `[*]mut T` | Unknown number of items | No | Yes | 8 bytes |
 | `[]T` / `[]mut T` | Slice (pointer + length) | Yes (`.len`) | Yes | 16 bytes |
 
-Notice why this distinction is so helpful:
+Here is why having both types helps:
 
 - A **slice** (`[]T`) is your safe default in Tinoc because it carries `.len`.
 - A **multi-pointer** (`[*]T`) is an 8-byte raw address for C ABI boundaries and low-level buffers where the length is tracked separately.

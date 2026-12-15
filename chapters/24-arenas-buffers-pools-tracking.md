@@ -69,7 +69,7 @@ used after reset:      0 bytes
 
 ## `FixedBufferAllocator`, `PoolAllocator`, and `TrackingAllocator`
 
-Choosing the right allocator gives you huge wins with zero changes to the rest of your code (because all three expose `.allocator(): mem.Allocator`):
+Choosing the right allocator gives you big speedups with zero changes to the rest of your code (because all three expose `.allocator(): mem.Allocator`):
 
 | Allocator | Backed by | Best for |
 | :--- | :--- | :--- |

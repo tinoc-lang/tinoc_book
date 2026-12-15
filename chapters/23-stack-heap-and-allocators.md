@@ -5,7 +5,7 @@ description: "Understand stack vs. heap memory, allocate and free dynamically wi
 
 # Chapter 23: Stack, Heap, and `Allocator`
 
-Up to now, almost every variable we created lived on the **stack**. Stack memory is blazing fast and cleaned up automatically when a procedure returns, **but** it has two limits:
+Up to now, almost every variable we created lived on the **stack**. Stack memory is very fast and cleaned up automatically when a procedure returns, **but** it has two limits:
 
 1. Its size must be known at compile time (like `[5]i32`).
 2. It disappears the moment the procedure returns.
@@ -14,11 +14,11 @@ When you need memory whose size is only known at **runtime** (like reading a fil
 
 ## Tinoc's Explicit `Allocator` Interface
 
-Many languages hide heap allocations behind a single invisible global allocator. Tinoc takes a cleaner, systems-first approach: **`std.mem.Allocator`**.
+Many languages hide heap allocations behind a single invisible global allocator. Tinoc takes a simpler, explicit approach: **`std.mem.Allocator`**.
 
 An `Allocator` is a lightweight interface struct that any memory strategy can implement—the global OS heap (`mem.heap_allocator()`), a linear `Arena`, a stack-backed `FixedBufferAllocator`, a `PoolAllocator`, or a leak-detecting `TrackingAllocator` ([Chapter 24](./24-arenas-buffers-pools-tracking.md)).
 
-### Essential `Allocator` Receiver Procedures
+### Common `Allocator` Receiver Procedures
 
 | Allocation | Matching cleanup | What it manages |
 | :--- | :--- | :--- |
@@ -83,13 +83,13 @@ duped str: tinoc-heap (len=10)
 
 ## Writing Allocator-Agnostic Procedures
 
-The real superpower of `mem.Allocator` is **dependency injection**: when a procedure takes `alloc: mem.Allocator` as its first parameter, the **caller** decides where the memory comes from!
+The biggest benefit of `mem.Allocator` is **dependency injection**: when a procedure takes `alloc: mem.Allocator` as its first parameter, the **caller** decides where the memory comes from!
 
 - In production, the caller can pass `mem.heap_allocator()` or a fast `Arena`.
 - In tests, the caller can pass a `TrackingAllocator` to prove your code has **zero memory leaks**!
 - In embedded or hot loops, the caller can pass a `FixedBufferAllocator` backed by stack memory!
 
-Under the hood, `mem.Allocator` is a plain four-field struct (`ctx: *mut void`, `alloc_fn`, `realloc_fn`, and `free_fn`), so passing it by value is cheap and writing your own custom allocator is straightforward. Use `try_alloc_slice` / `try_alloc_one` / `try_realloc` whenever you want allocation failures returned as a **`mem.MemErr`** error union (`OutOfMemory`, `InvalidAlign`, `Overflow`, `BufferTooSmall`, see [Chapter 19](./19-error-unions-try-and-catch.md)).
+Under the hood, `mem.Allocator` is a plain four-field struct (`ctx: *mut void`, `alloc_fn`, `realloc_fn`, and `free_fn`), so passing it by value is cheap and writing your own custom allocator is simple. Use `try_alloc_slice` / `try_alloc_one` / `try_realloc` whenever you want allocation failures returned as a **`mem.MemErr`** error union (`OutOfMemory`, `InvalidAlign`, `Overflow`, `BufferTooSmall`, see [Chapter 19](./19-error-unions-try-and-catch.md)).
 
 **Listing 23.2: Allocator-Agnostic `make_squares` (`code/ch23/02_allocator_injection.tnc`)**
 
@@ -198,6 +198,6 @@ Always free memory with the **same** `Allocator` that allocated it, and never us
 
 **Challenge**
 
-12. **Heap Linked List:** Rewrite Listing 16.2 using heap-allocated `Node`s (`alloc.alloc_one(Node)`) and write a `free_list(alloc: mem.Allocator, head: *mut Node): void` procedure that frees every node cleanly.
+12. **Heap Linked List:** Rewrite Listing 16.2 using heap-allocated `Node`s (`alloc.alloc_one(Node)`) and write a `free_list(alloc: mem.Allocator, head: *mut Node): void` procedure that frees every node.
 13. **Growable Buffer by Hand:** Allocate a 4-byte buffer with `alloc.alloc(4, 1)`, grow it to 16 bytes with `alloc.realloc(p, 4, 16, 1)`, and free it with `alloc.free(p, 16, 1)`.
 :::

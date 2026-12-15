@@ -75,7 +75,7 @@ References (`&T` and `&mut T`) are always non-null in Tinoc. We will cover raw n
 
 ## Methods and Associated Procedures
 
-Even though Tinoc has no classes or inheritance, you can attach procedures to a `struct` (in the same module as that struct) so calling them reads cleanly:
+Even though Tinoc has no classes or inheritance, you can attach procedures to a `struct` (in the same module as that struct) so calling them is easy to read:
 
 - **Associated procedure:** `proc Counter.init(start: i32): Counter` — called on the type name (`Counter.init(5)`).
 - **Receiver method:** `proc (self: &Counter) current(): i32` — called on a value (`c.current()`).

@@ -82,7 +82,7 @@ error[SEMA]: cannot assign to immutable variable 'lives'
   ╰─ help:     declare with 'mut' instead of 'let' to allow reassignment
 ```
 
-This is a feature, not a nuisance. When you read someone else's code and see `let`, you immediately know that value will never change later in the block.
+This helps you avoid bugs. When you read someone else's code and see `let`, you immediately know that value will never change later in the block.
 
 :::pro-tip
 Always start with `let`. Only switch to `mut` when you truly need to reassign the variable.
@@ -136,7 +136,7 @@ wide=300, avg=3.5, whole=19, 1.0f32 bits=1065353216
 ```
 
 :::watch-out
-`@cast(i32, 19.95)` does **not** round to `20`—it truncates toward zero and gives `19`. Narrowing a big integer like `@cast(u8, 300)` keeps only the bottom 8 bits (`44`). Always check bounds before narrowing!
+`@cast(i32, 19.95)` does **not** round to `20`—it drops the decimal part and gives `19`. Narrowing a big integer like `@cast(u8, 300)` keeps only the bottom 8 bits (`44`). Always check bounds before narrowing!
 :::
 
 :::note

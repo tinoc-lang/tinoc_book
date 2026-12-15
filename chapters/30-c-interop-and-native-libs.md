@@ -28,7 +28,7 @@ To call C functions from a standard or installed header, wrap their declarations
 Tinoc maps every standard C primitive type directly:
 
 - `c_char`, `c_short`, `c_ushort`, `c_int`, `c_uint`, `c_long`, `c_ulong`, and `va_list` match the target platform's C ABI types.
-- `c_str` represents a null-terminated C string (`const char *`), whereas Tinoc's `str` is a length-prefixed UTF-8 slice (`{ ptr, len }`).
+- `c_str` represents a null-terminated C string (`const char *`), while Tinoc's `str` is a length-prefixed UTF-8 slice (`{ ptr, len }`).
 - `*T` / `*mut T` and `[*]T` / `[*]mut T` map to single and multi-element C pointers (from [Chapter 16](./16-references-and-raw-pointers.md) and [Chapter 17](./17-multi-pointers-and-memory-ops.md)).
 
 :::note
@@ -247,7 +247,7 @@ c_abs(-42)          = 42
 
 Many C APIs (such as `qsort`, GUI event loops, and SQLite row handlers) take a C function pointer as a callback. In Tinoc, a procedure type alias like `type CompareFn = proc(a: *void, b: *void): c_int;` (from [Chapter 10](./10-methods-and-fn-pointers.md)) is directly ABI-compatible with a C function pointer.
 
-Meanwhile, if a C program or shared library needs to call *your* Tinoc procedure under a custom C symbol name, attach `#export "c_symbol_name"`.
+And if a C program or shared library needs to call *your* Tinoc procedure under a custom C symbol name, attach `#export "c_symbol_name"`.
 
 **Listing 30.4: Sorting with C `qsort` callback and `#export` (`code/ch30/02_c_callbacks_and_export.tnc`)**
 

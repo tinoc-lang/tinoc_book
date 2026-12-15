@@ -5,7 +5,7 @@ description: "Side-by-side syntax translation table and the top 10 gotchas when 
 
 # Appendix D: Coming from C, C++, Go, or Rust
 
-Already comfortable in C, C++, Go, or Rust? This cheat sheet maps familiar concepts straight to idiomatic Tinoc **`beta-v1.0-p1`** and flags the biggest mental-model differences up front.
+Already comfortable in C, C++, Go, or Rust? This cheat sheet maps familiar concepts straight to normal Tinoc **`beta-v1.0-p1`** and flags the biggest mental-model differences up front.
 
 ## Side-by-Side Syntax Translation
 

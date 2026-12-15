@@ -9,7 +9,7 @@ Imagine writing a search procedure `find_even(xs: []i32)` that looks for the fir
 
 In older languages, people often returned magic numbers like `-1` or `0`—but `-1` and `0` might be valid data! Or they returned a nullable pointer, and callers forgot to check for `nullptr`.
 
-Tinoc solves this cleanly with **`Option($T)`** from `std.option`.
+Tinoc solves this with **`Option($T)`** from `std.option`.
 
 ## How `Option($T)` Works
 
@@ -22,7 +22,7 @@ Importing `import std.option.*;` brings `Option` straight into scope (or you can
 
 You already met `Option` in the standard library: `slice.binary_search`, `slice.min_val`, `string.strip_prefix`, and `SplitIter.next` all return `Option(...)`!
 
-### Essential `Option` Associated and Receiver Procedures
+### Common `Option` Associated and Receiver Procedures
 
 - **Creating:** `Option(T).some(val)`, `Option(T).none()`, `Option(T).from_ptr(p)` (turns `nullptr` into `none`, valid `*T` into `some(p.*)`)
 - **Checking:** `.is_some()`, `.is_none()`

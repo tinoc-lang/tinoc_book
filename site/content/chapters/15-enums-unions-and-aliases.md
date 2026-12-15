@@ -13,7 +13,7 @@ short_label = "15. Enums, Unions, and Type Aliases"
 
 A `struct` holds **all** of its fields at the same time (an `x` **and** a `y`). Sometimes, though, a value can only be **one** choice out of a known list—like a task status (`Pending`, `Running`, `Done`, or `Failed`), or a packet payload that is either an integer **or** a float.
 
-That is where **enums**, **unions**, and **type aliases** shine.
+That is where **enums**, **unions**, and **type aliases** help.
 
 ## Enums: Fixed Sets of Named Choices
 
@@ -74,7 +74,7 @@ err = Failed (11): stopped with an error
 <div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Note</span></div>
 <div class="callout-body">
 
-You can also define **error enums** with `enum MyErr : error { ... }` for Tinoc's error-handling system. We will use those extensively in [Chapter 18](/chapters/18-option-missing-values/) and [Chapter 19](/chapters/19-error-unions-try-and-catch/).
+You can also define **error enums** with `enum MyErr : error { ... }` for Tinoc's error-handling system. We will use those a lot in [Chapter 18](/chapters/18-option-missing-values/) and [Chapter 19](/chapters/19-error-unions-try-and-catch/).
 
 </div>
 </aside>

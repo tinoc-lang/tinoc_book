@@ -1,6 +1,6 @@
 ---
 title: "7. Repeating Work: while, loop, and for"
-description: "Repeat tasks cleanly with while, infinite loop, break, continue, and all three for forms."
+description: "Repeat tasks with while, infinite loop, break, continue, and all three for forms."
 ---
 
 # Chapter 7: Repeating Work: `while`, `loop`, and `for`
@@ -143,7 +143,7 @@ Use `for 0..n -> i` and `for items -> x` as your everyday defaults. They are sho
 :::
 
 :::note
-In a C-style `for`, any of the three parts (init, condition, step) can be left empty—for example `for ; i < 10; i += 1 { ... }`. Notice also that Tinoc does not have labeled `break`/`continue`; for exiting deeply nested loops cleanly, put the loops inside a helper procedure ([Chapter 8](./08-procedures-and-scope.md)) and `return`.
+In a C-style `for`, any of the three parts (init, condition, step) can be left empty—for example `for ; i < 10; i += 1 { ... }`. Notice also that Tinoc does not have labeled `break`/`continue`; to exit deeply nested loops easily, put the loops inside a helper procedure ([Chapter 8](./08-procedures-and-scope.md)) and `return`.
 :::
 
 ## Exercises

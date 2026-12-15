@@ -37,7 +37,7 @@ Here is every path root Tinoc resolves:
 <div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Note</span></div>
 <div class="callout-body">
 
-Already know C, Go, or Rust? Unlike C `#include`, Tinoc does not copy-paste raw text into your file, so you never need `#pragma once` or include guards. Each module is parsed and type-checked once, diamond imports share exact type identity, repeated identical imports are idempotent, and circular import cycles (`a -> b -> a`) are rejected with a clear diagnostic.
+Already know C, Go, or Rust? Unlike C `#include`, Tinoc does not copy-paste raw text into your file, so you never need `#pragma once` or include guards. Each module is parsed and type-checked once, diamond imports share exact type identity, repeating the same import is safe, and circular import cycles (`a -> b -> a`) are rejected with a clear diagnostic.
 
 </div>
 </aside>
@@ -97,7 +97,7 @@ tinoc[CHECK]: code/ch26/mod_team.tnc
 
 ## Every Import Style in Tinoc
 
-Tinoc supports six composable import forms (and grouped blocks accept an optional trailing `;` after `}`):
+Tinoc supports six import forms (and grouped blocks accept an optional trailing `;` after `}`):
 
 1. **Qualified import**: `import std.io;` — use as `io.printlnf(...)`.
 2. **Aliased import (`as`)**: `import .mod_team as team;` — use as `team.Member`.
@@ -343,7 +343,7 @@ error[SEMA]: field 'clearance' of struct 'SecretBadge' is private
 <div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><span>Pro Tip</span></div>
 <div class="callout-body">
 
-Keep helper procedures and invariant-sensitive struct fields private by default. Expose only the small `pub` surface other modules truly need so you can refactor internals freely without breaking callers.
+Keep helper procedures and internal struct fields private by default. Expose only the small `pub` surface other modules truly need so you can refactor internals freely without breaking callers.
 
 </div>
 </aside>
@@ -357,7 +357,7 @@ Keep helper procedures and invariant-sensitive struct fields private by default.
 **Warm-Up**
 
 1. Add a new `pub proc greet_member(m: Member): void` to `mod_team.tnc` that uses `io.printlnf` to print `"Welcome, {} ({})!"`.
-2. In `01_import_styles.tnc`, change the alias `team` to `roster` and update every reference so it compiles and runs cleanly.
+2. In `01_import_styles.tnc`, change the alias `team` to `roster` and update every reference so it compiles and runs.
 3. Rewrite `02_selective_and_visibility.tnc` using a grouped `import std { ... }` block that also imports `math : min`.
 4. Add a `pub` Receiver Procedure `(b: SecretBadge) level_label(): str` to `mod_facade.tnc` returning `"Lead"` when `clearance >= 3` and `"Member"` otherwise.
 

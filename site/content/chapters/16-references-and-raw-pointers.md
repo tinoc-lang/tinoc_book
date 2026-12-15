@@ -100,7 +100,7 @@ Both `&i32` and `*i32` are **8 bytes** on a 64-bit CPU—zero runtime overhead f
 <div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Note</span></div>
 <div class="callout-body">
 
-**Already know C or C++?** Tinoc uses C23's `nullptr` keyword instead of `NULL`, and puts dereferencing at the **end** (`p.*` and `p.*.value` instead of `*p` and `p->value`). Postfix dereferencing chains cleanly from left to right without needing parentheses like `(*p).value`.
+**Already know C or C++?** Tinoc uses C23's `nullptr` keyword instead of `NULL`, and puts dereferencing at the **end** (`p.*` and `p.*.value` instead of `*p` and `p->value`). Postfix dereferencing chains easily from left to right without needing parentheses like `(*p).value`.
 
 </div>
 </aside>

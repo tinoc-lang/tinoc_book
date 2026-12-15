@@ -234,7 +234,7 @@ Verified scores: Prathmesh=96%, Yash=100%, Avi=88%
 ```
 
 :::watch-out
-Use `@assert` for programmer bugs ("this should never happen"), not for validating untrusted user input or file I/O. For user or file failures, always return an `Option($T)` or an error union (`Err!T`) so your program handles them cleanly in both `--debug` and `--release` builds.
+Use `@assert` for programmer bugs ("this should never happen"), not for validating untrusted user input or file I/O. For user or file failures, always return an `Option($T)` or an error union (`Err!T`) so your program handles them safely in both `--debug` and `--release` builds.
 :::
 
 ## Formatting (`tinoc fmt`) and Editor Support (`tinoc lsp`)
@@ -246,7 +246,7 @@ Consistent style stops formatting debates in code reviews:
 - `tinoc fmt --style modern` (or shorthand `--modern`, default) vs `tinoc fmt --style classic` (or `--classic`, `--style=classic`) lets teams choose their brace/spacing style, configurable in `tinoc.tncc`.
 - `tinoc fmt --stdin` reads from standard input and writes formatted Tinoc to standard output for editor integrations.
 
-For IDE support, `tinoc lsp` (also accepting `--style <mode>`) launches the built-in Tinoc Language Server over stdio. Out of the box it provides live diagnostics, hover types, go-to-definition, type definition, find references, document and workspace symbols, rename refactoring, signature help, inlay hints, quick-fix code actions, completions (triggered on `.`, `@`, `#`, and `$`), call/type hierarchy, folding ranges, semantic tokens, and document formatting.
+For IDE support, `tinoc lsp` (also accepting `--style <mode>`) launches the built-in Tinoc Language Server over stdio. By default, it gives you live diagnostics, hover types, go-to-definition, type definition, find references, document and workspace symbols, rename refactoring, signature help, inlay hints, quick-fix code actions, completions (triggered on `.`, `@`, `#`, and `$`), call/type hierarchy, folding ranges, semantic tokens, and document formatting.
 
 ## Common Compile-Time Mistake: Giving a `#test` Procedure Parameters
 

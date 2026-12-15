@@ -7,7 +7,7 @@ description: "Work with files, streaming handles, OS subprocesses, monotonic clo
 
 In [Chapter 25](./25-standard-collections.md), we worked with in-memory data structures (`Vec`, `String`, `HashMap`). Real programs also talk to the outside world: they read and write files, run subprocesses, inspect environment variables, measure elapsed time, perform checked math, and print clean terminal output.
 
-Tinoc's standard library organizes these capabilities into five focused modules: `std.fs`, `std.os`, `std.time`, `std.math`, and `std.term`. Every fallible operation returns a typed error union (from [Chapter 19](./19-error-unions-try-and-catch.md)) and pairs naturally with `defer` (from [Chapter 20](./20-cleanup-defer-and-errdefer.md)) and `mem.Arena` (from [Chapter 24](./24-arenas-buffers-pools-tracking.md)).
+Tinoc's standard library puts these tools into five modules: `std.fs`, `std.os`, `std.time`, `std.math`, and `std.term`. Every fallible operation returns a typed error union (from [Chapter 19](./19-error-unions-try-and-catch.md)) and pairs naturally with `defer` (from [Chapter 20](./20-cleanup-defer-and-errdefer.md)) and `mem.Arena` (from [Chapter 24](./24-arenas-buffers-pools-tracking.md)).
 
 ## Files and Operating System (`std.fs` and `std.os`)
 
@@ -21,7 +21,7 @@ Tinoc's standard library organizes these capabilities into five focused modules:
 `std.os` covers process, environment, and subprocess interaction:
 
 - **Environment**: `os.env(name): Option(str)`, `os.env_or(name, fallback)`, `os.has_env(name)`, `os.set_env(name, val)`, `os.unset_env(name)`.
-- **Process and directories**: `os.pid()`, `os.cwd(): OsErr!String`, `os.chdir(path)`, `os.temp_dir()` (checks `$TMPDIR` first, falling back to `"/tmp"`, so it works cleanly on Linux, macOS, and Termux), `os.exit(code)`, `os.abort()`, `os.args(argc, argv)`.
+- **Process and directories**: `os.pid()`, `os.cwd(): OsErr!String`, `os.chdir(path)`, `os.temp_dir()` (checks `$TMPDIR` first, falling back to `"/tmp"`, so it works on Linux, macOS, and Termux), `os.exit(code)`, `os.abort()`, `os.args(argc, argv)`.
 - **Subprocesses**: `os.run(cmd): i32` and `os.run_capture(cmd): OsErr!CmdResult` (where `CmdResult` has `exit_code: i32`, `stdout: String`, `.ok()`, and `.deinit()`).
 - **Error variants (`os.OsErr`)**: `EnvFailed`, `GetCwdFailed`, `ChdirFailed`, `SpawnFailed`.
 
@@ -87,7 +87,7 @@ Yash: stdlib
 Avi: tooling
 ```
 
-Now let us use streaming `fs.File`, `fs.read_to_string`, `fs.read_bytes`, `os.cwd()`, and `os.run_capture`:
+Now let's use streaming `fs.File`, `fs.read_to_string`, `fs.read_bytes`, `os.cwd()`, and `os.run_capture`:
 
 **Listing 28.2: Streaming `fs.File`, `read_bytes`, `os.cwd`, and `os.run_capture` (`code/ch28/03_streaming_file_and_subproc.tnc`)**
 
@@ -336,7 +336,7 @@ Always handle filesystem results explicitly with `try` or `catch`.
 
 9. Build a tiny line counter: write a multi-line file in `os.temp_dir()`, read it back with `fs.read_to_string`, count how many `\n` bytes appear, and print lines and bytes.
 10. Build a simple progress banner using `std.term`: read `term.term_size()` and print a header bar that adapts its width to `size.cols` (clamped between 20 and 80 via `math.clamp`).
-11. Write a mini benchmark harness procedure that runs a loop 5 times, records the fastest and slowest `Duration` in microseconds, and prints a summary with `io.printlnf`.
+11. Write a mini benchmark helper procedure that runs a loop 5 times, records the fastest and slowest `Duration` in microseconds, and prints a summary with `io.printlnf`.
 
 **Challenge**
 

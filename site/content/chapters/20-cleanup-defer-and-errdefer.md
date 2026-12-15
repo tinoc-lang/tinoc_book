@@ -77,7 +77,7 @@ close step 2 (runs first)
 close step 1 (runs last)
 ```
 
-Notice two crucial details in the early-return trace:
+Notice two important details in the early-return trace:
 
 1. `close step 3` did **not** run because execution returned before reaching `defer io.println("close step 3")`.
 2. `close step 2` ran before `close step 1`—strict LIFO!
@@ -92,7 +92,7 @@ What if your procedure allocates a buffer and wants to **return** it to the call
 That is exactly what **`errdefer`** is for:
 
 - If the procedure exits with an **error** (`return .Err` or a failing `try`), every registered `errdefer` runs in LIFO order.
-- If the procedure exits with **success**, none of the `errdefer` statements run, and ownership transfers cleanly to the caller.
+- If the procedure exits with **success**, none of the `errdefer` statements run, and ownership moves to the caller.
 - You can even capture the error with **`errdefer -> e { ... }`** to log `@error_name(e)`!
 
 **Listing 20.2: Leak-Free Setup with `errdefer` and Error Capture (`code/ch20/02_errdefer_cleanup.tnc`)**
@@ -215,7 +215,7 @@ error[SEMA]: 'errdefer' can only be used inside a procedure returning an error u
   ╰─
 ```
 
-With Part IV complete, you now master Tinoc's entire safety and cleanup toolkit: `&T`, `*T`, `[*]T`, `Option($T)`, `Err!T`, `try`, `catch`, `defer`, and `errdefer`. In **Part V** ([Chapter 21](/chapters/21-generic-procedures-and-types/)), we unlock **Generics, Compile-Time Code, and Explicit Allocators**!
+With Part IV done, you now know Tinoc's safety and cleanup tools: `&T`, `*T`, `[*]T`, `Option($T)`, `Err!T`, `try`, `catch`, `defer`, and `errdefer`. In **Part V** ([Chapter 21](/chapters/21-generic-procedures-and-types/)), we move on to **Generics, Compile-Time Code, and Explicit Allocators**.
 
 ## Exercises
 

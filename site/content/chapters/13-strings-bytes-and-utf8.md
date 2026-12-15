@@ -17,7 +17,7 @@ Text is everywhere in software—file paths, user input, error messages, and net
 
 A `str` in Tinoc is an **immutable UTF-8 byte slice**: a 16-byte fat pointer (`ptr` + `len`), just like `[]u8` from [Chapter 12](/chapters/12-slices-and-std-slice/).
 
-Two key consequences follow right away:
+Two things follow from this:
 
 1. **`s.len` counts bytes, not visual characters.** For plain English ASCII text like `"Tinoc"`, every letter is 1 byte, so `"Tinoc".len` is `5`. For non-ASCII UTF-8 characters like `é` (2 bytes) or emojis (4 bytes), `.len` is larger than the number of characters you see on screen.
 2. **Indexing `s[i]` returns a single `u8` byte**, not a character.
@@ -155,7 +155,7 @@ When you need real character counts or want to walk Unicode codepoints one by on
 - `utf8.encode(cp, out)` and `utf8.decode_first(s)` — encode or decode individual codepoints.
 - ASCII helpers like `utf8.is_alpha`, `utf8.is_digit`, `utf8.to_upper_ascii`, and `utf8.to_lower_ascii`.
 
-When you need to format numbers into hex, binary, fixed-precision decimals, or `{}` templates, use **`std.fmt`** together with a heap-allocated `String` buffer (`std.collections.string`). Notice `defer buf.deinit();`—we explain `defer` in [Chapter 20](/chapters/20-cleanup-defer-and-errdefer/) and `String` in [Chapter 25](/chapters/25-standard-collections/). For now, know that `defer` guarantees `deinit()` runs automatically when `main` exits so no memory leaks.
+When you need to format numbers into hex, binary, fixed-precision decimals, or `{}` templates, use **`std.fmt`** together with a heap-allocated `String` buffer (`std.collections.string`). Notice `defer buf.deinit();`—we explain `defer` in [Chapter 20](/chapters/20-cleanup-defer-and-errdefer/) and `String` in [Chapter 25](/chapters/25-standard-collections/). For now, know that `defer` makes sure `deinit()` runs automatically when `main` exits so no memory leaks.
 
 **Listing 13.3: `std.utf8` and `std.fmt` (`code/ch13/03_utf8_and_fmt.tnc`)**
 

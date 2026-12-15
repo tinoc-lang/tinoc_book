@@ -136,7 +136,7 @@ tinoc build --fast -o tinoc-out/tncnotes-fast
 ```
 
 :::pro-tip
-Want to ship your Tinoc tool to a machine that does not even have `tinoc` installed? Run `tinoc emit src/main.tnc -o tncnotes.c`! The generated C11 file compiles cleanly with any standard `cc`, `gcc`, or `clang` compiler.
+Want to ship your Tinoc tool to a machine that does not even have `tinoc` installed? Run `tinoc emit src/main.tnc -o tncnotes.c`! The generated C11 file compiles with any standard `cc`, `gcc`, or `clang` compiler.
 :::
 
 ## Exercises

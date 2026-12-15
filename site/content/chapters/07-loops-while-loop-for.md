@@ -1,6 +1,6 @@
 +++
 title = "7. Repeating Work: while, loop, and for"
-description = "Repeat tasks cleanly with while, infinite loop, break, continue, and all three for forms."
+description = "Repeat tasks with while, infinite loop, break, continue, and all three for forms."
 weight = 7
 
 [extra]
@@ -162,7 +162,7 @@ Use `for 0..n -> i` and `for items -> x` as your everyday defaults. They are sho
 <div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Note</span></div>
 <div class="callout-body">
 
-In a C-style `for`, any of the three parts (init, condition, step) can be left empty—for example `for ; i < 10; i += 1 { ... }`. Notice also that Tinoc does not have labeled `break`/`continue`; for exiting deeply nested loops cleanly, put the loops inside a helper procedure ([Chapter 8](/chapters/08-procedures-and-scope/)) and `return`.
+In a C-style `for`, any of the three parts (init, condition, step) can be left empty—for example `for ; i < 10; i += 1 { ... }`. Notice also that Tinoc does not have labeled `break`/`continue`; to exit deeply nested loops easily, put the loops inside a helper procedure ([Chapter 8](/chapters/08-procedures-and-scope/)) and `return`.
 
 </div>
 </aside>

@@ -11,7 +11,7 @@ Imagine writing a `swap_i32` procedure, then copying it to write `swap_f64`, the
 
 ## How Tinoc Generics Work (`$T` and `$N`)
 
-Tinoc keeps generic syntax remarkably clean:
+Tinoc keeps generic syntax simple:
 
 - **`$Name` is always a compile-time generic parameter.** There are no angle brackets (`<T>`) and no turbofish (`::<T>`).
 - **Bare `$T`** is a **type parameter** (like `i32`, `f64`, or `User`).
@@ -87,7 +87,7 @@ sum [3]i32 = 60
 sum [5]f64 = 16
 ```
 
-Notice `@cast($T, 0)` inside `sum_array`: because `0` is an `i32` literal, casting it to `$T` makes `sum_array` work cleanly for both integer arrays (`[3]i32`) and floating-point arrays (`[5]f64`).
+Notice `@cast($T, 0)` inside `sum_array`: because `0` is an `i32` literal, casting it to `$T` makes `sum_array` work for both integer arrays (`[3]i32`) and floating-point arrays (`[5]f64`).
 
 :::note
 **Explicit Type Parameters (No Turbofish Needed):** When a generic procedure cannot infer `$T` from its value arguments (for example, `alloc.alloc_one(Player)` in [Chapter 23](./23-stack-heap-and-allocators.md)), Tinoc simply puts a bare `$T` right in the parameter list (`proc alloc_one($T): *mut $T`), so callers pass the type name like a normal argument!

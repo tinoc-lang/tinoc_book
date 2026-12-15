@@ -29,7 +29,7 @@ Read `[5]i32` aloud as *"an array of 5 `i32` values"*.
 <div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Note</span></div>
 <div class="callout-body">
 
-**Already know C or C++?** Tinoc puts the size before the type (`[5]i32`), just like Go and Zig, instead of `int a[5]`. This makes complex types like `[2][3]i32` ("2 rows of 3 `i32`s") read cleanly from left to right.
+**Already know C or C++?** Tinoc puts the size before the type (`[5]i32`), just like Go and Zig, instead of `int a[5]`. This makes complex types like `[2][3]i32` ("2 rows of 3 `i32`s") easy to read from left to right.
 
 </div>
 </aside>

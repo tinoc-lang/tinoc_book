@@ -17,7 +17,7 @@ Imagine writing a `swap_i32` procedure, then copying it to write `swap_f64`, the
 
 ## How Tinoc Generics Work (`$T` and `$N`)
 
-Tinoc keeps generic syntax remarkably clean:
+Tinoc keeps generic syntax simple:
 
 - **`$Name` is always a compile-time generic parameter.** There are no angle brackets (`<T>`) and no turbofish (`::<T>`).
 - **Bare `$T`** is a **type parameter** (like `i32`, `f64`, or `User`).
@@ -93,7 +93,7 @@ sum [3]i32 = 60
 sum [5]f64 = 16
 ```
 
-Notice `@cast($T, 0)` inside `sum_array`: because `0` is an `i32` literal, casting it to `$T` makes `sum_array` work cleanly for both integer arrays (`[3]i32`) and floating-point arrays (`[5]f64`).
+Notice `@cast($T, 0)` inside `sum_array`: because `0` is an `i32` literal, casting it to `$T` makes `sum_array` work for both integer arrays (`[3]i32`) and floating-point arrays (`[5]f64`).
 
 <aside class="callout callout-note">
 <div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Note</span></div>

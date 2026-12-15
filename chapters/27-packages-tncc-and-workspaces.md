@@ -199,7 +199,7 @@ You rarely need to edit `deps: {}` by hand. The `tinoc pkg` subcommands update `
 | `tinoc pkg remove vec_lib` | Removes a dependency (and cleans `tinoc.lock` when the last git dep is removed) |
 | `tinoc pkg sync` / `tinoc pkg update` | Restores exact commits from `tinoc.lock` or updates git refs |
 
-Pass `--offline` to `tinoc build`, `tinoc run`, or `tinoc check` in air-gapped or CI environments to forbid network fetches (if a git dependency is missing from `.tinoc/`, Tinoc fails cleanly instead of trying to clone). Passing `--offline` to `tinoc pkg sync` or `tinoc pkg update` also reports an error rather than touching the network.
+Pass `--offline` to `tinoc build`, `tinoc run`, or `tinoc check` in air-gapped or CI environments to forbid network fetches (if a git dependency is missing from `.tinoc/`, Tinoc stops with an error instead of trying to clone). Passing `--offline` to `tinoc pkg sync` or `tinoc pkg update` also reports an error rather than touching the network.
 
 Once `vec_lib` is listed in `deps`, any file in your project writes `import vec_lib;` and calls its `pub` symbols directly.
 
@@ -330,6 +330,6 @@ When you see this error for an external library, run `tinoc pkg list` and verify
 
 **Challenge**
 
-12. Create a workspace with three packages: `types_lib` (shared structs), `calc_lib` (depends on `types_lib`), and `app_bin` (depends on both). Verify `tinoc build --release` compiles the whole dependency graph cleanly.
+12. Create a workspace with three packages: `types_lib` (shared structs), `calc_lib` (depends on `types_lib`), and `app_bin` (depends on both). Verify `tinoc build --release` compiles the whole dependency graph.
 13. Write a small manifest validator in Tinoc that stores a slice of `PackageInfo` items and checks that no two packages share the same `name`, printing a clear diagnostic with `io.printlnf` if a duplicate is found.
 :::

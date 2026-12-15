@@ -15,18 +15,18 @@ Understanding all three phases helps you write clean, forward-compatible Tinoc c
 | :--- | :--- | :--- | :--- |
 | **Phase 1 (`p1`)** | `beta-v1.0-p1` -> `v1.0-p1` | Written in C (zero external deps, C11/C23 output + builtin `libtcc`) | **PP (Procedural Programming):** explicit memory, structs + procedures, generics, comptime, allocators, C interop, unified CLI (`build`, `run`, `test`, `fmt`, `lsp`, `pkg`) |
 | **Phase 2 (`p2`)** | `v2.0-p2` | **Self-hosted** (compiler rewritten in Tinoc itself) | Bootstrap independence, faster compiler internals using Tinoc's own `Arena`/`StrPool`/`Vec`, and an **expanded standard library** (networking, JSON/serialization, concurrency primitives, richer OS/process tools) |
-| **Phase 3 (`p3`)** | `v3.0-p3` | Self-hosted Tinoc compiler | **DDPP (Data-Driven Procedural Programming):** first-class data-oriented layout tools (such as ergonomic Struct-of-Arrays / SoA tables, batch pipelines, and cache-friendly transformations) built directly into the language |
+| **Phase 3 (`p3`)** | `v3.0-p3` | Self-hosted Tinoc compiler | **DDPP (Data-Driven Procedural Programming):** first-class data-oriented layout tools (such as built-in Struct-of-Arrays / SoA tables, batch pipelines, and cache-friendly transformations) built directly into the language |
 
 ### Phase 1 (`p1`): Solid Procedural Foundations (Today)
 
 Phase 1 proves the core language and toolchain in real-world code:
 - **Zero hidden control flow:** no hidden allocations, no exceptions, no hidden operator overloads, and explicit `&mut` / `.&` / `.*`.
 - **Single-binary toolchain:** compiler, formatter, test runner, LSP, and `tinoc.tncc` package manager all ship in one small executable.
-- **Direct C11/C23 interop:** any C library works out of the box, and `tinoc emit` keeps Tinoc portable across Linux, macOS, Windows, and Termux.
+- **Direct C11/C23 interop:** any C library works directly, and `tinoc emit` keeps Tinoc portable across Linux, macOS, Windows, and Termux.
 
 ### Phase 2 (`p2`): Self-Hosting and Bigger `std`
 
-Once `v1.0-p1` is rock solid, Phase 2 rewrites the Tinoc compiler in Tinoc itself. Self-hosting is the ultimate stress test: the compiler becomes its own largest real-world codebase, driving improvements in diagnostics, compile speed, and a richer standard library.
+Once `v1.0-p1` is stable, Phase 2 rewrites the Tinoc compiler in Tinoc itself. Self-hosting is the best real-world test: the compiler becomes its own biggest codebase, which helps us improve error messages, compile speed, and the standard library.
 
 ### Phase 3 (`p3`): Data-Driven Procedural Programming (DDPP)
 
@@ -162,7 +162,7 @@ If you find a compiler bug, want to suggest a `p2`/`p3` feature, or want to cont
 
 1. Run `code/ch35/01_data_driven_soa.tnc` with `--fast` (`tinoc run --fast code/ch35/01_data_driven_soa.tnc`) and print `aos_us` and `soa_us` directly.
 2. Increase `N` from `4096` to `65536` (and bump the arena to `mem.mb(16)`) and compare the timing difference between AoS and SoA across 100 simulation steps.
-3. Add a `cold_name: [64]u8` field to `ParticleAoS` and check `@size_of(ParticleAoS)` — notice how SoA physics stays untouched while AoS grows dramatically!
+3. Add a `cold_name: [64]u8` field to `ParticleAoS` and check `@size_of(ParticleAoS)` — notice how SoA physics stays untouched while AoS grows a lot!
 4. Add a `step_count` parameter to `step_soa` and verify both checksums remain identical with `std.testing.expect_approx`.
 
 **Practice**

@@ -180,13 +180,13 @@ When you are not sure which number type to pick, use **`i32`** (or `i64`) for wh
 
 **Build It**
 
-7. Write a program that declares one variable for every single primitive type in the table above (except `void`) and prints them cleanly.
+7. Write a program that declares one variable for every single primitive type in the table above (except `void`) and prints them.
 8. Try storing `300` inside a `u8` (`let x: u8 = 300;`) and see what `tinoc check` tells you.
 9. Write a program that stores a product price in cents (`i64`, e.g., `1999` for `$19.99`) and prints dollars and cents using `/` and `%` (covered next in [Chapter 4](./04-operators-and-expressions.md)).
 
 **Challenge**
 
-10. Why does `str` take `16` bytes on 64-bit CPUs regardless of whether the text is `"Hi"` or a 1,000-word essay? Explain in 2 sentences.
+10. Why does `str` take `16` bytes on 64-bit CPUs whether the text is `"Hi"` or a 1,000-word essay? Explain in 2 sentences.
 11. Test `0.1 + 0.2 == 0.3` with `f64` in Tinoc and print the result.
 12. Check `std.math` constants (`I8_MIN`, `I8_MAX`, `U64_MAX`) by importing `std.math` and printing them.
 :::

@@ -7,7 +7,7 @@ description: "Store and manipulate dynamic data with std.collections: Vec($T), S
 
 Fixed arrays ([Chapter 11](./11-fixed-arrays.md)) cannot grow, and manual `alloc_slice` calls ([Chapter 23](./23-stack-heap-and-allocators.md)) make you track capacity yourself.
 
-Tinoc's **`std.collections`** module re-exports seven battle-tested, heap-backed data structures so you can import exactly what you need in one line:
+Tinoc's **`std.collections`** module re-exports seven ready-to-use, heap-backed data structures so you can import exactly what you need in one line:
 
 ```tinoc
 import std.collections : Vec, String, HashMap, HashSet, Deque;
@@ -23,7 +23,7 @@ import std.collections : Vec, String, HashMap, HashSet, Deque;
 | `BitSet` | Compact bit array (64-bit words) | Dense boolean flags and integer sets |
 | `StrPool` | Arena-backed string interner (`u32` IDs) | Deduplicating repeated strings in compilers/parsers |
 
-Every collection follows the same clean lifecycle: **`.init()`** (or `.with_capacity(n)`, plus **`.init_in(alloc)`** on `Vec` and `String` when you want a custom allocator like `TrackingAllocator` or `Arena`) paired immediately with **`defer x.deinit();`**.
+Every collection follows the same simple lifecycle: **`.init()`** (or `.with_capacity(n)`, plus **`.init_in(alloc)`** on `Vec` and `String` when you want a custom allocator like `TrackingAllocator` or `Arena`) paired immediately with **`defer x.deinit();`**.
 
 ## `Vec($T)` and `String`
 

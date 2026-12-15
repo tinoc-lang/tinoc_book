@@ -59,7 +59,7 @@ Instead of hard-coding the global heap inside `NoteIndex`, we pass `alloc: mem.A
 
 That one design decision pays off immediately:
 - In production, callers pass `mem.heap_allocator()` (or an `Arena`).
-- In tests ([Chapter 34](/chapters/34-capstone-part-2/)), callers pass `tracker.allocator()` from `mem.TrackingAllocator` and mathematically verify **zero leaked bytes**!
+- In tests ([Chapter 34](/chapters/34-capstone-part-2/)), callers pass `tracker.allocator()` from `mem.TrackingAllocator` and verify **zero leaked bytes**!
 
 ## Step 1: The Core Engine (`mod_index.tnc`)
 

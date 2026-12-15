@@ -1,6 +1,6 @@
 +++
 title = "4. Operators and Expressions"
-description = "Master math, comparisons, logical and/or/!, bitwise operators, and Tinoc's precedence table."
+description = "Learn math, comparisons, logical and/or/!, bitwise operators, and Tinoc's precedence table."
 weight = 4
 
 [extra]
@@ -149,7 +149,7 @@ Tinoc Operators
 
 ## Full Operator Precedence Table
 
-When an expression has multiple operators, Tinoc evaluates higher-priority rows first (from **1 = highest** to **13 = lowest**). You can always add parentheses `(...)` to make your intent obvious.
+When an expression has multiple operators, Tinoc evaluates higher-priority rows first (from **1 = highest** to **13 = lowest**). You can always add parentheses `(...)` to make your code clear.
 
 | Priority | Operators | Category |
 | :--- | :--- | :--- |

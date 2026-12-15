@@ -198,7 +198,7 @@ You have finished **Part I**! You now know how Tinoc compiles with `libtcc` and 
 
 10. Pipe text into Listing 5.3 from your shell (`echo "Tinoc Dev" | tinoc run code/ch05/03_read_line.tnc`) and check the output.
 11. Pipe empty input into Listing 5.3 (`tinoc run code/ch05/03_read_line.tnc </dev/null`) and watch the `else` branch print `(no input)`.
-12. Add a `//!` file doc comment and `///` procedure doc comments to a small helper file, then run `tinoc fmt` to confirm your doc comments stay cleanly aligned.
+12. Add a `//!` file doc comment and `///` procedure doc comments to a small helper file, then run `tinoc fmt` to confirm your doc comments stay aligned.
 
 </div>
 </aside>

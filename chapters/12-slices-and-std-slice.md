@@ -1,6 +1,6 @@
 ---
 title: "12. Slices and std.slice"
-description: "Work with flexible views into arrays using slices, distinguish []T from []mut T, and master std.slice algorithms."
+description: "Work with flexible views into arrays using slices, tell []T apart from []mut T, and use std.slice helpers."
 ---
 
 # Chapter 12: Slices and `std.slice`
@@ -188,7 +188,7 @@ sorted desc: 99, 42, 19, 7, 3
 reversed:    3, 7, 19, 42, 99
 ```
 
-Look how nicely `slice.sort_by(uniq_view, cmp_desc)` connects back to the **function pointers** we learned in [Chapter 10](./10-methods-and-fn-pointers.md)! And notice that we bound `let view: []mut i32 = nums[..];` before calling generic `std.slice` procedures—giving the compiler an explicit mutable slice type makes generic type inference unambiguous.
+Look how nicely `slice.sort_by(uniq_view, cmp_desc)` connects back to the **function pointers** we learned in [Chapter 10](./10-methods-and-fn-pointers.md)! And notice that we bound `let view: []mut i32 = nums[..];` before calling generic `std.slice` procedures—giving the compiler an explicit mutable slice type makes the type clear to the compiler.
 
 ## Common Compile-Time Mistake: Mutating a Read-Only Slice
 

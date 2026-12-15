@@ -243,7 +243,7 @@ Verified scores: Prathmesh=96%, Yash=100%, Avi=88%
 <div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Watch Out</span></div>
 <div class="callout-body">
 
-Use `@assert` for programmer bugs ("this should never happen"), not for validating untrusted user input or file I/O. For user or file failures, always return an `Option($T)` or an error union (`Err!T`) so your program handles them cleanly in both `--debug` and `--release` builds.
+Use `@assert` for programmer bugs ("this should never happen"), not for validating untrusted user input or file I/O. For user or file failures, always return an `Option($T)` or an error union (`Err!T`) so your program handles them safely in both `--debug` and `--release` builds.
 
 </div>
 </aside>
@@ -257,7 +257,7 @@ Consistent style stops formatting debates in code reviews:
 - `tinoc fmt --style modern` (or shorthand `--modern`, default) vs `tinoc fmt --style classic` (or `--classic`, `--style=classic`) lets teams choose their brace/spacing style, configurable in `tinoc.tncc`.
 - `tinoc fmt --stdin` reads from standard input and writes formatted Tinoc to standard output for editor integrations.
 
-For IDE support, `tinoc lsp` (also accepting `--style <mode>`) launches the built-in Tinoc Language Server over stdio. Out of the box it provides live diagnostics, hover types, go-to-definition, type definition, find references, document and workspace symbols, rename refactoring, signature help, inlay hints, quick-fix code actions, completions (triggered on `.`, `@`, `#`, and `$`), call/type hierarchy, folding ranges, semantic tokens, and document formatting.
+For IDE support, `tinoc lsp` (also accepting `--style <mode>`) launches the built-in Tinoc Language Server over stdio. By default, it gives you live diagnostics, hover types, go-to-definition, type definition, find references, document and workspace symbols, rename refactoring, signature help, inlay hints, quick-fix code actions, completions (triggered on `.`, `@`, `#`, and `$`), call/type hierarchy, folding ranges, semantic tokens, and document formatting.
 
 ## Common Compile-Time Mistake: Giving a `#test` Procedure Parameters
 

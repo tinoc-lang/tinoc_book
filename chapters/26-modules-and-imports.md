@@ -28,7 +28,7 @@ Here is every path root Tinoc resolves:
 | `import ..shared.config;` | Parent directory (`../shared/config.tnc`) |
 
 :::note
-Already know C, Go, or Rust? Unlike C `#include`, Tinoc does not copy-paste raw text into your file, so you never need `#pragma once` or include guards. Each module is parsed and type-checked once, diamond imports share exact type identity, repeated identical imports are idempotent, and circular import cycles (`a -> b -> a`) are rejected with a clear diagnostic.
+Already know C, Go, or Rust? Unlike C `#include`, Tinoc does not copy-paste raw text into your file, so you never need `#pragma once` or include guards. Each module is parsed and type-checked once, diamond imports share exact type identity, repeating the same import is safe, and circular import cycles (`a -> b -> a`) are rejected with a clear diagnostic.
 :::
 
 ## Visibility: Private, `pkg`, and `pub`
@@ -86,7 +86,7 @@ tinoc[CHECK]: code/ch26/mod_team.tnc
 
 ## Every Import Style in Tinoc
 
-Tinoc supports six composable import forms (and grouped blocks accept an optional trailing `;` after `}`):
+Tinoc supports six import forms (and grouped blocks accept an optional trailing `;` after `}`):
 
 1. **Qualified import**: `import std.io;` — use as `io.printlnf(...)`.
 2. **Aliased import (`as`)**: `import .mod_team as team;` — use as `team.Member`.
@@ -329,7 +329,7 @@ error[SEMA]: field 'clearance' of struct 'SecretBadge' is private
 ```
 
 :::pro-tip
-Keep helper procedures and invariant-sensitive struct fields private by default. Expose only the small `pub` surface other modules truly need so you can refactor internals freely without breaking callers.
+Keep helper procedures and internal struct fields private by default. Expose only the small `pub` surface other modules truly need so you can refactor internals freely without breaking callers.
 :::
 
 ## Exercises
@@ -338,7 +338,7 @@ Keep helper procedures and invariant-sensitive struct fields private by default.
 **Warm-Up**
 
 1. Add a new `pub proc greet_member(m: Member): void` to `mod_team.tnc` that uses `io.printlnf` to print `"Welcome, {} ({})!"`.
-2. In `01_import_styles.tnc`, change the alias `team` to `roster` and update every reference so it compiles and runs cleanly.
+2. In `01_import_styles.tnc`, change the alias `team` to `roster` and update every reference so it compiles and runs.
 3. Rewrite `02_selective_and_visibility.tnc` using a grouped `import std { ... }` block that also imports `math : min`.
 4. Add a `pub` Receiver Procedure `(b: SecretBadge) level_label(): str` to `mod_facade.tnc` returning `"Lead"` when `clearance >= 3` and `"Member"` otherwise.
 
