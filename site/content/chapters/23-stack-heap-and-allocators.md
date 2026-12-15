@@ -176,7 +176,7 @@ error[TYPE]: argument type does not match generic parameter pattern
 ```
 
 <aside class="callout callout-watch-out">
-<div class="callout-title">Watch Out</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Watch Out</span></div>
 <div class="callout-body">
 
 Always free memory with the **same** `Allocator` that allocated it, and never use a pointer or slice after freeing it (**use-after-free**). In [Chapter 24](/chapters/24-arenas-buffers-pools-tracking/), we will see how `Arena` and `TrackingAllocator` make lifetime management much simpler and safer.
@@ -187,7 +187,7 @@ Always free memory with the **same** `Allocator` that allocated it, and never us
 ## Exercises
 
 <aside class="callout callout-try-it">
-<div class="callout-title">Try It Yourself</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg><span>Try It Yourself</span></div>
 <div class="callout-body">
 
 **Warm-Up**

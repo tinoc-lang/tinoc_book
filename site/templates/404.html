@@ -10,7 +10,10 @@
     <h1>This page is not in the book.</h1>
     <p class="cover-subtitle">The chapter or section you requested does not exist. Return to the Table of Contents or start at Chapter 1.</p>
     <div class="cover-links">
-      <a class="start-link" href="{{ get_url(path='@/_index.md') }}">Table of Contents →</a>
+      <a class="start-link" href="{{ get_url(path='@/_index.md') }}">
+        <span>Table of Contents</span>
+        <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </a>
       <span class="link-sep" aria-hidden="true">·</span>
       <a href="{{ get_url(path='@/chapters/01-welcome.md') }}">Chapter 1</a>
     </div>

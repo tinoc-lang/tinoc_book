@@ -96,7 +96,7 @@ sum [5]f64 = 16
 Notice `@cast($T, 0)` inside `sum_array`: because `0` is an `i32` literal, casting it to `$T` makes `sum_array` work cleanly for both integer arrays (`[3]i32`) and floating-point arrays (`[5]f64`).
 
 <aside class="callout callout-note">
-<div class="callout-title">Note</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Note</span></div>
 <div class="callout-body">
 
 **Explicit Type Parameters (No Turbofish Needed):** When a generic procedure cannot infer `$T` from its value arguments (for example, `alloc.alloc_one(Player)` in [Chapter 23](/chapters/23-stack-heap-and-allocators/)), Tinoc simply puts a bare `$T` right in the parameter list (`proc alloc_one($T): *mut $T`), so callers pass the type name like a normal argument!
@@ -236,7 +236,7 @@ error[TYPE]: conflicting types inferred for generic parameter '$T'
 ## Exercises
 
 <aside class="callout callout-try-it">
-<div class="callout-title">Try It Yourself</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg><span>Try It Yourself</span></div>
 <div class="callout-body">
 
 **Warm-Up**

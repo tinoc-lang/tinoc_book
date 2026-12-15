@@ -76,7 +76,7 @@ Unlike C, Tinoc uses the plain English words **`and`** and **`or`** for boolean 
 Both `and` and `or` **short-circuit**: in `a and b`, if `a` is already `false`, Tinoc does not even evaluate `b`.
 
 <aside class="callout callout-note">
-<div class="callout-title">Note</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Note</span></div>
 <div class="callout-body">
 
 **Coming from C, Java, or JS?** If you accidentally type `&&` or `||`, Tinoc catches it and reminds you to write `and` or `or` instead.
@@ -139,7 +139,7 @@ Tinoc Operators
 ```
 
 <aside class="callout callout-watch-out">
-<div class="callout-title">Watch Out</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Watch Out</span></div>
 <div class="callout-body">
 
 `++` only joins compile-time constant strings. For building strings dynamically at runtime, use `std.collections.string.String` ([Chapter 25](/chapters/25-standard-collections/)) or `std.fmt` ([Chapter 13](/chapters/13-strings-bytes-and-utf8/)).
@@ -172,7 +172,7 @@ Assignment (`=`, `+=`, etc.) is a **statement**, not an expression. That means y
 ## Exercises
 
 <aside class="callout callout-try-it">
-<div class="callout-title">Try It Yourself</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg><span>Try It Yourself</span></div>
 <div class="callout-body">
 
 **Warm-Up**

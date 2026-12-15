@@ -34,7 +34,7 @@ Here is every path root Tinoc resolves:
 | `import ..shared.config;` | Parent directory (`../shared/config.tnc`) |
 
 <aside class="callout callout-note">
-<div class="callout-title">Note</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Note</span></div>
 <div class="callout-body">
 
 Already know C, Go, or Rust? Unlike C `#include`, Tinoc does not copy-paste raw text into your file, so you never need `#pragma once` or include guards. Each module is parsed and type-checked once, diamond imports share exact type identity, repeated identical imports are idempotent, and circular import cycles (`a -> b -> a`) are rejected with a clear diagnostic.
@@ -340,7 +340,7 @@ error[SEMA]: field 'clearance' of struct 'SecretBadge' is private
 ```
 
 <aside class="callout callout-pro-tip">
-<div class="callout-title">Pro Tip</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><span>Pro Tip</span></div>
 <div class="callout-body">
 
 Keep helper procedures and invariant-sensitive struct fields private by default. Expose only the small `pub` surface other modules truly need so you can refactor internals freely without breaking callers.
@@ -351,7 +351,7 @@ Keep helper procedures and invariant-sensitive struct fields private by default.
 ## Exercises
 
 <aside class="callout callout-try-it">
-<div class="callout-title">Try It Yourself</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg><span>Try It Yourself</span></div>
 <div class="callout-body">
 
 **Warm-Up**

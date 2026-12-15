@@ -55,7 +55,7 @@ Tinoc uses **fixed-width** number types, so an `i32` is *always* 32 bits (4 byte
 | `void` | 0 bytes | Means "no value" (used for procedures that return nothing) |
 
 <aside class="callout callout-note">
-<div class="callout-title">Note</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Note</span></div>
 <div class="callout-body">
 
 **Signed vs. Unsigned:** Types starting with `i` (**i**nteger) can hold negative numbers, zero, and positive numbers. Types starting with `u` (**u**nsigned) can only hold zero and positive numbers, so they give you twice the positive range for the same number of bytes.
@@ -167,7 +167,7 @@ str   : 16 bytes
 Notice `str` is `16` bytes on a 64-bit machine because it stores two 8-byte values: a pointer to the first byte and a `usize` length.
 
 <aside class="callout callout-pro-tip">
-<div class="callout-title">Pro Tip</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><span>Pro Tip</span></div>
 <div class="callout-body">
 
 When you are not sure which number type to pick, use **`i32`** (or `i64`) for whole numbers, **`usize`** for counts and array indexes, and **`f64`** for decimals.
@@ -176,7 +176,7 @@ When you are not sure which number type to pick, use **`i32`** (or `i64`) for wh
 </aside>
 
 <aside class="callout callout-watch-out">
-<div class="callout-title">Watch Out</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Watch Out</span></div>
 <div class="callout-body">
 
 `f32` and `f64` store decimals in binary, so some base-10 fractions like `0.1 + 0.2` are tiny approximations (not exact `0.3`). Never store money as floats—store cents as `i64` instead!
@@ -187,7 +187,7 @@ When you are not sure which number type to pick, use **`i32`** (or `i64`) for wh
 ## Exercises
 
 <aside class="callout callout-try-it">
-<div class="callout-title">Try It Yourself</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg><span>Try It Yourself</span></div>
 <div class="callout-body">
 
 **Warm-Up**

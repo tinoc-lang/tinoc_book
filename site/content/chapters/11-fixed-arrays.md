@@ -26,7 +26,7 @@ In Tinoc, an array type puts the length in square brackets **before** the elemen
 Read `[5]i32` aloud as *"an array of 5 `i32` values"*.
 
 <aside class="callout callout-note">
-<div class="callout-title">Note</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Note</span></div>
 <div class="callout-body">
 
 **Already know C or C++?** Tinoc puts the size before the type (`[5]i32`), just like Go and Zig, instead of `int a[5]`. This makes complex types like `[2][3]i32` ("2 rows of 3 `i32`s") read cleanly from left to right.
@@ -159,7 +159,7 @@ grid[1][2] = 6, sum = 21
 ```
 
 <aside class="callout callout-pro-tip">
-<div class="callout-title">Pro Tip</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><span>Pro Tip</span></div>
 <div class="callout-body">
 
 If you have a large array (say `[1024]f64`), pass it by reference (`&[1024]f64`) or as a **slice** (`[]f64`, covered in [Chapter 12](/chapters/12-slices-and-std-slice/)) so you avoid copying kilobytes of data on every call.
@@ -245,7 +245,7 @@ error[TYPE]: argument type mismatch
 When you want one procedure to work on arrays of **any** length, you use a **slice** (`[]i32`)—which is the exact topic of [Chapter 12](/chapters/12-slices-and-std-slice/).
 
 <aside class="callout callout-watch-out">
-<div class="callout-title">Watch Out</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Watch Out</span></div>
 <div class="callout-body">
 
 Fixed-size arrays live on the **stack** ([Chapter 23](/chapters/23-stack-heap-and-allocators/)). Their length must be known at compile time. If you need a list that grows or shrinks while the program runs, you will use `Vec` from the standard library in [Chapter 25](/chapters/25-standard-collections/).
@@ -256,7 +256,7 @@ Fixed-size arrays live on the **stack** ([Chapter 23](/chapters/23-stack-heap-an
 ## Exercises
 
 <aside class="callout callout-try-it">
-<div class="callout-title">Try It Yourself</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg><span>Try It Yourself</span></div>
 <div class="callout-body">
 
 **Warm-Up**

@@ -91,7 +91,7 @@ error[SEMA]: cannot assign to immutable variable 'lives'
 This is a feature, not a nuisance. When you read someone else's code and see `let`, you immediately know that value will never change later in the block.
 
 <aside class="callout callout-pro-tip">
-<div class="callout-title">Pro Tip</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><span>Pro Tip</span></div>
 <div class="callout-body">
 
 Always start with `let`. Only switch to `mut` when you truly need to reassign the variable.
@@ -147,7 +147,7 @@ wide=300, avg=3.5, whole=19, 1.0f32 bits=1065353216
 ```
 
 <aside class="callout callout-watch-out">
-<div class="callout-title">Watch Out</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Watch Out</span></div>
 <div class="callout-body">
 
 `@cast(i32, 19.95)` does **not** round to `20`—it truncates toward zero and gives `19`. Narrowing a big integer like `@cast(u8, 300)` keeps only the bottom 8 bits (`44`). Always check bounds before narrowing!
@@ -156,7 +156,7 @@ wide=300, avg=3.5, whole=19, 1.0f32 bits=1065353216
 </aside>
 
 <aside class="callout callout-note">
-<div class="callout-title">Note</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Note</span></div>
 <div class="callout-body">
 
 You will also see `const` used for compile-time generics and concepts later in [Chapter 21](/chapters/21-generic-procedures-and-types/), and variable scope rules in [Chapter 8](/chapters/08-procedures-and-scope/).
@@ -167,7 +167,7 @@ You will also see `const` used for compile-time generics and concepts later in [
 ## Exercises
 
 <aside class="callout callout-try-it">
-<div class="callout-title">Try It Yourself</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg><span>Try It Yourself</span></div>
 <div class="callout-body">
 
 **Warm-Up**

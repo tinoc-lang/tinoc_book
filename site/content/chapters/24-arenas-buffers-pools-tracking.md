@@ -139,7 +139,7 @@ after free  -> has_leaks: false, bytes: 0
 ```
 
 <aside class="callout callout-pro-tip">
-<div class="callout-title">Pro Tip</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><span>Pro Tip</span></div>
 <div class="callout-body">
 
 Wrap `mem.heap_allocator()` in a `TrackingAllocator` inside your `#test` blocks ([Chapter 29](/chapters/29-testing-lsp-and-build-modes/)) and end each test with `@assert(!tracker.has_leaks());`—that turns every unit test into an automatic leak test!
@@ -184,7 +184,7 @@ error[SEMA]: cannot call '&mut' receiver method on an immutable value
 ## Exercises
 
 <aside class="callout callout-try-it">
-<div class="callout-title">Try It Yourself</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg><span>Try It Yourself</span></div>
 <div class="callout-body">
 
 **Warm-Up**

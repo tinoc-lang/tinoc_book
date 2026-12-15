@@ -186,7 +186,7 @@ When measuring elapsed time, never subtract wall-clock timestamps (`unix_secs`, 
 `std.term` detects TTYs (`is_tty(fd)`, `stdin_is_tty`, `stdout_is_tty`, `stderr_is_tty`, `supports_color`), queries window size (`term_size()` returning `TermSize { cols, rows }`), and writes ANSI styles (`Color.fg_code()`, `Color.bg_code()`, `BOLD`, `DIM`, `ITALIC`, `UNDERLINE`, `RESET`, `CLEAR_SCREEN`, `CLEAR_LINE`, `write_colored`, `write_styled`).
 
 <aside class="callout callout-note">
-<div class="callout-title">Note</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Note</span></div>
 <div class="callout-body">
 
 Already know C? Notice we did not need `#link "m"` here — `std.math` links `libm` automatically when needed, and `std.time` hides platform `clock_gettime` details behind `Instant` and `Stopwatch`.
@@ -329,7 +329,7 @@ Always handle filesystem results explicitly with `try` or `catch`.
 ## Exercises
 
 <aside class="callout callout-try-it">
-<div class="callout-title">Try It Yourself</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg><span>Try It Yourself</span></div>
 <div class="callout-body">
 
 **Warm-Up**

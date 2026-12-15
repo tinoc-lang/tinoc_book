@@ -162,7 +162,7 @@ Two small habits in Listing 5.3 are worth remembering:
 - `defer line.deinit();` frees the `String` buffer when the block ends ([Chapter 20](/chapters/20-cleanup-defer-and-errdefer/) and [Chapter 25](/chapters/25-standard-collections/)).
 
 <aside class="callout callout-pro-tip">
-<div class="callout-title">Pro Tip</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><span>Pro Tip</span></div>
 <div class="callout-body">
 
 You have finished **Part I**! You now know how Tinoc compiles with `libtcc` and `clang`/`gcc`, how bytes and primitive types work, how to declare `let`/`mut`/`const`, how operators work, and how to read and print text. Next up is **Part II**, starting with `if` and `switch` in [Chapter 6](/chapters/06-decisions-if-and-switch/).
@@ -173,7 +173,7 @@ You have finished **Part I**! You now know how Tinoc compiles with `libtcc` and 
 ## Exercises
 
 <aside class="callout callout-try-it">
-<div class="callout-title">Try It Yourself</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg><span>Try It Yourself</span></div>
 <div class="callout-body">
 
 **Warm-Up**

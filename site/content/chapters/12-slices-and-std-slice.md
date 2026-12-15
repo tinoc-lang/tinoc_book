@@ -105,7 +105,7 @@ data[1..4] = 25, 35, 45
 Look closely at the last line: modifying `mid` modified `data[1]`, `data[2]`, and `data[3]` directly, because `mid` is a window into `data`, not a separate copy.
 
 <aside class="callout callout-note">
-<div class="callout-title">Note</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Note</span></div>
 <div class="callout-body">
 
 **Already know Go or Rust?** Tinoc slices work like Rust's `&[T]` / `&mut [T]` and Go's `[]T`—except Tinoc slices do **not** have a hidden capacity field or `append`. Slices are purely non-owning views. For a growable list, see `Vec` in [Chapter 25](/chapters/25-standard-collections/).
@@ -237,7 +237,7 @@ error[SEMA]: cannot assign to immutable value
 ```
 
 <aside class="callout callout-watch-out">
-<div class="callout-title">Watch Out</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Watch Out</span></div>
 <div class="callout-body">
 
 **Never return a slice to a local array!** A local array inside a procedure disappears the moment that procedure returns. A slice pointing to it would point to invalid stack memory. We will look closely at stack lifetimes in [Chapter 23](/chapters/23-stack-heap-and-allocators/).
@@ -248,7 +248,7 @@ error[SEMA]: cannot assign to immutable value
 ## Exercises
 
 <aside class="callout callout-try-it">
-<div class="callout-title">Try It Yourself</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg><span>Try It Yourself</span></div>
 <div class="callout-body">
 
 **Warm-Up**

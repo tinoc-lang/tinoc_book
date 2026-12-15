@@ -86,7 +86,7 @@ empty? false
 ```
 
 <aside class="callout callout-watch-out">
-<div class="callout-title">Watch Out</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Watch Out</span></div>
 <div class="callout-body">
 
 Inside a `&T` or `&mut T` receiver procedure, Tinoc keeps dereferencing explicit: write **`self.&.balance`**, not `self.balance`. At the call site (`acct.deposit(250)`), Tinoc passes `&mut acct` automatically (and refuses if `acct` was declared with `let` instead of `mut`).
@@ -149,7 +149,7 @@ apply(mul, 6, 7) = 42
 ```
 
 <aside class="callout callout-pro-tip">
-<div class="callout-title">Pro Tip</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><span>Pro Tip</span></div>
 <div class="callout-body">
 
 Tinoc function pointers are plain non-capturing C function pointers with zero heap allocation. You can store them in structs (this is how `std.mem.Allocator` works in [Chapter 23](/chapters/23-stack-heap-and-allocators/)) or pass them straight to C libraries ([Chapter 30](/chapters/30-c-interop-and-native-libs/)).
@@ -162,7 +162,7 @@ You have now finished **Part II**! You can branch, loop, write procedures, pass 
 ## Exercises
 
 <aside class="callout callout-try-it">
-<div class="callout-title">Try It Yourself</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg><span>Try It Yourself</span></div>
 <div class="callout-body">
 
 **Warm-Up**

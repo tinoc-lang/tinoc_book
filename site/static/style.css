@@ -1,3 +1,40 @@
+/* Self-hosted variable WOFF2 fonts (zero Google Fonts external dependency; 100% offline & adblock-proof) */
+@font-face {
+  font-family: "Source Serif 4";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("/fonts/source-serif-4-latin-normal.woff2") format("woff2-variations"),
+       url("/fonts/source-serif-4-latin-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Source Serif 4";
+  font-style: italic;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("/fonts/source-serif-4-latin-italic.woff2") format("woff2-variations"),
+       url("/fonts/source-serif-4-latin-italic.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("/fonts/space-grotesk-latin.woff2") format("woff2-variations"),
+       url("/fonts/space-grotesk-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Cascadia Code";
+  font-style: normal;
+  font-weight: 200 700;
+  font-display: swap;
+  src: url("/fonts/cascadia-code-latin.woff2") format("woff2-variations"),
+       url("/fonts/cascadia-code-latin.woff2") format("woff2");
+}
+
 /* The Tinoc Programming Book — Editorial Programming Book Stylesheet
  * Warm paper typography modeled after classic systems books (mdBook / Crafting Interpreters / Typst PDF).
  * Fonts: Source Serif 4 (body) · Space Grotesk (headings/UI) · Cascadia Code (code)
@@ -257,8 +294,6 @@ img, svg { max-width: 100%; }
   user-select: none;
 }
 .part-group summary::-webkit-details-marker { display: none; }
-.part-group summary::after { content: "▸"; font-size: 0.72rem; opacity: 0.7; }
-.part-group[open] summary::after { content: "▾"; }
 .part-group summary:hover { color: var(--ink-strong); }
 
 .part-list {
@@ -664,8 +699,6 @@ img, svg { max-width: 100%; }
   justify-content: space-between;
 }
 .mobile-toc summary::-webkit-details-marker { display: none; }
-.mobile-toc summary::after { content: "▾"; font-size: 0.8rem; }
-.mobile-toc[open] summary::after { content: "▴"; }
 .mobile-toc .toc-list { margin-top: 0.55rem; padding-top: 0.45rem; border-top: 1px solid var(--rule); }
 
 /* Typographic Prev / Next Chapter Footer */
@@ -868,3 +901,61 @@ img, svg { max-width: 100%; }
   .pager-spacer { display: none; }
   .pager-next { text-align: left; }
 }
+
+/* ------------------------------------------------------------------
+ * Crisp Inline SVG Icons (Lucide-style, zero emojis)
+ * ------------------------------------------------------------------ */
+.icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.brand-icon { color: var(--accent); }
+
+.nav-link,
+.inline-icon-link,
+.start-link,
+.sidebar-home a,
+.sidebar-footer a,
+.pager-dir,
+.callout-title,
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+}
+
+.sidebar-home a,
+.sidebar-footer a {
+  display: flex;
+}
+
+.pager-next .pager-dir {
+  justify-content: flex-end;
+}
+
+.part-group summary .chevron {
+  transition: transform 0.16s ease;
+  opacity: 0.7;
+}
+.part-group[open] summary .chevron {
+  transform: rotate(90deg);
+}
+
+.mobile-toc summary .chevron-down {
+  transition: transform 0.16s ease;
+}
+.mobile-toc[open] summary .chevron-down {
+  transform: rotate(180deg);
+}
+
+/* Sun/Moon theme icon swap */
+.icon-sun { display: none; }
+[data-theme="dark"] .icon-moon { display: none; }
+[data-theme="dark"] .icon-sun { display: inline-block; }

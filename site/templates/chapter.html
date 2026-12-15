@@ -11,7 +11,10 @@
 
   {% if page.toc %}
   <details class="mobile-toc">
-    <summary>In this chapter</summary>
+    <summary>
+      <span>In this chapter</span>
+      <svg class="icon chevron-down" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
     <ul class="toc-list">
       {% for h1 in page.toc %}
         {% for h2 in h1.children %}
@@ -38,7 +41,10 @@
   <nav class="pager" aria-label="Chapter navigation">
     {% if page.lower %}
       <a class="pager-link pager-prev" href="{{ page.lower.permalink }}">
-        <span class="pager-dir">← Previous</span>
+        <span class="pager-dir">
+          <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+          <span>Previous</span>
+        </span>
         <span class="pager-title">{{ page.lower.extra.short_label | default(value=page.lower.title) }}</span>
       </a>
     {% else %}
@@ -46,7 +52,10 @@
     {% endif %}
     {% if page.higher %}
       <a class="pager-link pager-next" href="{{ page.higher.permalink }}">
-        <span class="pager-dir">Next →</span>
+        <span class="pager-dir">
+          <span>Next</span>
+          <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </span>
         <span class="pager-title">{{ page.higher.extra.short_label | default(value=page.higher.title) }}</span>
       </a>
     {% endif %}

@@ -38,7 +38,7 @@ Tinoc maps every standard C primitive type directly:
 - `*T` / `*mut T` and `[*]T` / `[*]mut T` map to single and multi-element C pointers (from [Chapter 16](/chapters/16-references-and-raw-pointers/) and [Chapter 17](/chapters/17-multi-pointers-and-memory-ops/)).
 
 <aside class="callout callout-note">
-<div class="callout-title">Note</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Note</span></div>
 <div class="callout-body">
 
 Already know C or Rust? When you compile with `--c23`, header-backed `extern <header.h>` blocks emit C23 `static_assert` and `_Generic` signature checks against the real C header so a mismatched return or parameter type fails at compile time instead of causing silent stack corruption.
@@ -107,7 +107,7 @@ Tinoc also supports:
 - **Bare `#export`**: exports a procedure under its exact Tinoc name (without a custom string), and bridges raw C pointers back to Tinoc slices with `ptr[0..len]`.
 
 <aside class="callout callout-watch-out">
-<div class="callout-title">Watch Out</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Watch Out</span></div>
 <div class="callout-body">
 
 When calling a C variadic function (`printf`, `snprintf`) with `%s`, always pass a `c_str` variable (`let p1: c_str = "Prathmesh";`), **never** a bare Tinoc `str` literal! Inside `...` variadic arguments, bare string literals keep their Tinoc `str` (`{ ptr, len }`) struct type instead of decaying to `const char *`.
@@ -375,7 +375,7 @@ error[TYPE]: opaque struct 'FILE' cannot be used in a struct literal
 ```
 
 <aside class="callout callout-pro-tip">
-<div class="callout-title">Pro Tip</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><span>Pro Tip</span></div>
 <div class="callout-body">
 
 Whenever you wrap a C library in Tinoc, put all raw `extern` declarations inside a private or dedicated `ffi.tnc` module and expose a safe Tinoc API (using `str`, slices, `Option`, error unions, and `defer`) on top. We will use this exact architecture when building full projects in Part VII (starting with [Chapter 31](/chapters/31-project-cli-task-manager/)).
@@ -386,7 +386,7 @@ Whenever you wrap a C library in Tinoc, put all raw `extern` declarations inside
 ## Exercises
 
 <aside class="callout callout-try-it">
-<div class="callout-title">Try It Yourself</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg><span>Try It Yourself</span></div>
 <div class="callout-body">
 
 **Warm-Up**

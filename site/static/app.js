@@ -33,19 +33,21 @@
     });
   }
 
-  // 3. Copy button on every code block
+  // 3. Copy button with crisp inline SVG on every code block
+  var copyIcon = '<svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>Copy</span>';
+  var checkIcon = '<svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copied</span>';
   document.querySelectorAll('.prose pre').forEach(function (pre) {
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'copy-btn';
-    btn.textContent = 'Copy';
+    btn.innerHTML = copyIcon;
     btn.addEventListener('click', function () {
       var code = pre.querySelector('code');
       var text = code ? code.innerText : pre.innerText;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(function () {
-          btn.textContent = 'Copied';
-          setTimeout(function () { btn.textContent = 'Copy'; }, 1400);
+          btn.innerHTML = checkIcon;
+          setTimeout(function () { btn.innerHTML = copyIcon; }, 1400);
         });
       }
     });
