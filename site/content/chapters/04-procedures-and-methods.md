@@ -65,7 +65,7 @@ after add_one_ref:  11
 Think of it like a house address on a piece of paper. `add_one_copy` copies the number inside the house onto a scratchpad, so the real house stays at `10`. `add_one_ref` receives the address (`&mut count`), walks to the house (`x.&`), and adds `1` right there.
 
 <aside class="callout callout-note">
-<div class="callout-title">Note</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Note</span></div>
 <div class="callout-body">
 
 References (`&T` and `&mut T`) are always non-null in Tinoc. We will cover raw nullable pointers (`*T` and `*mut T`) in Chapter 7.
@@ -119,7 +119,7 @@ counter = 10
 ```
 
 <aside class="callout callout-watch-out">
-<div class="callout-title">Watch Out</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Watch Out</span></div>
 <div class="callout-body">
 
 Inside a reference method, Tinoc does not hide dereferencing. Because `self` has type `&Counter` or `&mut Counter`, you write `self.&.value`, not `self.value`. At the call site (`c.bump(3)`), Tinoc takes `&mut c` for you.
@@ -167,7 +167,7 @@ mul: 42
 ```
 
 <aside class="callout callout-pro-tip">
-<div class="callout-title">Pro Tip</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><span>Pro Tip</span></div>
 <div class="callout-body">
 
 Tinoc function pointers are plain C-compatible function pointers with zero hidden heap allocation. You can pass them straight to C callbacks too.
@@ -176,7 +176,7 @@ Tinoc function pointers are plain C-compatible function pointers with zero hidde
 </aside>
 
 <aside class="callout callout-try-it">
-<div class="callout-title">Try It Yourself</div>
+<div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg><span>Try It Yourself</span></div>
 <div class="callout-body">
 
 1. Write a `swap(a: &mut i32, b: &mut i32)` procedure and test it in `main`.
