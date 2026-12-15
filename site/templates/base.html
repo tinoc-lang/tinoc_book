@@ -20,27 +20,26 @@
 <body data-lunr-url="{{ get_url(path='elasticlunr.min.js') }}" data-index-url="{{ get_url(path='search_index.en.js') }}">
   <header class="topbar">
     <div class="topbar-left">
-      <button id="menu-toggle" class="icon-btn mobile-only" type="button" aria-label="Open chapters menu" aria-expanded="false" aria-controls="sidebar">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <button id="menu-toggle" class="tool-btn mobile-only" type="button" aria-label="Open table of contents" aria-expanded="false" aria-controls="sidebar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
       <a class="brand" href="{{ get_url(path='@/_index.md') }}">
         <span class="brand-full">{{ config.title }}</span>
         <span class="brand-short">Tinoc Book</span>
-        <span class="brand-badge">{{ config.extra.version }}</span>
       </a>
+      <span class="brand-version desktop-only">{{ config.extra.version }}</span>
     </div>
-    <div class="topbar-right">
-      <button id="search-open" class="search-trigger" type="button" aria-label="Search book">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <span class="search-trigger-text">Search</span>
-        <kbd class="search-kbd">/</kbd>
+    <nav class="topbar-right" aria-label="Book utilities">
+      <button id="search-open" class="tool-btn tool-btn-text" type="button" aria-label="Search book">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span class="tool-label">Search</span>
       </button>
       <a class="nav-link desktop-only" href="{{ config.extra.pdf_url }}" target="_blank" rel="noopener">PDF</a>
       <a class="nav-link desktop-only" href="{{ config.extra.repo_url }}" target="_blank" rel="noopener">GitHub</a>
-      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>
+      <button id="theme-toggle" class="tool-btn" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>
       </button>
-    </div>
+    </nav>
   </header>
 
   {% set chapters_sec = get_section(path="chapters/_index.md") %}
@@ -48,21 +47,24 @@
   {% if page %}{% set cur_path = page.path %}{% endif %}
 
   <div class="shell {% block shell_class %}{% endblock %}">
-    <aside id="sidebar" class="sidebar" aria-label="Book chapters">
+    <aside id="sidebar" class="sidebar" aria-label="Table of contents">
       <div class="sidebar-header mobile-only">
         <span class="sidebar-header-title">Contents</span>
-        <button id="menu-close" class="icon-btn" type="button" aria-label="Close chapters menu">✕</button>
+        <button id="menu-close" class="tool-btn" type="button" aria-label="Close contents">✕</button>
       </div>
       <div class="sidebar-scroll">
+        <div class="sidebar-home">
+          <a href="{{ get_url(path='@/_index.md') }}" class="{% if cur_path == '' %}active{% endif %}">Title Page &amp; Contents</a>
+        </div>
         {% set parts = [
-          "1|Part I: Getting Started|open",
-          "2|Part II: Control Flow & Procedures|open",
-          "3|Part III: Compound Data & Text|open",
-          "4|Part IV: Pointers, Safety & Errors|open",
-          "5|Part V: Generics, Comptime & Memory|open",
-          "6|Part VI: Projects, Stdlib & C Interop|open",
-          "7|Part VII: Real Projects & Roadmap|open",
-          "8|Appendices: Complete Reference|closed"
+          "1|Part I · Getting Started|open",
+          "2|Part II · Control Flow & Procedures|open",
+          "3|Part III · Compound Data & Text|open",
+          "4|Part IV · Pointers, Safety & Errors|open",
+          "5|Part V · Generics, Comptime & Memory|open",
+          "6|Part VI · Projects, Stdlib & C Interop|open",
+          "7|Part VII · Real Projects & Roadmap|open",
+          "8|Appendices · Reference|closed"
         ] %}
         {% for spec in parts %}
           {% set pieces = spec | split(pat="|") %}
@@ -92,7 +94,7 @@
         {% endfor %}
         <div class="sidebar-footer mobile-only">
           <a href="{{ config.extra.pdf_url }}" target="_blank" rel="noopener">Download PDF ↗</a>
-          <a href="{{ config.extra.repo_url }}" target="_blank" rel="noopener">Tinoc on GitHub ↗</a>
+          <a href="{{ config.extra.repo_url }}" target="_blank" rel="noopener">GitHub Repository ↗</a>
         </div>
       </div>
     </aside>
@@ -106,17 +108,16 @@
     {% block toc %}{% endblock %}
   </div>
 
-  <!-- Responsive Search Modal (works cleanly on 320px phones and wide desktops) -->
   <div id="search-modal" class="search-modal" role="dialog" aria-modal="true" aria-label="Search the book" hidden>
     <div id="search-backdrop" class="search-modal-backdrop"></div>
     <div class="search-dialog">
       <div class="search-dialog-bar">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="search-input" type="search" placeholder="Search chapters, keywords, stdlib..." autocomplete="off" aria-label="Search book">
-        <button id="search-close" class="icon-btn" type="button" aria-label="Close search">✕</button>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="search-input" type="search" placeholder="Search chapters, syntax, standard library…" autocomplete="off" aria-label="Search book">
+        <button id="search-close" class="tool-btn" type="button" aria-label="Close search">✕</button>
       </div>
       <div id="search-results" class="search-results">
-        <div class="search-hint">Type to search across all 35 chapters and appendices.</div>
+        <div class="search-hint">Press Esc to close. Type any keyword to search all 35 chapters and 4 appendices.</div>
       </div>
     </div>
   </div>

@@ -6,12 +6,12 @@
 {% block content %}
 <article class="chapter-article">
   {% if page.extra.part_label %}
-    <div class="chapter-kicker">{{ page.extra.part_label }}</div>
+    <div class="chapter-meta">{{ page.extra.part_label }}</div>
   {% endif %}
 
   {% if page.toc %}
   <details class="mobile-toc">
-    <summary>On This Page</summary>
+    <summary>In this chapter</summary>
     <ul class="toc-list">
       {% for h1 in page.toc %}
         {% for h2 in h1.children %}
@@ -37,15 +37,15 @@
 
   <nav class="pager" aria-label="Chapter navigation">
     {% if page.lower %}
-      <a class="pager-card pager-prev" href="{{ page.lower.permalink }}">
+      <a class="pager-link pager-prev" href="{{ page.lower.permalink }}">
         <span class="pager-dir">← Previous</span>
         <span class="pager-title">{{ page.lower.extra.short_label | default(value=page.lower.title) }}</span>
       </a>
     {% else %}
-      <div class="pager-spacer"></div>
+      <span class="pager-spacer"></span>
     {% endif %}
     {% if page.higher %}
-      <a class="pager-card pager-next" href="{{ page.higher.permalink }}">
+      <a class="pager-link pager-next" href="{{ page.higher.permalink }}">
         <span class="pager-dir">Next →</span>
         <span class="pager-title">{{ page.higher.extra.short_label | default(value=page.higher.title) }}</span>
       </a>
@@ -58,7 +58,7 @@
 {% if page.toc %}
 <aside class="toc-col" aria-label="On this page">
   <div class="toc-sticky">
-    <div class="toc-heading">On This Page</div>
+    <div class="toc-heading">In this chapter</div>
     <ul class="toc-list">
       {% for h1 in page.toc %}
         {% for h2 in h1.children %}

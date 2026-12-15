@@ -3,59 +3,63 @@
 {% block shell_class %}shell-no-toc{% endblock %}
 
 {% block content %}
-<section class="hero">
-  <div class="hero-kicker">TINOC EDITION {{ config.extra.version | upper }}</div>
-  <h1>{{ config.title }}</h1>
-  <p class="hero-tagline">
-    Learn Tinoc step by step with real compiled examples, clear memory models, and zero fluff — written for both complete beginners and experienced systems programmers.
-  </p>
-  <div class="hero-actions">
-    <a class="btn btn-primary" href="{{ get_url(path='@/chapters/01-welcome.md') }}">Start Reading — Chapter 1 →</a>
-    <a class="btn btn-secondary" href="{{ get_url(path='@/chapters/_index.md') }}">All 35 Chapters &amp; Appendices</a>
-    <a class="btn btn-secondary" href="{{ config.extra.pdf_url }}" target="_blank" rel="noopener">Download PDF ↗</a>
-  </div>
-</section>
+{% set chapters_sec = get_section(path="chapters/_index.md") %}
+<article class="book-cover">
+  <header class="cover-header">
+    <p class="cover-edition">Edition {{ config.extra.version }} · 35 Chapters &amp; 4 Appendices</p>
+    <h1>{{ config.title }}</h1>
+    <p class="cover-subtitle">
+      A hands-on systems programming guide to Tinoc — every listing is a real <code>.tnc</code> program compiled and verified against the Tinoc compiler.
+    </p>
+    <div class="cover-links">
+      <a class="start-link" href="{{ get_url(path='@/chapters/01-welcome.md') }}">Start Reading: Chapter 1 →</a>
+      <span class="link-sep" aria-hidden="true">·</span>
+      <a href="{{ config.extra.pdf_url }}" target="_blank" rel="noopener">Download PDF</a>
+      <span class="link-sep" aria-hidden="true">·</span>
+      <a href="{{ config.extra.book_repo_url }}" target="_blank" rel="noopener">Book Source</a>
+      <span class="link-sep" aria-hidden="true">·</span>
+      <a href="{{ config.extra.repo_url }}" target="_blank" rel="noopener">Compiler</a>
+    </div>
+  </header>
 
-<section class="roadmap-grid">
-  <div class="roadmap-card done">
-    <div class="card-tag">Part I · Chapters 1–5 · Complete</div>
-    <h3>Getting Started &amp; First Programs</h3>
-    <p>Builtin libtcc JIT setup, bytes and memory, variables, casts, operators, and console I/O.</p>
-  </div>
-  <div class="roadmap-card done">
-    <div class="card-tag">Part II · Chapters 6–10 · Complete</div>
-    <h3>Control Flow &amp; Procedures</h3>
-    <p>if/switch, loops with captures, procedures, references, Associated &amp; Receiver Procedures, and function pointers.</p>
-  </div>
-  <div class="roadmap-card done">
-    <div class="card-tag">Part III · Chapters 11–15 · Complete</div>
-    <h3>Compound Data &amp; Text</h3>
-    <p>Fixed arrays, slices and std.slice, UTF-8 strings, structs and alignment, enums, unions, and aliases.</p>
-  </div>
-  <div class="roadmap-card done">
-    <div class="card-tag">Part IV · Chapters 16–20 · Complete</div>
-    <h3>Pointers, Safety &amp; Error Handling</h3>
-    <p>References vs raw pointers, multi-pointers, Option($T), Err!T with try/catch, and defer/errdefer.</p>
-  </div>
-  <div class="roadmap-card done">
-    <div class="card-tag">Part V · Chapters 21–25 · Complete</div>
-    <h3>Generics, Comptime &amp; Allocators</h3>
-    <p>Generic procs and types, when/where and reflection, Arena/FixedBuffer/Pool/Tracking allocators, and std.collections.</p>
-  </div>
-  <div class="roadmap-card done">
-    <div class="card-tag">Part VI · Chapters 26–30 · Complete</div>
-    <h3>Projects, Stdlib, Tooling &amp; C Interop</h3>
-    <p>Modules and visibility, tinoc.tncc and workspaces, fs/os/time/math/term, #test/LSP, and native C interop.</p>
-  </div>
-  <div class="roadmap-card done">
-    <div class="card-tag">Part VII · Chapters 31–35 · Complete</div>
-    <h3>Real Projects &amp; Roadmap</h3>
-    <p>CLI Task Manager, Log Analyzer, Capstone Engine, and Tinoc's Phase 2+ roadmap.</p>
-  </div>
-  <div class="roadmap-card done">
-    <div class="card-tag">Appendices A–D · Complete</div>
-    <h3>Complete Language Reference</h3>
-    <p>Keywords, operators, standard library index, tinoc.tncc &amp; CLI flags, and C/Go/Rust migration guide.</p>
-  </div>
-</section>
+  <section class="book-toc" aria-label="Table of contents">
+    <h2 class="book-toc-heading">Table of Contents</h2>
+
+    {% set toc_parts = [
+      "1|Part I|Getting Started & First Programs",
+      "2|Part II|Control Flow & Procedures",
+      "3|Part III|Compound Data & Text",
+      "4|Part IV|Pointers, Safety & Error Handling",
+      "5|Part V|Generics, Comptime & Allocators",
+      "6|Part VI|Projects, Stdlib, Tooling & C Interop",
+      "7|Part VII|Real Projects & Roadmap",
+      "8|Appendices|Complete Language Reference"
+    ] %}
+
+    {% for spec in toc_parts %}
+      {% set pieces = spec | split(pat="|") %}
+      {% set pnum = pieces[0] | int %}
+      {% set pcode = pieces[1] %}
+      {% set ptitle = pieces[2] %}
+      <div class="book-toc-part">
+        <h3><span class="part-num">{{ pcode }}</span> {{ ptitle }}</h3>
+        <ol class="book-toc-list">
+          {% for ch in chapters_sec.pages %}
+            {% if ch.extra.part == pnum %}
+              <li>
+                <a href="{{ ch.permalink }}">
+                  <span class="toc-ch-title">{{ ch.extra.short_label | default(value=ch.title) }}</span>
+                </a>
+              </li>
+            {% endif %}
+          {% endfor %}
+        </ol>
+      </div>
+    {% endfor %}
+  </section>
+
+  <footer class="book-colophon">
+    Typeset in <em>Source Serif 4</em>, <em>Space Grotesk</em>, and <em>Cascadia Code</em>. Dual-licensed under Apache-2.0 or MIT.
+  </footer>
+</article>
 {% endblock content %}
