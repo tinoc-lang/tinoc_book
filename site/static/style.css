@@ -7,8 +7,8 @@
   --border: #e2e8f0;
   --accent: #0f766e;
   --accent-soft: #e6f4f1;
-  --font-body: "Newsreader", Georgia, Cambria, serif;
-  --font-heading: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+  --font-body: "Source Serif 4", Georgia, Cambria, serif;
+  --font-heading: "Space Grotesk", system-ui, -apple-system, sans-serif;
   --font-code: "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, monospace;
   --topbar-h: 56px;
   --sidebar-w: 276px;
@@ -52,8 +52,7 @@ body {
   font-family: var(--font-body);
   font-size: 18px;
   line-height: 1.72;
-  font-optical-sizing: none;
-  font-variation-settings: "opsz" 16;
+  font-optical-sizing: auto;
   font-kerning: normal;
   text-rendering: optimizeLegibility;
   overflow-x: clip;
@@ -105,8 +104,6 @@ img, svg { max-width: 100%; }
   gap: 0.5rem;
   color: var(--ink);
   font-family: var(--font-heading);
-  font-optical-sizing: none;
-  font-variation-settings: "opsz" 96;
   font-weight: 700;
   font-size: 1rem;
   min-width: 0;
@@ -310,8 +307,6 @@ img, svg { max-width: 100%; }
 
 .prose h1, .prose h2, .prose h3, .prose h4, .hero h1, .roadmap-card h3 {
   font-family: var(--font-heading);
-  font-optical-sizing: none;
-  font-variation-settings: "opsz" 96;
   line-height: 1.24;
   letter-spacing: -0.01em;
   scroll-margin-top: calc(var(--topbar-h) + 1rem);

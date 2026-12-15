@@ -23,7 +23,7 @@ Every code example in this book is a real `.tnc` file under `code/`, compiled an
 - `chapters/` — Source Markdown files for all 35 chapters + 4 appendices.
 - `code/` — Real, runnable `.tnc` files for every listing in the book.
 - `grammars/` — Syntax highlighting grammars for Tinoc (`tinoc.tmLanguage.json` for web/VS Code and `tinoc.sublime-syntax` for Typst PDF).
-- `site/` — Ultra-lightweight Zola web book (zero `node_modules`, Newsreader 16pt + Bricolage Grotesque 96pt + Cascadia Code matching the PDF, built-in search & Tinoc syntax highlighting).
+- `site/` — Ultra-lightweight Zola web book (zero `node_modules`, Source Serif 4 + Space Grotesk + Cascadia Code matching the PDF, built-in search & Tinoc syntax highlighting).
 - `pdf/` — Typst 0.15+ print/PDF book template and build entry.
 - `scripts/` — Strict POSIX `sh` and Python 3 scripts (tested on Linux, macOS, and Termux).
 - `vercel.json` & `site/vercel.json` — Zero-config Vercel deployment (works from either repo root or `site/`).

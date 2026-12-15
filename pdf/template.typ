@@ -1,9 +1,9 @@
 // The Tinoc Programming Book — Typst 0.15+ Template
-// Fonts: Newsreader (serif body) + Bricolage Grotesque (headings) + Cascadia Code (code)
+// Fonts: Source Serif 4 (serif body) + Space Grotesk (headings) + Cascadia Code (code)
 // Verified against Google Fonts variable TTF family names in Typst 0.15.1 (`typst fonts --font-path pdf/fonts`).
 
-#let body-font = "Newsreader 16pt"
-#let heading-font = "Bricolage Grotesque 96pt"
+#let body-font = "Source Serif 4"
+#let heading-font = "Space Grotesk"
 #let code-font = "Cascadia Code"
 
 #let accent = rgb("#0f766e")

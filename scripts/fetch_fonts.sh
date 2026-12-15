@@ -19,19 +19,19 @@ download() {
   fi
 }
 
-printf '%s\n' "Downloading Newsreader, Bricolage Grotesque, and Cascadia Code (SIL OFL)..."
+printf '%s\n' "Downloading Source Serif 4, Space Grotesk, and Cascadia Code (SIL OFL)..."
 
 download \
-  "https://github.com/google/fonts/raw/main/ofl/newsreader/Newsreader%5Bopsz%2Cwght%5D.ttf" \
-  "$FONT_DIR/Newsreader-Variable.ttf"
+  "https://github.com/google/fonts/raw/main/ofl/sourceserif4/SourceSerif4%5Bopsz%2Cwght%5D.ttf" \
+  "$FONT_DIR/SourceSerif4-Variable.ttf"
 
 download \
-  "https://github.com/google/fonts/raw/main/ofl/newsreader/Newsreader-Italic%5Bopsz%2Cwght%5D.ttf" \
-  "$FONT_DIR/Newsreader-Italic-Variable.ttf"
+  "https://github.com/google/fonts/raw/main/ofl/sourceserif4/SourceSerif4-Italic%5Bopsz%2Cwght%5D.ttf" \
+  "$FONT_DIR/SourceSerif4-Italic-Variable.ttf"
 
 download \
-  "https://github.com/google/fonts/raw/main/ofl/bricolagegrotesque/BricolageGrotesque%5Bopsz%2Cwdth%2Cwght%5D.ttf" \
-  "$FONT_DIR/BricolageGrotesque-Variable.ttf"
+  "https://github.com/google/fonts/raw/main/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf" \
+  "$FONT_DIR/SpaceGrotesk-Variable.ttf"
 
 download \
   "https://github.com/google/fonts/raw/main/ofl/cascadiacode/CascadiaCode%5Bwght%5D.ttf" \

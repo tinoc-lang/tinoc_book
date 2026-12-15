@@ -82,7 +82,7 @@ jobs:
           path: pdf/fonts
           key: pdf-fonts-${{ hashFiles('scripts/fetch_fonts.sh') }}
 
-      - name: Fetch open-source fonts (Newsreader, Bricolage Grotesque, Cascadia Code)
+      - name: Fetch open-source fonts (Source Serif 4, Space Grotesk, Cascadia Code)
         if: steps.cache-fonts.outputs.cache-hit != 'true'
         run: sh scripts/fetch_fonts.sh
 

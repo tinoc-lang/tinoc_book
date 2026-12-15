@@ -12,7 +12,7 @@ else
   exit 1
 fi
 
-if [ ! -f "$ROOT_DIR/pdf/fonts/Newsreader-Variable.ttf" ]; then
+if [ ! -f "$ROOT_DIR/pdf/fonts/SourceSerif4-Variable.ttf" ] || [ ! -f "$ROOT_DIR/pdf/fonts/SpaceGrotesk-Variable.ttf" ]; then
   printf '%s\n' "Fonts not found in pdf/fonts/. Fetching them now..."
   sh "$ROOT_DIR/scripts/fetch_fonts.sh"
 fi
@@ -20,7 +20,7 @@ fi
 "$PY_BIN" "$ROOT_DIR/scripts/md_to_typst.py"
 
 if ! command -v typst >/dev/null 2>&1; then
-  printf '%s\n' "Error: typst not found. Install Typst 0.15+ (https://typst.app or 'pkg install typst' on Termux)." >&2
+  printf '%s\n' "Error: typst not found. Install Typst 0.13+ (https://typst.app or 'pkg install typst' on Termux)." >&2
   exit 1
 fi
 
