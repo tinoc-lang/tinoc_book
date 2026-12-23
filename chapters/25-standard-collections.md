@@ -152,7 +152,7 @@ deque front=10, back=30, left=1
 
 When you need compact bit flags or fast string deduplication, `std.collections` includes two more focused tools:
 
-- **`BitSet`:** Store thousands of boolean flags in packed 64-bit words. Create with `BitSet.init(num_bits)` + `defer bs.deinit();`, then use `.set(i)`, `.clear(i)`, `.toggle(i)`, `.test(i)`, `.count()`, and bitwise `.union_with(&other)` / `.intersect_with(&other)`.
+- **`BitSet`:** Store thousands of boolean flags in packed 64-bit words. Create with `BitSet.init()` (empty) or `BitSet.with_bits(num_bits)` + `defer bs.deinit();`, then use `.set(i)`, `.clear(i)`, `.toggle(i)`, `.test(i)`, `.count_ones()`, and bitwise `.union_in_place(&other)`, `.intersect_in_place(&other)`, and `.diff_in_place(&other)`.
 - **`StrPool`:** Intern repeated strings into an internal arena so each unique string gets a compact `u32` ID (`StrId`). Create with `StrPool.init()` + `defer pool.deinit();`, intern with `let id = pool.intern("tinoc");`, and look up the stored `str` anytime with `pool.get(id)`. Comparing two interned strings becomes a single integer comparison!
 
 ## Common Compile-Time Mistake: Wrong Element Type in a Collection

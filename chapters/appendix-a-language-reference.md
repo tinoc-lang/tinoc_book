@@ -1,6 +1,6 @@
 ---
 title: "Appendix A: Complete Language Reference"
-description: "All 28 reserved keywords, contextual keywords, primitive and C ABI types, literals, operator precedence, 33 @ builtins, and 6 # directives in Tinoc beta-v1.0-p1."
+description: "All 28 reserved keywords, contextual keywords, primitive and C ABI types, literals, operator precedence, 39 @ builtins, and 6 # directives in Tinoc beta-v1.0-p1."
 ---
 
 # Appendix A: Complete Language Reference
@@ -69,7 +69,7 @@ These words have special meaning in specific grammar positions (such as imports,
 
 Assignment (`=`, `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`, `<<=`, `>>=`) is a **statement**, not an expression.
 
-## All 33 `@` Builtins
+## All 39 `@` Builtins
 
 | Category | Builtin | Signature / Purpose |
 | :--- | :--- | :--- |
@@ -106,6 +106,12 @@ Assignment (`=`, `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`, `<<=`, `>>=`) i
 | | `@va_arg(T, ap)` | Read next argument of type `T` from `va_list` |
 | | `@va_end(ap)` | Clean up C `va_list` |
 | | `@va_copy(dst, src)` | Copy C `va_list` state |
+| Build & target | `@has_feature("name")` | `true` if feature `name` is active (`tinoc.tncc`, `--features`, or `build.tnc`) |
+| | `@build_profile()` | Active build profile name (`str`, e.g. `"debug"`, `"release"`) |
+| | `@target_os()` | Target OS (`"linux"`, `"macos"`, `"windows"`, `"wasi"`, `"unknown"`) |
+| | `@target_arch()` | Target CPU arch (`"x86_64"`, `"aarch64"`, `"riscv64"`, `"arm"`, `"wasm32"`) |
+| | `@target_pointer_width()` | Target pointer width in bits (`64` or `32`) |
+| | `@target_endian()` | Target byte order (`"little"` or `"big"`) |
 
 ## All 6 `#` Directives / Tags
 

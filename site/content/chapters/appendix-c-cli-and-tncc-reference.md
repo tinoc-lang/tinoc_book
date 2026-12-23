@@ -4,7 +4,7 @@ description = "Every tinoc subcommand, build flag, C backend priority rule, tino
 weight = 103
 
 [extra]
-part = 8
+part = 9
 part_label = "Appendices · Complete Tinoc Reference"
 short_label = "Appendix C: CLI, tinoc.tncc, and Build Reference"
 +++
@@ -23,7 +23,8 @@ usage: tinoc <command> [path] [flags]
 | :--- | :--- |
 | `tinoc new <name> [--bin\|--lib]` | Create a new project folder with `tinoc.tncc` and `src/` |
 | `tinoc init [--bin\|--lib]` | Initialize `tinoc.tncc` in the current directory |
-| `tinoc pkg <add\|remove\|update\|sync\|list>` | Manage local, workspace, and Git dependencies + `tinoc.lock` |
+| `tinoc pkg <add\|remove\|update\|sync\|list\|tree\|vendor>` | Manage local, workspace, and Git dependencies, view trees, vendor offline, and update `tinoc.lock` |
+| `tinoc target <list\|add\|remove\|dir>` | List, install, remove, or locate built-in Zig-free cross-compilation sysroots |
 | `tinoc build [file]` | Compile a project or single `.tnc` file to a native binary |
 | `tinoc run [file] [-- args]` | Build (or JIT via builtin `libtcc`) and execute immediately |
 | `tinoc test [path] [--filter <str>] [--all]` | Discover and run `#test` procedures |
@@ -50,6 +51,17 @@ usage: tinoc <command> [path] [flags]
 | `--keep-c` | Write the generated `.c` file next to the output binary |
 | `--no-cache` | Bypass `.tinoc/` incremental cache |
 | `--offline` | Refuse network fetches for missing Git dependencies |
+| `-j, --jobs <N>` | Run up to `N` parallel C compilation jobs (with `.tinoc/cache/v2`) |
+| `--timings` | Print per-phase build timings (frontend, cache, C compile, link) |
+| `--target <triple>` | Cross-compile for a target triple (e.g. `aarch64-linux-musl`, `wasm32-wasi`) |
+| `--sysroot <path>` | Override target sysroot path (overrides `$TINOC_SYSROOT_DIR`) |
+| `--profile <name>` | Select a named build profile from `tinoc.tncc` (`debug`, `release`, `fast`, `small`, or custom) |
+| `--features <a,b>` | Enable comma-separated compile-time feature flags |
+| `--no-default-features` / `--all-features` | Disable default features or enable all declared features |
+| `--no-build-script` | Skip running `build.tnc` before compilation |
+| `--bin [<name>]` / `--example <name>` / `--lib` | Select a binary, example, or library target to build or run |
+| `--static` / `--shared` / `--emit-header` | Build static/shared libraries and emit a C `.h` header |
+| `-p, --package <name>` | Target a specific workspace member |
 
 ### Command & General Flags
 
@@ -62,6 +74,7 @@ usage: tinoc <command> [path] [flags]
 | `--check` / `--stdin` | `fmt`: verify formatting (CI mode) or read/write stdio |
 | `--filter <str>` | `test`: run only `#test` names containing `<str>` |
 | `--all` | `test`: include imported modules; `clean`: also wipe `.tinoc/` |
+| `--only-fail` / `--include-std` | `test`: print only failing tests, or also run `std/` tests |
 | `-v, --verbose` | Print exact C backend command and per-stage timings |
 | `-q, --quiet` | Suppress non-error status output |
 | `-V, --version` | Print compiler version (`tinoc beta-v1.0-p1`) |
@@ -82,6 +95,10 @@ When choosing how to compile or run generated C code, Tinoc checks sources in st
 | `TINOC_STD` | Path to the `std/` directory (overridden by `-std=<path>`) |
 | `CC` | Default C compiler backend (overridden by `--cc`) |
 | `NO_COLOR` | Disables ANSI colors in compiler diagnostics and terminal output |
+| `TINOC_CC` | Preferred C compiler override for `tinoc` |
+| `TINOC_SYSROOT_DIR` | Override directory for installed cross-compilation sysroots |
+| `TINOC_TCC_DIR` | Override directory for `libtcc` runtime/include files |
+| `AR` / `PKG_CONFIG` / `PREFIX` / `XDG_DATA_HOME` | Archiver, `pkg-config` binary, install prefix, and XDG data root |
 
 ## Complete `tinoc.tncc` Manifest Schema
 
@@ -100,10 +117,18 @@ When choosing how to compile or run generated C code, Tinoc checks sources in st
 
     build: {
         c_std: "c11",             // "c11" (default) | "c23"
+        cc: "",                   // optional C compiler override
         out_dir: "tinoc-out",
+        std_path: "",             // optional custom std/ path
+        script: "build.tnc",      // optional JIT build script
         links: [],                // e.g. ["m", "sqlite3"]
         c_flags: [],              // extra flags passed to the C backend
+        c_sources: [],            // extra C source files to compile and link
+        c_includes: [],           // extra C header search directories
+        pkg_config: [],           // pkg-config package names
     },
+
+    // Additional top-level sections: lib, bins, examples, test (dir), profiles, features, target
 
     fmt: {
         style: "modern",          // "modern" | "classic"
@@ -124,7 +149,13 @@ When choosing how to compile or run generated C code, Tinoc checks sources in st
 }
 ```
 
+## `build.tnc` Environment Variables and `tinoc:*` Directives
+
+When `build.tnc` runs (JIT via `libtcc`), Tinoc sets 7 environment variables: `TINOC_MANIFEST_DIR`, `TINOC_OUT_DIR`, `TINOC_PROFILE`, `TINOC_TARGET_OS`, `TINOC_TARGET_ARCH`, `TINOC_TARGET_TRIPLE`, and `TINOC_FEATURES`. The script prints any of the 9 directives below to `stdout`:
+
+`tinoc:link-lib=<name>`, `tinoc:link-search=<dir>`, `tinoc:c-flag=<flag>`, `tinoc:c-include=<dir>`, `tinoc:c-source=<path>`, `tinoc:feature=<name>`, `tinoc:pkg-config=<pkg>`, `tinoc:warning=<msg>`, and `tinoc:error=<msg>`.
+
 ## `tinoc.lock` Lockfile
 
-Whenever you add or update Git dependencies (`tinoc pkg add ... --git ...`, `tinoc pkg update`, `tinoc pkg sync`), Tinoc writes a deterministic **`tinoc.lock`** file next to `tinoc.tncc` pinning each dependency's exact Git commit hash and resolved source. Commit `tinoc.lock` to version control for applications so every teammate and CI runner builds the exact same code.
+Whenever you add or update Git dependencies (`tinoc pkg add ... --git ...`, `tinoc pkg update`, `tinoc pkg sync`), Tinoc writes a deterministic **`tinoc.lock`** file next to `tinoc.tncc` pinning each dependency's exact Git commit hash, resolved source, and `sha256` integrity checksum. Commit `tinoc.lock` to version control for applications so every teammate and CI runner builds the exact same code.
 {% endraw %}

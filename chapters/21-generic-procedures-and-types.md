@@ -90,7 +90,7 @@ sum [5]f64 = 16
 Notice `@cast($T, 0)` inside `sum_array`: because `0` is an `i32` literal, casting it to `$T` makes `sum_array` work for both integer arrays (`[3]i32`) and floating-point arrays (`[5]f64`).
 
 :::note
-**Explicit Type Parameters (No Turbofish Needed):** When a generic procedure cannot infer `$T` from its value arguments (for example, `alloc.alloc_one(Player)` in [Chapter 23](./23-stack-heap-and-allocators.md)), Tinoc simply puts a bare `$T` right in the parameter list (`proc alloc_one($T): *mut $T`), so callers pass the type name like a normal argument!
+**Explicit Type Parameters (No Turbofish Needed):** Sometimes a generic procedure cannot infer `$T` from its value arguments, like `alloc.alloc_one(Player)` in [Chapter 23](./23-stack-heap-and-allocators.md). Tinoc puts a bare `$T` right in the parameter list (`proc alloc_one($T): *mut $T`). That way, callers pass the type name like a normal argument.
 :::
 
 ## Generic Structs, Type Aliases, and Associated/Receiver Procedures

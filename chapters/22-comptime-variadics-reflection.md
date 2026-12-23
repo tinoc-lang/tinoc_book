@@ -41,6 +41,10 @@ Tinoc gives you a full set of compile-time type checks and inspection builtins:
 | `@is_struct($T)`, `@is_union($T)`, `@is_enum($T)` | Aggregate and enum kinds |
 | `@has_field($T, "name")`, `@type_name($T)` | Field existence check and human-readable type name |
 | `@enum_name(val)` | Variant name (`str`) of an `enum` value at runtime |
+| `@has_feature("name")` | `true` if feature `name` is enabled via `tinoc.tncc`, `--features`, or `build.tnc` |
+| `@build_profile()` | Active build profile name (`"debug"`, `"release"`, `"fast"`, `"small"`, or custom) |
+| `@target_os()`, `@target_arch()` | Target OS (`"linux"`, `"wasi"`, etc.) and CPU arch (`"x86_64"`, `"aarch64"`, etc.) |
+| `@target_pointer_width()`, `@target_endian()` | Target pointer width (`64` or `32`) and byte order (`"little"` or `"big"`) |
 
 You can attach `where` clauses to `proc`, and also to generic `struct`, `enum`, `union`, and `type` declarations, and combine multiple conditions with commas (`where Numeric($T), @size_of($T) >= 4`).
 

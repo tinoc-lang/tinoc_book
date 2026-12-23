@@ -1,0 +1,39 @@
+import std {
+    io;
+    net : SocketAddrV4, UdpSocket;
+}
+
+proc main(): i32 {
+    mut receiver = UdpSocket.bind_addr(SocketAddrV4.localhost(0)) catch -> e {
+        io.printlnf("Receiver bind error: {}", @error_name(e));
+        return 1;
+    };
+    defer receiver.close();
+    receiver.set_read_timeout_ms(2000) catch {};
+
+    let recv_port = receiver.local_port() catch -> e {
+        io.printlnf("Receiver port error: {}", @error_name(e));
+        return 1;
+    };
+
+    mut sender = UdpSocket.bind_addr(SocketAddrV4.localhost(0)) catch -> e {
+        io.printlnf("Sender bind error: {}", @error_name(e));
+        return 1;
+    };
+    defer sender.close();
+
+    let sent = sender.send_str_to("hello udp", SocketAddrV4.localhost(recv_port)) catch -> e {
+        io.printlnf("UDP send error: {}", @error_name(e));
+        return 1;
+    };
+
+    mut buf: [64]u8 = [0; 64];
+    let pkt = receiver.recv_from(buf[0..64]) catch -> e {
+        io.printlnf("UDP recv error: {}", @error_name(e));
+        return 1;
+    };
+
+    io.printlnf("sent={} recv={} payload='{}' from_loopback={}",
+        sent, pkt.n, @cast(str, buf[0..pkt.n]), pkt.peer.ip.is_loopback());
+    return 0;
+}

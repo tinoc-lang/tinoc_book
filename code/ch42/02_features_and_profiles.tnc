@@ -1,0 +1,16 @@
+import std {
+    io;
+}
+
+proc main(): i32 {
+    io.printlnf("profile={}", @build_profile());
+    io.printlnf("has_metrics={}", @has_feature("metrics"));
+    io.printlnf("has_sqlite={}", @has_feature("sqlite"));
+
+    if @has_feature("metrics") {
+        io.println("metrics enabled at compile time");
+    } else {
+        io.println("metrics disabled (pass --features metrics to enable)");
+    }
+    return 0;
+}

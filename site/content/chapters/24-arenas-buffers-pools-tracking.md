@@ -84,7 +84,7 @@ Choosing the right allocator gives you big speedups with zero changes to the res
 | `PoolAllocator` | Any `[]mut u8` + fixed `block_size` | O(1) allocation & recycling of same-sized objects (nodes, bullets) |
 | `TrackingAllocator` | Wraps any parent `Allocator` | Automated tests & debugging to catch memory leaks (`has_leaks()`, `leaked_count()`, `leaked_bytes()`) |
 
-Both `FixedBufferAllocator` and `PoolAllocator` also provide `.reset()` to wipe and reuse their backing buffer in O(1) without touching the OS, and `TrackingAllocator` tracks full counters (`alloc_count`, `free_count`, `bytes_allocated`, `bytes_freed`, `peak_bytes`) alongside `has_leaks()`, `leaked_count()`, and `leaked_bytes()`.
+Both `FixedBufferAllocator` and `PoolAllocator` also provide `.reset()` to wipe and reuse their backing buffer in O(1) without touching the OS, and `TrackingAllocator` stores its `parent` allocator and tracks exact counters (`alloc_count`, `free_count`, `realloc_count`, `live_bytes`, `peak_bytes`, `total_bytes`) alongside `has_leaks()`, `leaked_count()`, and `leaked_bytes()`.
 
 **Listing 24.2: Fixed Buffer, Pool, and Leak Tracking (`code/ch24/02_fixed_pool_tracking.tnc`)**
 

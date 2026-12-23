@@ -11,7 +11,7 @@ short_label = "35. The Tinoc Roadmap (p1, p2, p3 and DDPP)"
 {% raw %}
 # Chapter 35: The Tinoc Roadmap (`p1`, `p2`, `p3`, and DDPP)
 
-You have made it to the final chapter of **The Tinoc Programming Book**! Everything you learned in Chapters 1–34 targets **`beta-v1.0-p1`** (`-> v1.0-p1`), which is **Phase 1** of Tinoc's long-term design.
+Everything you learned in Chapters 1–34—plus the networking, JSON, crypto, concurrency, logging, build-script, and cross-compilation chapters in Part VIII ([Chapters 36–43](/chapters/36-encodings-and-crypto/))—targets **`beta-v1.0-p1`** (`-> v1.0-p1`), which is **Phase 1** of Tinoc's long-term design.
 
 Understanding all three phases helps you write clean, forward-compatible Tinoc code today and know what is coming next.
 
@@ -19,8 +19,8 @@ Understanding all three phases helps you write clean, forward-compatible Tinoc c
 
 | Phase | Version Line | Compiler Implementation | Core Focus |
 | :--- | :--- | :--- | :--- |
-| **Phase 1 (`p1`)** | `beta-v1.0-p1` -> `v1.0-p1` | Written in C (zero external deps, C11/C23 output + builtin `libtcc`) | **PP (Procedural Programming):** explicit memory, structs + procedures, generics, comptime, allocators, C interop, unified CLI (`build`, `run`, `test`, `fmt`, `lsp`, `pkg`) |
-| **Phase 2 (`p2`)** | `v2.0-p2` | **Self-hosted** (compiler rewritten in Tinoc itself) | Bootstrap independence, faster compiler internals using Tinoc's own `Arena`/`StrPool`/`Vec`, and an **expanded standard library** (networking, JSON/serialization, concurrency primitives, richer OS/process tools) |
+| **Phase 1 (`p1`)** | `beta-v1.0-p1` -> `v1.0-p1` | Written in C (zero external deps, C11/C23 output + builtin `libtcc`) | **PP (Procedural Programming):** explicit memory, generics, comptime, allocators, C interop, `std.net`/`std.http`/`std.json`/`std.crypto`/`std.encoding`/`std.sync`/`std.log`, `build.tnc`, workspaces, SHA-256 `tinoc.lock`, and `tinoc target` cross-compilation |
+| **Phase 2 (`p2`)** | `v2.0-p2` | **Self-hosted** (compiler rewritten in Tinoc itself) | Bootstrap independence, faster compiler internals using Tinoc's own `Arena`/`StrPool`/`Vec`, native TLS/async I/O, and deeper optimizer passes |
 | **Phase 3 (`p3`)** | `v3.0-p3` | Self-hosted Tinoc compiler | **DDPP (Data-Driven Procedural Programming):** first-class data-oriented layout tools (such as built-in Struct-of-Arrays / SoA tables, batch pipelines, and cache-friendly transformations) built directly into the language |
 
 ### Phase 1 (`p1`): Solid Procedural Foundations (Today)
@@ -154,12 +154,12 @@ Both layouts timed cleanly: aos_ok=true soa_ok=true | arena=294912 bytes
 
 You now know the entire Tinoc `beta-v1.0-p1` language, standard library, allocator model, tooling, and C interop! Keep these four quick-reference appendices bookmarked as you build your own projects:
 
-- **[Appendix A: Complete Language Reference](/chapters/appendix-a-language-reference/)** — all 28 keywords, operators, 33 `@` builtins, and 6 `#` directives.
+- **[Appendix A: Complete Language Reference](/chapters/appendix-a-language-reference/)** — all 28 keywords, operators, 39 `@` builtins, and 6 `#` directives.
 - **[Appendix B: Standard Library Reference](/chapters/appendix-b-stdlib-reference/)** — every `std` module, collection, allocator, and error enum.
 - **[Appendix C: CLI, `tinoc.tncc`, and Build Reference](/chapters/appendix-c-cli-and-tncc-reference/)** — every command, flag, backend rule, and manifest field.
 - **[Appendix D: Coming from C, C++, Go, or Rust](/chapters/appendix-d-coming-from-other-languages/)** — side-by-side translation table and top gotchas.
 
-If you find a compiler bug, want to suggest a `p2`/`p3` feature, or want to contribute to the standard library, visit the official repository at `https://github.com/tinoc-lang/tinoc.git`.
+If you find a compiler bug, want to suggest a `p2`/`p3` feature, or want to contribute to the standard library, visit the official repository at `https://github.com/tinoc-lang/tinoc_compiler.git`.
 
 ## Exercises
 

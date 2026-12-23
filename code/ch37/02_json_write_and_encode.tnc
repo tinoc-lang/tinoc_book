@@ -1,0 +1,67 @@
+import std {
+    io;
+    mem;
+    option : Option;
+    collections.string : String;
+    json : JsonWriter, JsonValue, encode, encode_into, parse;
+}
+
+enum Status {
+    Open,
+    Done,
+}
+
+struct Task {
+    pub id: i64;
+    pub title: str;
+    pub status: Status;
+    pub retries: Option(i32);
+}
+
+proc main(): i32 {
+    // 1. Stream JSON directly with JsonWriter
+    mut w: JsonWriter = JsonWriter.init();
+    defer w.deinit();
+
+    w.begin_object();
+    w.field_str("service", "worker");
+    w.field_i64("port", 8080);
+    w.field_bool("active", true);
+    w.field_null("error");
+    w.key("owners");
+    w.begin_array();
+    w.val_str("Prathmesh");
+    w.val_str("Yash");
+    w.end_array();
+    w.end_object();
+
+    io.printlnf("writer={}", w.as_str());
+
+    // 2. Encode structs and enums using compile-time reflection
+    let task: Task = .{
+        .id = 42,
+        .title = "write \"ch37\"",
+        .status = Status.Done,
+        .retries = Option(i32).none(),
+    };
+    mut encoded: String = encode(task);
+    defer encoded.deinit();
+    io.printlnf("encode={}", encoded.as_str());
+
+    // 3. Encode a slice into an existing String buffer
+    let nums: [3]i32 = [10, 20, 30];
+    mut buf: String = String.from_str("nums=");
+    defer buf.deinit();
+    encode_into(&mut buf, nums[0..3]);
+    io.println(buf.as_str());
+
+    // 4. Re-parse encoded JSON to check it
+    mut arena: mem.Arena = mem.Arena.create(mem.kb(4));
+    defer arena.destroy();
+    let parsed: JsonValue = parse(&mut arena, encoded.as_str()) catch -> e {
+        io.printlnf("re-parse error: {}", @error_name(e));
+        return 1;
+    };
+    io.printlnf("reparsed id={} status={}", parsed.get_i64("id").unwrap(), parsed.get_str("status").unwrap());
+    return 0;
+}

@@ -15,14 +15,14 @@ Tinoc's standard library puts these tools into five modules: `std.fs`, `std.os`,
 
 - **One-shot helpers**: `fs.write_file(path, text)`, `fs.write_bytes(path, data: []u8)`, `fs.append_file(path, text)`, `fs.read_file(&mut arena, path): FsErr!str`, `fs.read_to_string(path): FsErr!String` (heap `String`, no arena needed), `fs.read_bytes(path): FsErr!Vec(u8)`, `fs.copy_file(src, dst)`.
 - **Metadata and paths**: `fs.exists(path)`, `fs.is_file(path)`, `fs.is_dir(path)`, `fs.file_size(path)`, `fs.remove(path)`, `fs.rename(old, new)`, `fs.mkdir(path)`, `fs.rmdir(path)`.
-- **Streaming handle (`fs.File`)**: `File.open_read(path)`, `File.create(path)`, `File.open_append(path)` with Receiver Procedures `.read(buf)`, `.write(data: []u8)`, `.write_str(s)`, `.flush()`, `.size()`, `.is_open()`, and `.close()` (note `.close()` returns `void`).
+- **Streaming handle (`fs.File`)**: `File.open_read(path)`, `File.create(path)`, `File.open_append(path)` with Receiver Procedures `.read(buf)`, `.write(data: []u8)`, `.write_str(s)`, `.flush()`, `.size()`, `.is_open()`, `.close()` (returns `void`), and `.try_close(): FsErr!void`. For buffered line reading on file descriptors, see `io.read_line()` and `io.BufReader` in `std.io`.
 - **Error variants (`fs.FsErr`)**: `OpenFailed`, `ReadFailed`, `WriteFailed`, `SeekFailed`, `RemoveFailed`, `RenameFailed`, `MkdirFailed`, `RmdirFailed`, `StatFailed`, `Closed`.
 
 `std.os` covers process, environment, and subprocess interaction:
 
-- **Environment**: `os.env(name): Option(str)`, `os.env_or(name, fallback)`, `os.has_env(name)`, `os.set_env(name, val)`, `os.unset_env(name)`.
+- **Environment**: `os.env(name): Option(str)`, `os.env_alloc(name): Option(String)`, `os.env_or(name, fallback)`, `os.has_env(name)`, `os.set_env(name, val)`, `os.unset_env(name)`.
 - **Process and directories**: `os.pid()`, `os.cwd(): OsErr!String`, `os.chdir(path)`, `os.temp_dir()` (checks `$TMPDIR` first, falling back to `"/tmp"`, so it works on Linux, macOS, and Termux), `os.exit(code)`, `os.abort()`, `os.args(argc, argv)`.
-- **Subprocesses**: `os.run(cmd): i32` and `os.run_capture(cmd): OsErr!CmdResult` (where `CmdResult` has `exit_code: i32`, `stdout: String`, `.ok()`, and `.deinit()`).
+- **Subprocesses**: `os.run(cmd): i32`, `os.run_capture(cmd): OsErr!CmdResult` (where `CmdResult` has `exit_code: i32`, `stdout: String`, `.ok()`, and `.deinit()`), `os.exec_argv(argv)`, and `os.spawn(argv)` for running commands without a shell.
 - **Error variants (`os.OsErr`)**: `EnvFailed`, `GetCwdFailed`, `ChdirFailed`, `SpawnFailed`.
 
 **Listing 28.1: Arena-backed file I/O with portable `os.temp_dir()` (`code/ch28/01_files_and_os.tnc`)**

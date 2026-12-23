@@ -1,0 +1,60 @@
+import std {
+    io;
+    sync;
+}
+
+mut g_setup_runs: i64 = 0;
+
+proc run_setup(): void {
+    g_setup_runs = g_setup_runs + 1;
+}
+
+proc main(): i32 {
+    // 1. AtomicI64 counter operations
+    mut count = sync.AtomicI64.init(10) catch -> e {
+        io.printlnf("AtomicI64 error: {}", @error_name(e));
+        return 1;
+    };
+    defer count.deinit();
+
+    let prev_add = count.fetch_add(5);
+    let prev_sub = count.fetch_sub(3);
+    let swapped_ok = count.compare_exchange(12, 100);
+    io.printlnf("prev_add={} prev_sub={} cas_ok={} value={}", prev_add, prev_sub, swapped_ok, count.load());
+
+    // 2. AtomicBool flag operations
+    mut ready = sync.AtomicBool.init(false) catch -> e {
+        io.printlnf("AtomicBool error: {}", @error_name(e));
+        return 1;
+    };
+    defer ready.deinit();
+
+    let became_true = ready.compare_exchange(false, true);
+    let old_flag = ready.swap(false);
+    io.printlnf("became_true={} old_flag={} now={}", became_true, old_flag, ready.load());
+
+    // 3. Mutex lock / try_lock / unlock
+    mut mu = sync.Mutex.init() catch -> e {
+        io.printlnf("Mutex error: {}", @error_name(e));
+        return 1;
+    };
+    defer mu.deinit();
+
+    let got = mu.try_lock();
+    if got {
+        io.printlnf("try_lock acquired={}", got);
+        mu.unlock();
+    }
+
+    // 4. Once runs a setup proc at most one time
+    mut once = sync.Once.init() catch -> e {
+        io.printlnf("Once error: {}", @error_name(e));
+        return 1;
+    };
+    defer once.deinit();
+
+    once.call(run_setup);
+    once.call(run_setup);
+    io.printlnf("once done={} setup_runs={}", once.is_done(), g_setup_runs);
+    return 0;
+}

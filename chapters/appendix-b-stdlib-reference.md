@@ -28,6 +28,13 @@ Every module below ships in `std/` with Tinoc **`beta-v1.0-p1`** (`std.STD_VERSI
 | `std.rand` | Deterministic PRNG | `Rng` (`Rng.seed(u64)`, `next_u64`, `next_u32`, `next_bool`, `next_f64`, `range_u64`, `range_i64`, `fill_bytes`, `shuffle`) |
 | `std.term` | ANSI colors, styles & TTY detection | `RESET`, `BOLD`, `DIM`, `ITALIC`, `UNDERLINE`, `RED`..`WHITE`, `BRIGHT_*`, `BG_*`, `is_tty(fd)`, `term_size()` |
 | `std.testing` | Unit test assertions for `#test` | `expect`, `expect_true`, `expect_false`, `expect_eq`, `expect_ne`, `expect_lt`/`le`/`gt`/`ge`, `expect_approx`, `expect_str_eq`/`ne`/`contains`/`starts_with`/`ends_with`, `expect_slice_eq`, `expect_null`/`not_null`, `expect_some`, `expect_none` |
+| `std.encoding` | Hex, Base64, and URL percent/query encoding | `hex` (`encode*`, `decode*`, `is_valid`), `base64` (`encode*`, `decode*`, URL-safe/nopad), `url` (`encode_component`, `decode`, `encode_query`, `decode_query`) |
+| `std.crypto` | Hashing, HMAC-SHA256, and OS randomness | `sha256` (`Sha256`, `hash*`), `sha1` (`Sha1`, `hash*`), `hmac` (`HmacSha256`, `sha256*`, `verify_sha256`), `random` (`fill_bytes`, `random_u32`/`u64`/`hex`, `ct_eq*`) |
+| `std.json` | Arena-backed JSON parser, writer, and encoder | `JsonValue`, `JsonKind`, `parse`, `parse_with_depth`, `stringify`, `stringify_pretty`, `JsonWriter`, reflection `encode` / `encode_into` |
+| `std.net` | IPv4 addresses, DNS, TCP, and UDP sockets | `Ipv4Addr`, `SocketAddrV4`, `resolve_ipv4`, `TcpListener`, `TcpStream`, `TcpAccept`, `UdpSocket`, `UdpRecv`, `htons`/`ntohs`/`htonl`/`ntohl` |
+| `std.http` | HTTP/1.1 URLs, headers, messages, and client | `Url`, `Headers`, `Method`, `Request`, `Response`, `MultipartBuilder`, `parse_request`, `parse_response`, `decode_chunked`, `Client`, `get`, `post_json` |
+| `std.sync` | POSIX threads, locks, and atomics | `Mutex`, `CondVar`, `Once`, `WaitGroup`, `Thread`, `AtomicI64`, `AtomicBool` (auto-links `-lpthread`) |
+| `std.log` | Level-filtered structured logging | `Level`, `Logger` (`stderr_logger`, `stdout_logger`, `fd_logger`, `with_*`, `format_entry`), global `set_*`, `trace`/`debug`/`info`/`warn`/`err` and `*f` variants |
 
 ## `std.collections` Quick Matrix
 
@@ -41,7 +48,7 @@ Every module below ships in `std/` with Tinoc **`beta-v1.0-p1`** (`std.STD_VERSI
 | `BitSet` | `init()`, `with_bits(n)` | Uses heap | `defer b.deinit();` |
 | `StrPool` | `init()`, `with_arena_bytes(n)` | Internal arena | `defer p.deinit();` |
 
-## Standard Library Error Enums (7)
+## Standard Library Error Enums (15)
 
 Every fallible `std` procedure returns one of these seven `error` enums:
 
@@ -54,3 +61,11 @@ Every fallible `std` procedure returns one of these seven `error` enums:
 | `OsErr` | `std.os` | `EnvFailed`, `GetCwdFailed`, `ChdirFailed`, `SpawnFailed` |
 | `ParseErr` | `std.string` | `Empty`, `InvalidDigit`, `Overflow` |
 | `Utf8Err` | `std.utf8` | `Empty`, `InvalidByte`, `Truncated`, `Overlong`, `InvalidCodepoint`, `BufferTooSmall` |
+| `Base64Err` | `std.encoding.base64` | `InvalidLength`, `InvalidChar`, `InvalidPadding`, `BufferTooSmall` |
+| `HexErr` | `std.encoding.hex` | `OddLength`, `InvalidChar`, `BufferTooSmall` |
+| `UrlEncErr` | `std.encoding.url` | `InvalidEscape`, `BufferTooSmall` |
+| `CryptoErr` | `std.crypto.random` | `EntropyUnavailable` |
+| `JsonErr` | `std.json` | `UnexpectedEof`, `UnexpectedToken`, `InvalidEscape`, `InvalidUnicode`, `InvalidNumber`, `MaxDepthExceeded`, `TrailingTokens`, `OutOfMemory` |
+| `NetErr` | `std.net` | `InvalidAddr`, `SocketFailed`, `BindFailed`, `ListenFailed`, `AcceptFailed`, `ConnectFailed`, `ReadFailed`, `WriteFailed`, `Closed`, `Timeout`, `ResolveFailed`, `SetOptFailed` |
+| `HttpErr` | `std.http` | `InvalidUrl`, `InvalidMethod`, `InvalidStatus`, `InvalidHeader`, `InvalidRequest`, `InvalidResponse`, `InvalidChunk`, `UnsupportedScheme`, `BodyTooLarge`, `ConnectionFailed`, `IoFailed` |
+| `SyncErr` | `std.sync` | `InitFailed`, `LockFailed`, `Busy`, `Timeout`, `SpawnFailed`, `JoinFailed`, `OutOfMemory` |

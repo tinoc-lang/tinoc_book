@@ -99,7 +99,7 @@ Notice `@cast($T, 0)` inside `sum_array`: because `0` is an `i32` literal, casti
 <div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Note</span></div>
 <div class="callout-body">
 
-**Explicit Type Parameters (No Turbofish Needed):** When a generic procedure cannot infer `$T` from its value arguments (for example, `alloc.alloc_one(Player)` in [Chapter 23](/chapters/23-stack-heap-and-allocators/)), Tinoc simply puts a bare `$T` right in the parameter list (`proc alloc_one($T): *mut $T`), so callers pass the type name like a normal argument!
+**Explicit Type Parameters (No Turbofish Needed):** Sometimes a generic procedure cannot infer `$T` from its value arguments, like `alloc.alloc_one(Player)` in [Chapter 23](/chapters/23-stack-heap-and-allocators/). Tinoc puts a bare `$T` right in the parameter list (`proc alloc_one($T): *mut $T`). That way, callers pass the type name like a normal argument.
 
 </div>
 </aside>

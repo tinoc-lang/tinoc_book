@@ -1,0 +1,82 @@
+import std {
+    io;
+    collections.string : String;
+    collections.vec : Vec;
+    mem;
+    encoding : hex, base64, url, HexErr, Base64Err, UrlEncErr;
+}
+
+proc check_invalid_inputs(): void {
+    let bad_hex: HexErr!Vec(u8) = hex.decode_to_vec("abc");
+    let _ = bad_hex catch -> e {
+        io.printlnf("hex bad odd err={}", @error_name(e));
+        let bad_b64: Base64Err!Vec(u8) = base64.decode_to_vec("a");
+        let _ = bad_b64 catch -> be {
+            io.printlnf("base64 bad err={}", @error_name(be));
+            let bad_url: UrlEncErr!String = url.decode("%ZZ");
+            let _ = bad_url catch -> ue {
+                io.printlnf("url bad err={}", @error_name(ue));
+                return;
+            };
+            return;
+        };
+        return;
+    };
+}
+
+proc main(): i32 {
+    mut arena: mem.Arena = mem.Arena.create(mem.kb(4));
+    defer arena.destroy();
+
+    // 1. Hex encoding and decoding
+    let raw: [4]u8 = [0xCA, 0xFE, 0xBA, 0xBE];
+    let hex_arena: str = hex.encode_arena(&mut arena, raw[0..4]);
+    mut hex_upper: String = hex.encode_upper_to_string(raw[0..4]);
+    defer hex_upper.deinit();
+
+    mut decoded_hex: Vec(u8) = hex.decode_to_vec(hex_arena) catch -> e {
+        io.printlnf("hex decode error: {}", @error_name(e));
+        return 1;
+    };
+    defer decoded_hex.deinit();
+
+    io.printlnf("hex lower={} upper={} valid={} len={}", hex_arena, hex_upper.as_str(), hex.is_valid(hex_arena), decoded_hex.len());
+
+    // 2. Base64 standard and URL-safe unpadded
+    let msg: str = "tinoc!";
+    mut b64_std: String = base64.encode_to_string(msg.ptr[0..msg.len]);
+    defer b64_std.deinit();
+    mut b64_url: String = base64.encode_url_nopad_to_string(msg.ptr[0..msg.len]);
+    defer b64_url.deinit();
+
+    mut back_b64: Vec(u8) = base64.decode_url_to_vec(b64_url.as_str()) catch -> e {
+        io.printlnf("base64 decode error: {}", @error_name(e));
+        return 1;
+    };
+    defer back_b64.deinit();
+    io.printlnf("base64 std={} url_nopad={} roundtrip={}", b64_std.as_str(), b64_url.as_str(), @cast(str, back_b64.as_slice()));
+
+    // 3. URL component and query encoding
+    mut comp: String = url.encode_component("hello world/a?b=1");
+    defer comp.deinit();
+    mut comp_dec: String = url.decode(comp.as_str()) catch -> e {
+        io.printlnf("url decode error: {}", @error_name(e));
+        return 1;
+    };
+    defer comp_dec.deinit();
+
+    mut q: String = url.encode_query("a b+c");
+    defer q.deinit();
+    mut q_dec: String = url.decode_query(q.as_str()) catch -> e {
+        io.printlnf("url query error: {}", @error_name(e));
+        return 1;
+    };
+    defer q_dec.deinit();
+
+    io.printlnf("url comp={} dec={}", comp.as_str(), comp_dec.as_str());
+    io.printlnf("url query={} dec={}", q.as_str(), q_dec.as_str());
+
+    // 4. Invalid inputs return typed errors
+    check_invalid_inputs();
+    return 0;
+}

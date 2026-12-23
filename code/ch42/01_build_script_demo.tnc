@@ -1,0 +1,21 @@
+import std {
+    io;
+    os;
+}
+
+// Example of a build.tnc script that prints tinoc:* directives to stdout.
+// When placed at the project root as `build.tnc`, `tinoc build` runs it
+// automatically before compiling your package.
+proc main(): i32 {
+    let profile = os.env("TINOC_PROFILE").unwrap_or("debug");
+    let target_os = os.env("TINOC_TARGET_OS").unwrap_or(@target_os());
+    let target_arch = os.env("TINOC_TARGET_ARCH").unwrap_or(@target_arch());
+
+    io.printlnf("tinoc:c-flag=-DAPP_PROFILE=\"{}\"", profile);
+    io.printlnf("tinoc:warning=configuring build for {}/{} ({})", target_os, target_arch, profile);
+
+    if @build_profile() == "release" {
+        io.println("tinoc:feature=fast_path");
+    }
+    return 0;
+}

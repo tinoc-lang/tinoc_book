@@ -1,0 +1,26 @@
+import std {
+    io;
+    log;
+}
+
+proc main(): i32 {
+    // Route the global logger to stdout without color so output is easy to read
+    log.set_fd(io.STDOUT_FD);
+    log.set_color(false);
+    log.set_level(log.Level.Info);
+
+    log.trace("hidden trace");
+    log.debug("hidden debug");
+    log.info("service started");
+    log.warnf("queue depth is {} (limit {})", 85, 100);
+    log.errf("retry failed after {} attempts", 3);
+
+    // Parse a level from config or environment text
+    let parsed = log.Level.from_str("  DBG  ");
+    if parsed.is_some() {
+        let lvl = parsed.unwrap();
+        log.set_level(lvl);
+        log.debugf("level switched to {} ({})", lvl.to_str(), lvl.short_str());
+    }
+    return 0;
+}

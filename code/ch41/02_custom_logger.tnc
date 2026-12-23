@@ -1,0 +1,27 @@
+import std {
+    io;
+    log;
+    collections.string : String;
+}
+
+proc main(): i32 {
+    // Build component-specific loggers using immutable builder chains
+    let base = log.Logger.stdout_logger().with_color(false).with_level(log.Level.Debug);
+    let http_log = base.with_prefix("http");
+    let db_log = base.with_prefix("db").with_level(log.Level.Warn);
+
+    http_log.debugf("GET /health -> {}", 200);
+    http_log.info("request handled");
+
+    // db_log filters out debug and info because its minimum level is Warn
+    db_log.info("hidden db info");
+    db_log.warnf("slow query took {} ms", 420);
+
+    // Format a log entry directly into a String buffer (useful in unit tests)
+    mut buf = String.init();
+    defer buf.deinit();
+    http_log.format_entry(&mut buf, log.Level.Error, "upstream timeout");
+    io.print("buffered=");
+    io.print(buf.as_str());
+    return 0;
+}

@@ -1,0 +1,58 @@
+import std {
+    io;
+    http;
+    collections;
+}
+
+proc main(): i32 {
+    // 1. Parse a URL without allocating memory
+    let u = http.Url.parse("http://api.example.com:8080/items?page=2#top") catch -> e {
+        io.printlnf("URL error: {}", @error_name(e));
+        return 1;
+    };
+    mut target = u.request_target();
+    defer target.deinit();
+
+    io.printlnf("scheme={} host={} port={}", u.scheme, u.host, u.effective_port());
+    io.printlnf("target={} fragment={}", target.as_str(), u.fragment);
+
+    // 2. Build headers with case-insensitive lookup
+    mut hdrs = http.Headers.init();
+    defer hdrs.deinit();
+    hdrs.set("Content-Type", "application/json");
+    hdrs.add("X-Tag", "one");
+    hdrs.add("X-Tag", "two");
+    hdrs.parse_header_line("Accept:   application/json  ") catch -> e {
+        io.printlnf("Header error: {}", @error_name(e));
+        return 1;
+    };
+    io.printlnf("content-type={} headers={}", hdrs.get("content-type").unwrap_or(""), hdrs.len());
+
+    // 3. Build and format an HTTP/1.1 request
+    mut req = http.Request.init(http.Method.Post, target.as_str());
+    defer req.deinit();
+    req.set_header("Content-Type", "application/json");
+    req.set_body_str("{\"name\":\"tinoc\"}");
+
+    mut wire = req.format_http1("api.example.com:8080");
+    defer wire.deinit();
+    io.printlnf("wire bytes={}", wire.len());
+
+    // 4. Parse the wire bytes back into a Request
+    mut parsed = http.parse_request(wire.as_bytes()) catch -> e {
+        io.printlnf("Parse request error: {}", @error_name(e));
+        return 1;
+    };
+    defer parsed.deinit();
+    io.printlnf("parsed method={} target={} body_len={}", parsed.method.to_str(), parsed.target.as_str(), parsed.body.len());
+
+    // 5. Decode a chunked HTTP/1.1 body
+    let chunked: str = "5\r\nhello\r\n6\r\n world\r\n0\r\n\r\n";
+    mut decoded = http.decode_chunked(chunked.ptr[0..chunked.len]) catch -> e {
+        io.printlnf("Chunk error: {}", @error_name(e));
+        return 1;
+    };
+    defer decoded.deinit();
+    io.printlnf("decoded={}", @cast(str, decoded.as_slice()));
+    return 0;
+}

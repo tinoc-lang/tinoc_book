@@ -4,7 +4,7 @@ description = "Side-by-side syntax translation table and the top 10 gotchas when
 weight = 104
 
 [extra]
-part = 8
+part = 9
 part_label = "Appendices · Complete Tinoc Reference"
 short_label = "Appendix D: Coming from C, C++, Go, or Rust"
 +++
@@ -32,6 +32,11 @@ Already comfortable in C, C++, Go, or Rust? This cheat sheet maps familiar conce
 | Generics | `template<typename T>` | `func f[T any](x T)` | `fn f<T>(x: T)` | `proc f(x: $T)` / `struct Box($T)` |
 | Explicit cast | `static_cast<T>(x)` | `T(x)` | `x as T` | `@cast(T, x)` / `@bit_cast(T, x)` |
 | Unit test | external framework | `func TestX(*testing.T)` | `#[test] fn x()` | `#test "name" proc x(): void` |
+| Build script | `CMakeLists.txt` / `Makefile` | `go generate` | `build.rs` | `build.tnc` (JIT via `libtcc`, `tinoc:*` directives) |
+| Cross-target sysroots | external cross-toolchain | `GOOS`/`GOARCH` | `rustup target add` | `tinoc target add <triple>` (5 built-in musl/WASI sysroots) |
+| Target & feature checks | `#ifdef` macros | build tags | `cfg!(...)` | `@target_os()`, `@target_arch()`, `@has_feature(...)`, `@build_profile()` |
+| Lockfile | N/A | `go.sum` | `Cargo.lock` | `tinoc.lock` (pinned commit + `sha256` checksum) |
+| Networking, JSON, crypto, sync, log | external C libs | `net/http`, `encoding/json`, `crypto`, `sync`, `log` | crates (`reqwest`, `serde`, `ring`, `log`) | built-in `std.net`, `std.http`, `std.json`, `std.crypto`, `std.encoding`, `std.sync`, `std.log` |
 
 ## Top 10 Gotchas to Watch Out For
 

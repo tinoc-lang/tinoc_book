@@ -92,9 +92,24 @@
 #include "generated/35-tinoc-roadmap.typ"
 
 #part-page(
+  "VIII",
+  "Networking, Data Formats, Concurrency, and Advanced Tooling",
+  "std.encoding and std.crypto, std.json, std.net (TCP/UDP), std.http, std.sync, std.log, build.tnc and workspaces, and cross-compilation sysroots.",
+)
+
+#include "generated/36-encodings-and-crypto.typ"
+#include "generated/37-working-with-json.typ"
+#include "generated/38-networking-tcp-and-udp.typ"
+#include "generated/39-http-clients-and-messages.typ"
+#include "generated/40-concurrency-and-atomics.typ"
+#include "generated/41-structured-logging.typ"
+#include "generated/42-build-scripts-caching-and-workspaces.typ"
+#include "generated/43-cross-compilation-and-sysroots.typ"
+
+#part-page(
   "Appendices",
   "Complete Tinoc Reference",
-  "Language reference (keywords, operators, 33 @ builtins, 6 # tags), Standard Library index, CLI & tinoc.tncc reference, and C/C++/Go/Rust migration guide.",
+  "Language reference (keywords, operators, 39 @ builtins, 6 # tags), Standard Library index, CLI & tinoc.tncc reference, and C/C++/Go/Rust migration guide.",
 )
 
 #include "generated/appendix-a-language-reference.typ"

@@ -362,6 +362,14 @@ error[TYPE]: opaque struct 'FILE' cannot be used in a struct literal
 Whenever you wrap a C library in Tinoc, put all raw `extern` declarations inside a private or dedicated `ffi.tnc` module and expose a safe Tinoc API (using `str`, slices, `Option`, error unions, and `defer`) on top. We will use this exact architecture when building full projects in Part VII (starting with [Chapter 31](./31-project-cli-task-manager.md)).
 :::
 
+## Integrating C Sources, `pkg-config`, and Cross-Targets
+
+For larger projects that mix Tinoc and C files, you do not have to pass every C flag manually on the command line:
+
+- In `tinoc.tncc`, set `build.c_sources`, `build.c_includes`, and `build.pkg_config` so `tinoc build` compiles your C files and queries `pkg-config` automatically.
+- Use `target.<triple>` overrides for platform-specific libraries or flags, or add a `build.tnc` script (see [Chapter 42](./42-build-scripts-caching-and-workspaces.md) and [Chapter 43](./43-cross-compilation-and-sysroots.md)).
+- When you declare system headers with `extern <...>`, Tinoc wraps them in `#if defined(__has_include)` guards in the emitted C code so cross-compilation to minimal targets like `wasm32-wasi` stays portable.
+
 ## Exercises
 
 :::try-it

@@ -7,7 +7,7 @@ Every code example in this book is a real `.tnc` file under `code/`, compiled an
 - **Web Book:** https://tinoc-book.vercel.app
 - **Latest PDF:** https://github.com/tinoc-lang/tinoc_book/releases/download/latest-pdf/tinoc-book.pdf
 
-## Book Progress (7 Parts, 35 Chapters + 4 Appendices)
+## Book Progress (8 Parts, 43 Chapters + 4 Appendices)
 
 - **Part I: Getting Started and First Programs (Chapters 1–5)** — Complete
 - **Part II: Control Flow and Procedures (Chapters 6–10)** — Complete
@@ -20,7 +20,7 @@ Every code example in this book is a real `.tnc` file under `code/`, compiled an
 
 ## Repo Layout
 
-- `chapters/` — Source Markdown files for all 35 chapters + 4 appendices.
+- `chapters/` — Source Markdown files for all 43 chapters + 4 appendices.
 - `code/` — Real, runnable `.tnc` files for every listing in the book.
 - `grammars/` — Syntax highlighting grammars for Tinoc (`tinoc.tmLanguage.json` for web/VS Code and `tinoc.sublime-syntax` for Typst PDF).
 - `site/` — Ultra-lightweight Zola web book (zero `node_modules`, Source Serif 4 + Space Grotesk + Cascadia Code matching the PDF, built-in search & Tinoc syntax highlighting).

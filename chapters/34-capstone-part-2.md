@@ -114,6 +114,98 @@ tinoc[RUN]: code/ch34/01_capstone_tests.tnc
 Capstone verification passed: 2 notes indexed, peak=1474 bytes, leaks=0
 ```
 
+## Adding the `tncnotes` CLI Entry Point
+
+Now that the index engine is verified with zero leaks, we can wire up a standalone CLI entry point that parses command-line arguments with `os.args` and runs `list`, `tag`, or `find` against `NoteIndex`.
+
+**Listing 34.2: Capstone `tncnotes` CLI entry point (`code/ch34/02_capstone_cli.tnc`)**
+
+```tinoc
+import std {
+    io;
+    mem;
+    os;
+}
+import std.collections : Vec;
+import std.string as str_util;
+import ..ch33.mod_index : NoteIndex;
+
+proc print_usage(): void {
+    io.println("Usage: tncnotes <list | tag <name> | find <text>>");
+}
+
+proc main(argc: c_int, argv: [*]c_str): c_int {
+    mut tracker = mem.TrackingAllocator.init(mem.heap_allocator());
+    let ta: mem.Allocator = tracker.allocator();
+
+    mut idx = NoteIndex.init_in(ta);
+    defer idx.deinit();
+
+    // Seed sample notes so the CLI runs standalone out of the box
+    idx.add_note("Prathmesh", "compiler", "C11 and C23 codegen");
+    idx.add_note("Yash", "perf", "Zero-copy str slicing");
+    idx.add_note("Avi", "compiler", "Book site build pipeline");
+
+    mut cli_args = os.args(@cast(i32, argc), @cast([*][*]u8, argv));
+    defer cli_args.deinit();
+
+    mut cmd: str = "list";
+    mut query: str = "";
+    if cli_args.len() >= 2 {
+        cmd = cli_args.at(1);
+    }
+    if cli_args.len() >= 3 {
+        query = cli_args.at(2);
+    }
+
+    if str_util.eq(cmd, "list") {
+        io.printlnf("tncnotes: {} notes", idx.count());
+        let notes = idx.notes.as_slice();
+        mut i: usize = 0;
+        while i < notes.len {
+            let n = notes[i];
+            io.printlnf("  #{} [{}] {}: {}", n.id, n.tag.as_str(), n.author.as_str(), n.body.as_str());
+            i = i + 1;
+        }
+    } else if str_util.eq(cmd, "tag") {
+        mut hits = Vec(u32).init_in(ta);
+        defer hits.deinit();
+        let count = idx.search_tag(query, &mut hits);
+        io.printlnf("tag '{}' -> {} match(es)", query, count);
+        mut i: usize = 0;
+        while i < hits.len() {
+            let found = idx.find_by_id(hits.at(i)).unwrap();
+            io.printlnf("  #{} {}: {}", found.id, found.author.as_str(), found.body.as_str());
+            i = i + 1;
+        }
+    } else if str_util.eq(cmd, "find") {
+        mut hits = Vec(u32).init_in(ta);
+        defer hits.deinit();
+        let count = idx.search_text(query, &mut hits);
+        io.printlnf("find '{}' -> {} match(es)", query, count);
+    } else {
+        print_usage();
+        return 1;
+    }
+
+    return 0;
+}
+```
+
+Exact terminal output (`tinoc run code/ch34/02_capstone_cli.tnc`):
+
+```text
+tinoc[RUN]: code/ch34/02_capstone_cli.tnc
+  ╭─[ debug · builtin ]
+  ├─ front   55.14 ms  lex · parse · sema · codegen
+  ├─ cc       8.21 ms  <jit>
+  ╰─ ok      63.35 ms
+tncnotes: 3 notes
+  #1 [compiler] Prathmesh: C11 and C23 codegen
+  #2 [perf] Yash: Zero-copy str slicing
+  #3 [compiler] Avi: Book site build pipeline
+```
+
 ## The Pre-Release Shipping Checklist
 
 Before tagging a release or pushing to CI, run this exact five-command pipeline:
@@ -165,5 +257,5 @@ Want to ship your Tinoc tool to a machine that does not even have `tinoc` instal
 **Challenge**
 
 12. Write a `#test` for `mod_store.tnc` from [Chapter 31](./31-project-cli-task-manager.md) that tests `TaskErr.InvalidFormat` on a deliberately corrupted file and confirms `errdefer` leaves zero leaks.
-13. Create a GitHub Actions workflow `.github/workflows/ci.yml` that builds `tinoc` from `https://github.com/tinoc-lang/tinoc.git`, runs `tinoc test --all`, and uploads the `--release` binary artifact.
+13. Create a GitHub Actions workflow `.github/workflows/ci.yml` that builds `tinoc` from `https://github.com/tinoc-lang/tinoc_compiler.git`, runs `tinoc test --all`, and uploads the `--release` binary artifact.
 :::

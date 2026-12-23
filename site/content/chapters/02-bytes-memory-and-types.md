@@ -50,7 +50,7 @@ Tinoc uses **fixed-width** number types, so an `i32` is *always* 32 bits (4 byte
 | `f32` | 4 bytes | Single-precision decimal number (IEEE 754) |
 | `f64` | 8 bytes | Double-precision decimal number (default choice for decimals) |
 | `bool` | 1 byte | `true` or `false` |
-| `char` | 1 byte | A single ASCII/byte character (`'A'`, `'\n'`) |
+| `char` | 1 byte | An unsigned ASCII/byte character (`0` to `255`, like `'A'` or `'\n'`); comparing it directly with signed `i32` or `c_int` is a compile error — cast explicitly with `@cast` |
 | `str` | 2 × `usize` | Immutable UTF-8 text view (`ptr` + `len`) — see [Chapter 13](/chapters/13-strings-bytes-and-utf8/) |
 | `void` | 0 bytes | Means "no value" (used for procedures that return nothing) |
 

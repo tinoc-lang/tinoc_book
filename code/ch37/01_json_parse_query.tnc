@@ -1,0 +1,50 @@
+import std {
+    io;
+    mem;
+    collections.string : String;
+    json : JsonValue, JsonKind, JsonErr, parse, parse_with_depth, stringify, stringify_pretty;
+}
+
+proc check_depth_limit(arena: &mut mem.Arena): void {
+    let deep: str = "[[[[1]]]]";
+    let deep_res: JsonErr!JsonValue = parse_with_depth(arena, deep, 2);
+    let _ = deep_res catch -> e {
+        io.printlnf("deep error={}", @error_name(e));
+        return;
+    };
+}
+
+proc main(): i32 {
+    mut arena: mem.Arena = mem.Arena.create(mem.kb(8));
+    defer arena.destroy();
+
+    let src: str = "{\"app\":\"tinoc\",\"version\":1,\"score\":9.5,\"stable\":true,\"notes\":null,\"tags\":[\"fast\",\"small\"]}";
+    let root: JsonValue = parse(&mut arena, src) catch -> e {
+        io.printlnf("parse error: {}", @error_name(e));
+        return 1;
+    };
+
+    let app: str = root.get_str("app").unwrap();
+    let ver: i64 = root.get_i64("version").unwrap();
+    let score: f64 = root.get_f64("score").unwrap();
+    let stable: bool = root.get_bool("stable").unwrap();
+    let notes_null: bool = root.get("notes").unwrap().is_null();
+    let tags: JsonValue = root.get("tags").unwrap();
+    let first_tag: str = tags.at(0).unwrap().as_str().unwrap();
+
+    io.printlnf("is_object={} app={} ver={} score={} stable={}", root.kind == JsonKind.Object, app, ver, score, stable);
+    io.printlnf("notes_null={} has_missing={} tags_len={} tag0={}", notes_null, root.has("missing"), tags.len(), first_tag);
+
+    mut compact: String = stringify(root);
+    defer compact.deinit();
+    io.printlnf("compact={}", compact.as_str());
+
+    mut pretty: String = stringify_pretty(root, 2);
+    defer pretty.deinit();
+    io.println("pretty:");
+    io.println(pretty.as_str());
+
+    // Enforce a low nesting limit with parse_with_depth
+    check_depth_limit(&mut arena);
+    return 0;
+}

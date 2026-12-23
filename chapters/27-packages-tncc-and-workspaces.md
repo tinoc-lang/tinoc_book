@@ -85,6 +85,8 @@ Every section and optional key in `tinoc.tncc`:
 | `test` | `dir` (extra test directory scanned by `tinoc test`; see [Chapter 29](./29-testing-lsp-and-build-modes.md)) |
 | `deps` | Dependency map where each entry uses `{ path: "..." }`, `{ workspace: true }`, or `{ git: "...", tag/branch/rev: "..." }` |
 | `workspace` | `members: ["crates/core", "crates/app"]` (used when `package.kind` is `"workspace"`) |
+| `lib`, `bins`, `examples` | Extra library, multi-binary, and example targets inside one package |
+| `profiles`, `features`, `target` | Custom build profiles, optional compile-time feature flags, and per-target overrides (see [Chapter 42](./42-build-scripts-caching-and-workspaces.md) and [Chapter 43](./43-cross-compilation-and-sysroots.md)) |
 
 :::pro-tip
 `tinoc.tncc` is strictly schema-validated before compilation starts. If you misspell a key like `entyr` instead of `entry`, Tinoc stops immediately with `unknown key 'entyr'` and suggests `did you mean 'entry'?`. Duplicate keys are also caught right away.
@@ -197,9 +199,11 @@ You rarely need to edit `deps: {}` by hand. The `tinoc pkg` subcommands update `
 | `tinoc pkg add json --git https://... [--tag v1.0 \| --branch main \| --rev <sha>]` | Adds a git dependency and pins its exact commit & `fingerprint` in `tinoc.lock` |
 | `tinoc pkg list` | Lists all configured dependencies and their sources |
 | `tinoc pkg remove vec_lib` | Removes a dependency (and cleans `tinoc.lock` when the last git dep is removed) |
-| `tinoc pkg sync` / `tinoc pkg update` | Restores exact commits from `tinoc.lock` or updates git refs |
+| `tinoc pkg sync` / `tinoc pkg update` | Restores exact commits from `tinoc.lock` (verified with `sha256` checksums) or updates git refs |
+| `tinoc pkg tree` | Prints the resolved dependency tree for the package or workspace |
+| `tinoc pkg vendor` | Copies resolved dependencies into a local `vendor/` directory for offline builds |
 
-Pass `--offline` to `tinoc build`, `tinoc run`, or `tinoc check` in air-gapped or CI environments to forbid network fetches (if a git dependency is missing from `.tinoc/`, Tinoc stops with an error instead of trying to clone). Passing `--offline` to `tinoc pkg sync` or `tinoc pkg update` also reports an error rather than touching the network.
+Pass `--offline` to `tinoc build`, `tinoc run`, or `tinoc check` in offline or CI environments to forbid network fetches (if a git dependency is missing from `.tinoc/`, Tinoc stops with an error instead of trying to clone). Passing `--offline` to `tinoc pkg sync` or `tinoc pkg update` also reports an error rather than touching the network.
 
 Once `vec_lib` is listed in `deps`, any file in your project writes `import vec_lib;` and calls its `pub` symbols directly.
 
@@ -219,7 +223,7 @@ When a project grows into multiple libraries and executables — for example, Pr
 }
 ```
 
-Inside `crates/render_cli/`, running `tinoc pkg add core_math --workspace` wires `render_cli` straight to `crates/core_math` without hardcoding fragile relative paths. Remember from [Chapter 26](./26-modules-and-imports.md) that each workspace member has its own `PackageId`, so `pkg`-private internals in `core_math` never leak into `render_cli`.
+Inside `crates/render_cli/`, running `tinoc pkg add core_math --workspace` wires `render_cli` straight to `crates/core_math` without hardcoding fragile relative paths. From the workspace root, you can also build or test one member at a time with `-p <name>` (or `--package <name>`), and `build` supports `cc`, `c_sources`, `c_includes`, `pkg_config`, `std_path`, and `script` (for `build.tnc`, covered in [Chapter 42](./42-build-scripts-caching-and-workspaces.md)), while `test.dir` configures the test folder. Remember from [Chapter 26](./26-modules-and-imports.md) that each workspace member has its own `PackageId`, so `pkg`-private internals in `core_math` never leak into `render_cli`.
 
 **Listing 27.2: Modeling a multi-package workspace (`code/ch27/02_workspace_manifest_model.tnc`)**
 

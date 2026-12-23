@@ -246,7 +246,14 @@ Consistent style stops formatting debates in code reviews:
 - `tinoc fmt --style modern` (or shorthand `--modern`, default) vs `tinoc fmt --style classic` (or `--classic`, `--style=classic`) lets teams choose their brace/spacing style, configurable in `tinoc.tncc`.
 - `tinoc fmt --stdin` reads from standard input and writes formatted Tinoc to standard output for editor integrations.
 
-For IDE support, `tinoc lsp` (also accepting `--style <mode>`) launches the built-in Tinoc Language Server over stdio. By default, it gives you live diagnostics, hover types, go-to-definition, type definition, find references, document and workspace symbols, rename refactoring, signature help, inlay hints, quick-fix code actions, completions (triggered on `.`, `@`, `#`, and `$`), call/type hierarchy, folding ranges, semantic tokens, and document formatting.
+For test and build performance, `tinoc test` also accepts `--only-fail` (show only failing tests) and `--include-std` (run standard library tests too). For builds, pass `-j <N>` / `--jobs <N>` for parallel C compilation and `--timings` to inspect per-phase durations using the v2 modular cache (`.tinoc/cache/v2`, covered in [Chapter 42](./42-build-scripts-caching-and-workspaces.md)).
+
+For IDE support, `tinoc lsp` (also accepting `--style <mode>`) launches the built-in Tinoc Language Server over stdio. It includes:
+
+- Live diagnostics, hover types, signature help, inlay hints, and quick-fix code actions.
+- Go-to-definition, type definition, find references, document highlights (`documentHighlight`), and document/workspace symbols.
+- Rename refactoring (`prepareRename` + rename), completions (triggered on `.`, `@`, `#`, and `$`), and call/type hierarchy.
+- Folding ranges, selection ranges (`selectionRange`), code lenses (`codeLens`), semantic tokens (full, delta, and range), document/range formatting (`rangeFormatting`), and workspace file watchers.
 
 ## Common Compile-Time Mistake: Giving a `#test` Procedure Parameters
 

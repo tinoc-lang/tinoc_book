@@ -27,8 +27,8 @@ Tinoc gives that concept its own explicit type: the **multi-pointer**.
 
 Here is why having both types helps:
 
-- A **slice** (`[]T`) is your safe default in Tinoc because it carries `.len`.
-- A **multi-pointer** (`[*]T`) is an 8-byte raw address for C ABI boundaries and low-level buffers where the length is tracked separately.
+- A **slice** (`[]T`) is your safe default in Tinoc because it carries `.len`. In debug builds, out-of-bounds slice indexing traps immediately; in `--release` builds, slice bounds checks clamp or drop out-of-range operations.
+- A **multi-pointer** (`[*]T`) is an 8-byte raw address for C ABI boundaries and low-level buffers where the length is tracked separately. Multi-pointer indexing is always unchecked in every build mode.
 - You can convert a multi-pointer back into a safe slice whenever you know the bounds: `let tail: []i32 = mp[2..5];`.
 
 **Listing 17.1: Multi-Pointers, Indexing, and Re-Slicing (`code/ch17/01_multi_pointers.tnc`)**

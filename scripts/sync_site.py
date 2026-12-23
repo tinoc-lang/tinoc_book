@@ -19,7 +19,8 @@ PART_LABELS = {
     5: "Part V · Generics, Comptime & Allocators",
     6: "Part VI · Projects, Stdlib, Tooling & C Interop",
     7: "Part VII · Real Projects & Roadmap",
-    8: "Appendices · Complete Tinoc Reference",
+    8: "Part VIII · Networking, Data Formats, Concurrency & Advanced Tooling",
+    9: "Appendices · Complete Tinoc Reference",
 }
 
 
@@ -46,8 +47,8 @@ def compute_weight_and_part(stem: str, meta: dict[str, str]) -> tuple[int, int]:
     m_app = re.match(r"^appendix-([a-z])-", stem)
     if m_app:
         idx = ord(m_app.group(1)) - ord("a") + 1
-        return 100 + idx, 8
-    return 999, 8
+        return 100 + idx, 9
+    return 999, 9
 
 
 def short_sidebar_label(stem: str, title: str) -> str:

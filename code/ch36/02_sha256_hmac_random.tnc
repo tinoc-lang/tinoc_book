@@ -1,0 +1,58 @@
+import std {
+    io;
+    collections.string : String;
+    crypto : sha256, sha1, hmac, random, CryptoErr, ct_eq, fill_bytes;
+}
+
+proc main(): i32 {
+    // 1. One-shot and streaming SHA-256
+    let msg: str = "tinoc-crypto";
+    mut d_hex: String = sha256.hash_str_hex(msg);
+    defer d_hex.deinit();
+
+    mut hasher: sha256.Sha256 = sha256.Sha256.init();
+    hasher.update_str("tinoc-");
+    hasher.update_str("crypto");
+    let streamed: [32]u8 = hasher.final();
+    let oneshot: [32]u8 = sha256.hash_str(msg);
+
+    io.printlnf("sha256={}", d_hex.as_str());
+    io.printlnf("streaming matches={}", ct_eq(streamed[0..32], oneshot[0..32]));
+
+    // 2. SHA-1 (for legacy protocols only, not new security work)
+    mut s1_hex: String = sha1.hash_str_hex("abc");
+    defer s1_hex.deinit();
+    io.printlnf("sha1(abc)={}", s1_hex.as_str());
+
+    // 3. HMAC-SHA256 signing and constant-time verification
+    let key: str = "my-secret-key";
+    let payload: str = "user=prathmesh&role=admin";
+    let tag: [32]u8 = hmac.sha256_str(key, payload);
+    mut tag_hex: String = sha256.digest_to_hex(tag);
+    defer tag_hex.deinit();
+
+    let ok_valid: bool = hmac.verify_sha256(key.ptr[0..key.len], payload.ptr[0..payload.len], tag);
+    let tampered: str = "user=prathmesh&role=guest";
+    let ok_tampered: bool = hmac.verify_sha256(key.ptr[0..key.len], tampered.ptr[0..tampered.len], tag);
+
+    io.printlnf("hmac={}", tag_hex.as_str());
+    io.printlnf("hmac ok={} tampered_ok={}", ok_valid, ok_tampered);
+
+    // 4. OS randomness and constant-time string comparison
+    mut nonce: String = random.random_hex(16) catch -> e {
+        io.printlnf("random error: {}", @error_name(e));
+        return 1;
+    };
+    defer nonce.deinit();
+
+    mut rbuf: [16]u8 = [0; 16];
+    let fill_res: CryptoErr!void = fill_bytes(rbuf[0..16]);
+    fill_res catch -> e {
+        io.printlnf("fill_bytes error: {}", @error_name(e));
+        return 1;
+    };
+
+    let same: bool = random.ct_eq_str(nonce.as_str(), nonce.as_str());
+    io.printlnf("nonce hex len={} ct_eq_self={}", nonce.len(), same);
+    return 0;
+}

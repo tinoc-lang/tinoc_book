@@ -1,0 +1,43 @@
+import std {
+    io;
+    http;
+}
+
+proc main(): i32 {
+    // 1. Format and parse a JSON HTTP/1.1 response offline
+    mut resp = http.Response.ok_json("{\"ok\":true}");
+    defer resp.deinit();
+
+    mut wire = resp.format_http1();
+    defer wire.deinit();
+
+    mut parsed = http.parse_response(wire.as_bytes()) catch -> e {
+        io.printlnf("Parse response error: {}", @error_name(e));
+        return 1;
+    };
+    defer parsed.deinit();
+    io.printlnf("status={} ({}) ok={} body={}", parsed.status, http.reason_phrase(parsed.status), parsed.is_ok(), parsed.body_str());
+
+    // 2. Build a multipart/form-data body
+    mut mb = http.MultipartBuilder.init("tinoc-bound");
+    defer mb.deinit();
+    mb.add_field("author", "Prathmesh");
+    let note: str = "hello";
+    mb.add_file("file", "note.txt", "text/plain", note.ptr[0..note.len]);
+
+    mut ct = mb.content_type();
+    defer ct.deinit();
+    mut body = mb.finish();
+    defer body.deinit();
+    io.printlnf("multipart ct={}", ct.as_str());
+    io.printlnf("multipart bytes={}", body.len());
+
+    // 3. std.http.Client does not include TLS, so https:// returns UnsupportedScheme
+    let client = http.Client.init().with_timeout_ms(3000);
+    mut _tls = client.get("https://example.com/secure") catch -> e {
+        io.printlnf("https error={}", @error_name(e));
+        return 0;
+    };
+    _tls.deinit();
+    return 1;
+}

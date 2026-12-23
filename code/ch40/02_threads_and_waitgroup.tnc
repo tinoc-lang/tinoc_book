@@ -1,0 +1,89 @@
+import std {
+    io;
+    sync;
+}
+
+struct WorkerCtx {
+    atomic_total: *mut sync.AtomicI64;
+    mu: *mut sync.Mutex;
+    locked_total: *mut i64;
+    wg: *mut sync.WaitGroup;
+    iters: i64;
+}
+
+proc worker_job(arg: *mut void): *mut void {
+    let ctx: *mut WorkerCtx = @cast(*mut WorkerCtx, arg);
+    mut i: i64 = 0;
+    while i < ctx.*.iters {
+        ctx.*.atomic_total.*.fetch_add(1);
+
+        ctx.*.mu.*.lock();
+        ctx.*.locked_total.* = ctx.*.locked_total.* + 1;
+        ctx.*.mu.*.unlock();
+
+        i = i + 1;
+    }
+    ctx.*.wg.*.done();
+    return nullptr;
+}
+
+proc main(): i32 {
+    mut atomic_total = sync.AtomicI64.init(0) catch -> e {
+        io.printlnf("Atomic init error: {}", @error_name(e));
+        return 1;
+    };
+    defer atomic_total.deinit();
+
+    mut mu = sync.Mutex.init() catch -> e {
+        io.printlnf("Mutex init error: {}", @error_name(e));
+        return 1;
+    };
+    defer mu.deinit();
+
+    mut wg = sync.WaitGroup.init() catch -> e {
+        io.printlnf("WaitGroup init error: {}", @error_name(e));
+        return 1;
+    };
+    defer wg.deinit();
+
+    mut locked_total: i64 = 0;
+    mut ctx: WorkerCtx = .{
+        .atomic_total = &raw mut atomic_total,
+        .mu = &raw mut mu,
+        .locked_total = &raw mut locked_total,
+        .wg = &raw mut wg,
+        .iters = 25,
+    };
+
+    let worker_count: usize = 4;
+    wg.add(@cast(i64, worker_count));
+
+    mut t0 = sync.Thread.spawn(worker_job, @cast(*mut void, &raw mut ctx)) catch {
+        io.println("spawn failed");
+        return 1;
+    };
+    mut t1 = sync.Thread.spawn(worker_job, @cast(*mut void, &raw mut ctx)) catch {
+        io.println("spawn failed");
+        return 1;
+    };
+    mut t2 = sync.Thread.spawn(worker_job, @cast(*mut void, &raw mut ctx)) catch {
+        io.println("spawn failed");
+        return 1;
+    };
+    mut t3 = sync.Thread.spawn(worker_job, @cast(*mut void, &raw mut ctx)) catch {
+        io.println("spawn failed");
+        return 1;
+    };
+
+    // Wait until all 4 workers call done(), then join each thread handle
+    wg.wait();
+    let _r0 = t0.join() catch nullptr;
+    let _r1 = t1.join() catch nullptr;
+    let _r2 = t2.join() catch nullptr;
+    let _r3 = t3.join() catch nullptr;
+
+    io.printlnf("workers={} iters_each={}", worker_count, ctx.iters);
+    io.printlnf("atomic_total={}", atomic_total.load());
+    io.printlnf("locked_total={}", locked_total);
+    return 0;
+}

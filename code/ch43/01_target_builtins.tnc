@@ -1,0 +1,19 @@
+import std {
+    io;
+}
+
+proc main(): i32 {
+    io.printlnf("target_os={}", @target_os());
+    io.printlnf("target_arch={}", @target_arch());
+    io.printlnf("pointer_width={}-bit", @target_pointer_width());
+    io.printlnf("endian={}", @target_endian());
+
+    if @target_os() == "wasi" {
+        io.println("mode=WebAssembly WASI");
+    } else if @target_os() == "linux" {
+        io.println("mode=POSIX Linux");
+    } else {
+        io.println("mode=Other OS");
+    }
+    return 0;
+}

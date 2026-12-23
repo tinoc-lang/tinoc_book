@@ -383,6 +383,14 @@ Whenever you wrap a C library in Tinoc, put all raw `extern` declarations inside
 </div>
 </aside>
 
+## Integrating C Sources, `pkg-config`, and Cross-Targets
+
+For larger projects that mix Tinoc and C files, you do not have to pass every C flag manually on the command line:
+
+- In `tinoc.tncc`, set `build.c_sources`, `build.c_includes`, and `build.pkg_config` so `tinoc build` compiles your C files and queries `pkg-config` automatically.
+- Use `target.<triple>` overrides for platform-specific libraries or flags, or add a `build.tnc` script (see [Chapter 42](/chapters/42-build-scripts-caching-and-workspaces/) and [Chapter 43](/chapters/43-cross-compilation-and-sysroots/)).
+- When you declare system headers with `extern <...>`, Tinoc wraps them in `#if defined(__has_include)` guards in the emitted C code so cross-compilation to minimal targets like `wasm32-wasi` stays portable.
+
 ## Exercises
 
 <aside class="callout callout-try-it">

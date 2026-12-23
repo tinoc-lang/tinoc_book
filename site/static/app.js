@@ -137,7 +137,7 @@
     searchInput.addEventListener('input', function () {
       var q = searchInput.value.trim();
       if (!q) {
-        resultsBox.innerHTML = '<div class="search-hint">Type to search across all 35 chapters and appendices.</div>';
+        resultsBox.innerHTML = '<div class="search-hint">Type to search across all 43 chapters and appendices.</div>';
         return;
       }
       resultsBox.innerHTML = '<div class="search-hint">Searching...</div>';

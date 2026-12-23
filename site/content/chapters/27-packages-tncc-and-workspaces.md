@@ -91,6 +91,8 @@ Every section and optional key in `tinoc.tncc`:
 | `test` | `dir` (extra test directory scanned by `tinoc test`; see [Chapter 29](/chapters/29-testing-lsp-and-build-modes/)) |
 | `deps` | Dependency map where each entry uses `{ path: "..." }`, `{ workspace: true }`, or `{ git: "...", tag/branch/rev: "..." }` |
 | `workspace` | `members: ["crates/core", "crates/app"]` (used when `package.kind` is `"workspace"`) |
+| `lib`, `bins`, `examples` | Extra library, multi-binary, and example targets inside one package |
+| `profiles`, `features`, `target` | Custom build profiles, optional compile-time feature flags, and per-target overrides (see [Chapter 42](/chapters/42-build-scripts-caching-and-workspaces/) and [Chapter 43](/chapters/43-cross-compilation-and-sysroots/)) |
 
 <aside class="callout callout-pro-tip">
 <div class="callout-title"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><span>Pro Tip</span></div>
@@ -208,9 +210,11 @@ You rarely need to edit `deps: {}` by hand. The `tinoc pkg` subcommands update `
 | `tinoc pkg add json --git https://... [--tag v1.0 \| --branch main \| --rev <sha>]` | Adds a git dependency and pins its exact commit & `fingerprint` in `tinoc.lock` |
 | `tinoc pkg list` | Lists all configured dependencies and their sources |
 | `tinoc pkg remove vec_lib` | Removes a dependency (and cleans `tinoc.lock` when the last git dep is removed) |
-| `tinoc pkg sync` / `tinoc pkg update` | Restores exact commits from `tinoc.lock` or updates git refs |
+| `tinoc pkg sync` / `tinoc pkg update` | Restores exact commits from `tinoc.lock` (verified with `sha256` checksums) or updates git refs |
+| `tinoc pkg tree` | Prints the resolved dependency tree for the package or workspace |
+| `tinoc pkg vendor` | Copies resolved dependencies into a local `vendor/` directory for offline builds |
 
-Pass `--offline` to `tinoc build`, `tinoc run`, or `tinoc check` in air-gapped or CI environments to forbid network fetches (if a git dependency is missing from `.tinoc/`, Tinoc stops with an error instead of trying to clone). Passing `--offline` to `tinoc pkg sync` or `tinoc pkg update` also reports an error rather than touching the network.
+Pass `--offline` to `tinoc build`, `tinoc run`, or `tinoc check` in offline or CI environments to forbid network fetches (if a git dependency is missing from `.tinoc/`, Tinoc stops with an error instead of trying to clone). Passing `--offline` to `tinoc pkg sync` or `tinoc pkg update` also reports an error rather than touching the network.
 
 Once `vec_lib` is listed in `deps`, any file in your project writes `import vec_lib;` and calls its `pub` symbols directly.
 
@@ -230,7 +234,7 @@ When a project grows into multiple libraries and executables — for example, Pr
 }
 ```
 
-Inside `crates/render_cli/`, running `tinoc pkg add core_math --workspace` wires `render_cli` straight to `crates/core_math` without hardcoding fragile relative paths. Remember from [Chapter 26](/chapters/26-modules-and-imports/) that each workspace member has its own `PackageId`, so `pkg`-private internals in `core_math` never leak into `render_cli`.
+Inside `crates/render_cli/`, running `tinoc pkg add core_math --workspace` wires `render_cli` straight to `crates/core_math` without hardcoding fragile relative paths. From the workspace root, you can also build or test one member at a time with `-p <name>` (or `--package <name>`), and `build` supports `cc`, `c_sources`, `c_includes`, `pkg_config`, `std_path`, and `script` (for `build.tnc`, covered in [Chapter 42](/chapters/42-build-scripts-caching-and-workspaces/)), while `test.dir` configures the test folder. Remember from [Chapter 26](/chapters/26-modules-and-imports/) that each workspace member has its own `PackageId`, so `pkg`-private internals in `core_math` never leak into `render_cli`.
 
 **Listing 27.2: Modeling a multi-package workspace (`code/ch27/02_workspace_manifest_model.tnc`)**
 
