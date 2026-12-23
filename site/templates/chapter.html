@@ -3,11 +3,27 @@
 {% block title %}{{ page.title }} · {{ config.title }}{% endblock %}
 {% block description %}{{ page.description | default(value=config.description) }}{% endblock %}
 
+{% block head_extra %}
+  {% if page.lower %}<link rel="prev" href="{{ page.lower.permalink }}">{% endif %}
+  {% if page.higher %}<link rel="next" href="{{ page.higher.permalink }}">{% endif %}
+{% endblock %}
+
 {% block content %}
-<article class="chapter-article">
-  {% if page.extra.part_label %}
-    <div class="chapter-meta">{{ page.extra.part_label }}</div>
-  {% endif %}
+<article class="chapter-article" data-current-path="{{ page.path }}">
+  <div class="chapter-top-meta">
+    {% if page.extra.part_label %}
+      <nav class="chapter-breadcrumb" aria-label="Breadcrumb">
+        <a href="{{ get_url(path='@/_index.md') }}">Book</a>
+        <span class="crumb-sep" aria-hidden="true">›</span>
+        <a href="{{ get_url(path='@/_index.md') }}#part-{{ page.extra.part | default(value=1) }}">{{ page.extra.part_label }}</a>
+      </nav>
+    {% endif %}
+    <div class="chapter-stats">
+      <span>{{ page.reading_time }} min read</span>
+      <span aria-hidden="true">·</span>
+      <span>{{ page.word_count }} words</span>
+    </div>
+  </div>
 
   {% if page.toc %}
   <details class="mobile-toc">
@@ -38,13 +54,18 @@
     {{ page.content | safe }}
   </div>
 
+  <div class="chapter-read-bar">
+    <button id="mark-chapter-read" class="mark-read-btn" type="button" data-ch-path="{{ page.path }}" aria-pressed="false">
+      <span class="mark-read-box" aria-hidden="true"></span>
+      <span class="mark-read-label">Mark chapter read</span>
+    </button>
+    <span class="kbd-hint desktop-only">Use <kbd class="kbd">[</kbd> and <kbd class="kbd">]</kbd> to switch chapters</span>
+  </div>
+
   <nav class="pager" aria-label="Chapter navigation">
     {% if page.lower %}
       <a class="pager-link pager-prev" href="{{ page.lower.permalink }}">
-        <span class="pager-dir">
-          <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-          <span>Previous</span>
-        </span>
+        <span class="pager-dir">← Previous</span>
         <span class="pager-title">{{ page.lower.extra.short_label | default(value=page.lower.title) }}</span>
       </a>
     {% else %}
@@ -52,10 +73,7 @@
     {% endif %}
     {% if page.higher %}
       <a class="pager-link pager-next" href="{{ page.higher.permalink }}">
-        <span class="pager-dir">
-          <span>Next</span>
-          <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-        </span>
+        <span class="pager-dir">Next →</span>
         <span class="pager-title">{{ page.higher.extra.short_label | default(value=page.higher.title) }}</span>
       </a>
     {% endif %}
@@ -67,8 +85,8 @@
 {% if page.toc %}
 <aside class="toc-col" aria-label="On this page">
   <div class="toc-sticky">
-    <div class="toc-heading">In this chapter</div>
-    <ul class="toc-list">
+    <div class="toc-heading">ON THIS PAGE</div>
+    <ul id="toc-list" class="toc-list">
       {% for h1 in page.toc %}
         {% for h2 in h1.children %}
           <li>

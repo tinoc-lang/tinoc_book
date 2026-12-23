@@ -1,13 +1,13 @@
 # Book Fonts for Typst PDF Builds
 
-Run `./scripts/fetch_fonts.sh` from the repository root to download the open-source (SIL OFL) TTF variable fonts into this directory:
+Run `sh scripts/fetch_fonts.sh` from the repository root to download the free SIL OFL variable TTF fonts into this folder:
 
-- `Newsreader` (serif body)
-- `Bricolage Grotesque` (headings)
-- `Cascadia Code` (code blocks and inline code)
+- `Source Serif 4` (body text)
+- `Archivo` (headings, chapter numbers, and labels)
+- `Martian Mono` (code blocks, filenames, and terminal output)
 
-Then compile with:
+Then build the PDF with:
 
-```bash
-./scripts/build_pdf.sh
+```sh
+sh scripts/build_pdf.sh
 ```

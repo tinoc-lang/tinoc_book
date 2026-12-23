@@ -1,4 +1,4 @@
-#import "template.typ": tinoc-book, part-page, note, pro-tip, watch-out, try-it
+#import "template.typ": tinoc-book, part-page, code-box, note, pro-tip, watch-out, try-it
 
 #show: tinoc-book.with(
   title: "The Tinoc Programming Book",
@@ -46,7 +46,7 @@
 #part-page(
   "IV",
   "Pointers, Safety, and Error Handling",
-  "References and raw pointers, multi-pointers and std.mem, Option($T), Err!T with try and catch, and defer/errdefer.",
+  "References and raw pointers, multi-pointers and std.mem, Option(T), Err!T with try and catch, and defer/errdefer.",
 )
 
 #include "generated/16-references-and-raw-pointers.typ"

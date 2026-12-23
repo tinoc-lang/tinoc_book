@@ -8,6 +8,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC_DIR = ROOT / "chapters"
 OUT_DIR = ROOT / "pdf" / "generated"
 
+LISTING_RE = re.compile(r"^\*\*Listing\s+[^*]+\*\*\s*$")
+
 
 def strip_frontmatter(text: str) -> tuple[dict[str, str], str]:
     meta: dict[str, str] = {}
@@ -118,6 +120,10 @@ def escape_typst_inline(text: str) -> str:
     return protected
 
 
+def typst_string(s: str) -> str:
+    return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
 def emit_numbered_run(items: list[tuple[int, str]], out: list[str]) -> None:
     """Emit a contiguous numbered list, preserving start number > 1 in Typst."""
     if not items:
@@ -136,7 +142,7 @@ def emit_numbered_run(items: list[tuple[int, str]], out: list[str]) -> None:
 def md_to_typst(md_text: str, title: str) -> str:
     lines = md_text.splitlines()
     out: list[str] = [
-        '#import "../template.typ": note, pro-tip, watch-out, try-it',
+        '#import "../template.typ": code-box, note, pro-tip, watch-out, try-it',
         "",
         f"= {escape_typst_inline(title)}",
         "",
@@ -156,6 +162,31 @@ def md_to_typst(md_text: str, title: str) -> str:
             out.append("")
             i += 1
             continue
+
+        # Bind **Listing X.Y: ...** directly onto the following fenced code block
+        if LISTING_RE.match(line.strip()):
+            look = i + 1
+            while look < n and lines[look].strip() == "":
+                look += 1
+            if look < n and lines[look].startswith("```"):
+                caption_raw = line.strip()[2:-2].strip()
+                caption_clean = caption_raw.replace("`", "")
+                lang = lines[look][3:].strip().split()[0] if len(lines[look]) > 3 else ""
+                code_lines: list[str] = []
+                i = look + 1
+                while i < n and not lines[i].startswith("```"):
+                    code_lines.append(lines[i])
+                    i += 1
+                i += 1
+                out.append(
+                    f"#code-box(title: {typst_string(caption_clean)}, lang: {typst_string(lang)})["
+                )
+                out.append(f"```{lang}")
+                out.extend(code_lines)
+                out.append("```")
+                out.append("]")
+                out.append("")
+                continue
 
         m_call = re.match(r"^:::(note|pro-tip|watch-out|try-it)\s*$", line)
         if m_call:

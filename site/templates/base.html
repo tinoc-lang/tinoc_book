@@ -5,14 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}{{ config.title }}{% endblock %}</title>
   <meta name="description" content="{% block description %}{{ config.description }}{% endblock %}">
-  <link rel="preload" href="{{ get_url(path='fonts/source-serif-4-latin-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="{{ get_url(path='fonts/space-grotesk-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ get_url(path='fonts/ibm-plex-sans-latin-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ get_url(path='fonts/archivo-latin-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ get_url(path='fonts/martian-mono-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+  {% block head_extra %}{% endblock %}
   <link rel="stylesheet" href="{{ get_url(path='style.css', cachebust=true) }}">
   <script>
     (function () {
-      var saved = localStorage.getItem('tinoc-theme');
-      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+      try {
+        var saved = localStorage.getItem('tinoc-theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
     })();
   </script>
 </head>
@@ -20,31 +26,32 @@
   <header class="topbar">
     <div class="topbar-left">
       <button id="menu-toggle" class="tool-btn mobile-only" type="button" aria-label="Open table of contents" aria-expanded="false" aria-controls="sidebar">
-        <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
       </button>
       <a class="brand" href="{{ get_url(path='@/_index.md') }}">
-        <svg class="icon brand-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span class="brand-mark" aria-hidden="true"></span>
         <span class="brand-full">{{ config.title }}</span>
         <span class="brand-short">Tinoc Book</span>
       </a>
-      <span class="brand-version desktop-only">{{ config.extra.version }}</span>
+      <a class="brand-version desktop-only" href="{{ get_url(path='@/chapters/35-tinoc-roadmap.md') }}">{{ config.extra.version }}</a>
     </div>
     <nav class="topbar-right" aria-label="Book utilities">
-      <button id="search-open" class="tool-btn tool-btn-text" type="button" aria-label="Search book">
-        <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <span class="tool-label">Search</span>
+      <button id="search-open" class="search-trigger" type="button" aria-label="Search book">
+        <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span class="search-trigger-label">Search book…</span>
+        <kbd class="kbd desktop-only">/</kbd>
       </button>
       <a class="nav-link desktop-only" href="{{ config.extra.pdf_url }}" target="_blank" rel="noopener">
-        <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+        <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
         <span>PDF</span>
       </a>
       <a class="nav-link desktop-only" href="{{ config.extra.repo_url }}" target="_blank" rel="noopener">
-        <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+        <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
         <span>GitHub</span>
       </a>
       <button id="theme-toggle" class="tool-btn" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">
-        <svg class="icon icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-        <svg class="icon icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg class="icon icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg class="icon icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
       </button>
     </nav>
   </header>
@@ -56,50 +63,69 @@
   <div class="shell {% block shell_class %}{% endblock %}">
     <aside id="sidebar" class="sidebar" aria-label="Table of contents">
       <div class="sidebar-header mobile-only">
-        <span class="sidebar-header-title">Contents</span>
+        <div class="sidebar-header-meta">
+          <span class="sidebar-header-title">CONTENTS</span>
+          <span class="sidebar-header-ver">{{ config.extra.version }}</span>
+        </div>
         <button id="menu-close" class="tool-btn" type="button" aria-label="Close contents">
-          <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
       <div class="sidebar-scroll">
-        <div class="sidebar-home">
-          <a href="{{ get_url(path='@/_index.md') }}" class="{% if cur_path == '' %}active{% endif %}">
-            <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-            <span>Title Page &amp; Contents</span>
+        <div class="sidebar-top-row">
+          <a href="{{ get_url(path='@/_index.md') }}" class="sidebar-home-link {% if cur_path == '' %}active{% endif %}">
+            <span>Overview &amp; Contents</span>
           </a>
+          <div class="sidebar-progress-bar">
+            <span id="read-progress-count" class="progress-text">0 / 47 read</span>
+            <button id="read-progress-reset" class="progress-reset" type="button" hidden>Reset</button>
+          </div>
         </div>
+
         {% set parts = [
-          "1|Part I · Getting Started|open",
-          "2|Part II · Control Flow & Procedures|open",
-          "3|Part III · Compound Data & Text|open",
-          "4|Part IV · Pointers, Safety & Errors|open",
-          "5|Part V · Generics, Comptime & Memory|open",
-          "6|Part VI · Projects, Stdlib & C Interop|open",
-          "7|Part VII · Real Projects & Roadmap|open",
-          "8|Appendices · Reference|closed"
+          "1|Part I|Getting Started",
+          "2|Part II|Control Flow & Procedures",
+          "3|Part III|Compound Data & Text",
+          "4|Part IV|Pointers, Safety & Errors",
+          "5|Part V|Generics, Comptime & Memory",
+          "6|Part VI|Projects, Stdlib & C Interop",
+          "7|Part VII|Real Projects & Roadmap",
+          "8|Part VIII|Networking, JSON & Tooling",
+          "9|Appendices|Language Reference"
         ] %}
         {% for spec in parts %}
           {% set pieces = spec | split(pat="|") %}
           {% set pnum = pieces[0] | int %}
-          {% set plabel = pieces[1] %}
-          {% set default_state = pieces[2] %}
-          {% set has_active = false %}
+          {% set pcode = pieces[1] %}
+          {% set plabel = pieces[2] %}
+          {% set_global has_active = false %}
+          {% set_global part_count = 0 %}
           {% for ch in chapters_sec.pages %}
-            {% if ch.extra.part == pnum and ch.path == cur_path %}
-              {% set_global has_active = true %}
+            {% if ch.extra.part == pnum %}
+              {% set_global part_count = part_count + 1 %}
+              {% if ch.path == cur_path %}
+                {% set_global has_active = true %}
+              {% endif %}
             {% endif %}
           {% endfor %}
-          <details class="part-group" {% if default_state == "open" or has_active %}open{% endif %}>
+          <details class="part-group" {% if has_active or (cur_path == "" and pnum == 1) %}open{% endif %}>
             <summary>
-              <span>{{ plabel }}</span>
-              <svg class="icon chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              <span class="part-summary-main">
+                <span class="part-summary-code">{{ pcode }}</span>
+                <span class="part-summary-title">{{ plabel }}</span>
+              </span>
+              <span class="part-summary-right">
+                <span class="part-count">{{ part_count }}</span>
+                <svg class="icon chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              </span>
             </summary>
             <ul class="part-list">
               {% for ch in chapters_sec.pages %}
                 {% if ch.extra.part == pnum %}
                   <li>
-                    <a href="{{ ch.permalink }}" class="{% if ch.path == cur_path %}active{% endif %}">
-                      {{ ch.extra.short_label | default(value=ch.title) }}
+                    <a href="{{ ch.permalink }}" data-ch-path="{{ ch.path }}" class="{% if ch.path == cur_path %}active{% endif %}">
+                      <span class="ch-link-text">{{ ch.extra.short_label | default(value=ch.title) }}</span>
+                      <span class="ch-read-dot" aria-hidden="true"></span>
                     </a>
                   </li>
                 {% endif %}
@@ -107,15 +133,13 @@
             </ul>
           </details>
         {% endfor %}
+
         <div class="sidebar-footer mobile-only">
-          <a href="{{ config.extra.pdf_url }}" target="_blank" rel="noopener">
-            <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
-            <span>Download PDF</span>
-          </a>
-          <a href="{{ config.extra.repo_url }}" target="_blank" rel="noopener">
-            <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
-            <span>GitHub Repository</span>
-          </a>
+          <a class="drawer-cta" href="{{ get_url(path='@/chapters/01-welcome.md') }}">Start Chapter 1 →</a>
+          <div class="drawer-links">
+            <a href="{{ config.extra.pdf_url }}" target="_blank" rel="noopener">Download PDF ↗</a>
+            <a href="{{ config.extra.repo_url }}" target="_blank" rel="noopener">GitHub Repo ↗</a>
+          </div>
         </div>
       </div>
     </aside>
@@ -133,14 +157,14 @@
     <div id="search-backdrop" class="search-modal-backdrop"></div>
     <div class="search-dialog">
       <div class="search-dialog-bar">
-        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="search-input" type="search" placeholder="Search chapters, syntax, standard library…" autocomplete="off" aria-label="Search book">
+        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search-input" type="search" placeholder="Search 43 chapters, 4 appendices, stdlib…" autocomplete="off" aria-label="Search book">
         <button id="search-close" class="tool-btn" type="button" aria-label="Close search">
-          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
       <div id="search-results" class="search-results">
-        <div class="search-hint">Press Esc to close. Type any keyword to search all 43 chapters and 4 appendices.</div>
+        <div class="search-hint">Use <kbd class="kbd">↑</kbd> <kbd class="kbd">↓</kbd> to move, <kbd class="kbd">↵</kbd> to open, <kbd class="kbd">Esc</kbd> to close.</div>
       </div>
     </div>
   </div>

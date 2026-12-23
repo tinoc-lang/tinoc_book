@@ -19,7 +19,7 @@ download() {
   fi
 }
 
-printf '%s\n' "Downloading Source Serif 4, Space Grotesk, and Cascadia Code (SIL OFL)..."
+printf '%s\n' "Downloading Source Serif 4, Archivo, and Martian Mono (SIL OFL)..."
 
 download \
   "https://github.com/google/fonts/raw/main/ofl/sourceserif4/SourceSerif4%5Bopsz%2Cwght%5D.ttf" \
@@ -30,11 +30,15 @@ download \
   "$FONT_DIR/SourceSerif4-Italic-Variable.ttf"
 
 download \
-  "https://github.com/google/fonts/raw/main/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf" \
-  "$FONT_DIR/SpaceGrotesk-Variable.ttf"
+  "https://github.com/google/fonts/raw/main/ofl/archivo/Archivo%5Bwdth%2Cwght%5D.ttf" \
+  "$FONT_DIR/Archivo-Variable.ttf"
 
 download \
-  "https://github.com/google/fonts/raw/main/ofl/cascadiacode/CascadiaCode%5Bwght%5D.ttf" \
-  "$FONT_DIR/CascadiaCode-Variable.ttf"
+  "https://github.com/google/fonts/raw/main/ofl/archivo/Archivo-Italic%5Bwdth%2Cwght%5D.ttf" \
+  "$FONT_DIR/Archivo-Italic-Variable.ttf"
+
+download \
+  "https://github.com/google/fonts/raw/main/ofl/martianmono/MartianMono%5Bwdth%2Cwght%5D.ttf" \
+  "$FONT_DIR/MartianMono-Variable.ttf"
 
 printf '%s\n' "Fonts downloaded into $FONT_DIR"

@@ -1,77 +1,145 @@
 {% extends "base.html" %}
 
-{% block shell_class %}shell-no-toc{% endblock %}
+{% block shell_class %}shell-home{% endblock %}
 
 {% block content %}
 {% set chapters_sec = get_section(path="chapters/_index.md") %}
-<article class="book-cover">
-  <header class="cover-header">
-    <p class="cover-edition">Edition {{ config.extra.version }} · 43 Chapters &amp; 4 Appendices</p>
-    <h1>{{ config.title }}</h1>
-    <p class="cover-subtitle">
-      A hands-on systems programming guide to Tinoc — every listing is a real <code>.tnc</code> program compiled and verified against the Tinoc compiler.
-    </p>
-    <div class="cover-links">
-      <a class="start-link" href="{{ get_url(path='@/chapters/01-welcome.md') }}">
-        <span>Start Reading: Chapter 1</span>
-        <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-      </a>
-      <span class="link-sep" aria-hidden="true">·</span>
-      <a class="inline-icon-link" href="{{ config.extra.pdf_url }}" target="_blank" rel="noopener">
-        <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
-        <span>Download PDF</span>
-      </a>
-      <span class="link-sep" aria-hidden="true">·</span>
-      <a class="inline-icon-link" href="{{ config.extra.book_repo_url }}" target="_blank" rel="noopener">
-        <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/></svg>
-        <span>Book Source</span>
-      </a>
-      <span class="link-sep" aria-hidden="true">·</span>
-      <a class="inline-icon-link" href="{{ config.extra.repo_url }}" target="_blank" rel="noopener">
-        <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
-        <span>Compiler</span>
-      </a>
+<article class="book-home">
+  <section class="hero-grid">
+    <div class="hero-copy">
+      <div class="eyebrow">
+        <span class="eyebrow-sq" aria-hidden="true"></span>
+        <span>TINOC {{ config.extra.version }} · BUILTIN LIBTCC JIT</span>
+      </div>
+      <h1 class="hero-title">
+        Systems programming that is <em class="hero-em">fast</em>, small, and easy to read.
+      </h1>
+      <p class="hero-sub">
+        Learn Tinoc from your first program to networking, concurrency, and C interop. Every listing is a real <code>.tnc</code> file compiled and tested against <code>tinoc {{ config.extra.version }}</code>.
+      </p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="{{ get_url(path='@/chapters/01-welcome.md') }}">
+          <span>Start Chapter 1</span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <a class="btn-outline" href="{{ config.extra.pdf_url }}" target="_blank" rel="noopener">
+          <span>Download PDF</span>
+        </a>
+        <a class="btn-ghost" href="{{ config.extra.book_repo_url }}" target="_blank" rel="noopener">
+          <span>Book Source ↗</span>
+        </a>
+      </div>
     </div>
-  </header>
 
-  <section class="book-toc" aria-label="Table of contents">
-    <h2 class="book-toc-heading">Table of Contents</h2>
+    <div class="terminal-card" data-terminal-switcher>
+      <div class="terminal-head">
+        <div class="terminal-tabs" role="tablist" aria-label="Tinoc commands">
+          <button type="button" class="terminal-tab" role="tab" aria-selected="true" data-tab="install-unix">Linux / Termux</button>
+          <button type="button" class="terminal-tab" role="tab" aria-selected="false" data-tab="install-win">Windows</button>
+          <button type="button" class="terminal-tab" role="tab" aria-selected="false" data-tab="run">tinoc run</button>
+          <button type="button" class="terminal-tab" role="tab" aria-selected="false" data-tab="check">tinoc check</button>
+        </div>
+        <button type="button" class="terminal-copy" id="hero-term-copy" aria-label="Copy command">Copy</button>
+      </div>
+      <div class="terminal-body">
+        <pre class="terminal-pane" role="tabpanel" data-pane="install-unix" data-copy="git clone https://github.com/tinoc-lang/tinoc.git &amp;&amp; cd tinoc &amp;&amp; ./install.sh"><code><span class="t-prompt">$</span> git clone https://github.com/tinoc-lang/tinoc.git
+<span class="t-prompt">$</span> cd tinoc &amp;&amp; ./install.sh
+<span class="t-muted"># Works on Linux, macOS, and Android Termux.</span>
+<span class="t-muted"># Includes builtin libtcc for instant JIT runs.</span></code></pre>
+
+        <pre class="terminal-pane" role="tabpanel" data-pane="install-win" data-copy="git clone https://github.com/tinoc-lang/tinoc.git; cd tinoc; .\install.ps1" hidden><code><span class="t-prompt">&gt;</span> git clone https://github.com/tinoc-lang/tinoc.git
+<span class="t-prompt">&gt;</span> cd tinoc; .\install.ps1
+<span class="t-muted"># Installs tinoc and the standard library on Windows.</span></code></pre>
+
+        <pre class="terminal-pane" role="tabpanel" data-pane="run" data-copy="tinoc run code/ch01/01_hello.tnc" hidden><code><span class="t-prompt">$</span> tinoc run code/ch01/01_hello.tnc
+<span class="t-muted">╭─ tinoc[RUN] ─────────────────────────</span>
+<span class="t-muted">│</span> front   9.47 ms
+<span class="t-muted">│</span> cc      2.15 ms &lt;jit&gt;
+<span class="t-ok">╰─ ok     11.62 ms</span>
+Hello, Tinoc!</code></pre>
+
+        <pre class="terminal-pane" role="tabpanel" data-pane="check" data-copy="tinoc check src/main.tnc" hidden><code><span class="t-prompt">$</span> tinoc check src/main.tnc
+<span class="t-err">error:</span> type mismatch: expected i32, got []u8
+  <span class="t-muted">--&gt; src/main.tnc:4:17</span>
+<span class="t-muted"># Fast front-end check with zero C codegen.</span></code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats-strip" aria-label="Book scope">
+    <div class="stat-tile">
+      <div class="stat-val">43</div>
+      <div class="stat-label">CHAPTERS</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-val">4</div>
+      <div class="stat-label">APPENDICES</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-val">121</div>
+      <div class="stat-label">TESTED .TNC FILES</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-val">C11/C23</div>
+      <div class="stat-label">CLEAN C OUTPUT</div>
+    </div>
+  </section>
+
+  <section class="roadmap-section" aria-label="Table of contents">
+    <div class="section-header">
+      <div class="eyebrow">
+        <span class="eyebrow-sq" aria-hidden="true"></span>
+        <span>TABLE OF CONTENTS</span>
+      </div>
+      <h2>Eight parts and a full reference.</h2>
+      <p class="section-lead">Read in order from Chapter 1, or jump straight to the part you need.</p>
+    </div>
 
     {% set toc_parts = [
-      "1|Part I|Getting Started & First Programs",
-      "2|Part II|Control Flow & Procedures",
-      "3|Part III|Compound Data & Text",
-      "4|Part IV|Pointers, Safety & Error Handling",
-      "5|Part V|Generics, Comptime & Allocators",
-      "6|Part VI|Projects, Stdlib, Tooling & C Interop",
-      "7|Part VII|Real Projects & Roadmap",
-      "8|Appendices|Complete Language Reference"
+      "1|PART I|Getting Started & First Programs|Install Tinoc, run code with builtin libtcc, and learn types, variables, and I/O.",
+      "2|PART II|Control Flow & Procedures|Write clear branches, loops, procedures, references, methods, and function pointers.",
+      "3|PART III|Compound Data & Text|Work with fixed arrays, slices, UTF-8 strings, structs, enums, unions, and aliases.",
+      "4|PART IV|Pointers, Safety & Error Handling|Use raw pointers, Option(T), Err!T with try/catch, and defer/errdefer cleanup.",
+      "5|PART V|Generics, Comptime & Allocators|Build generic code, run compile-time checks, and manage memory with allocators.",
+      "6|PART VI|Projects, Stdlib, Tooling & C Interop|Organize modules, packages, tests, the LSP, and call C libraries directly.",
+      "7|PART VII|Real Projects & Roadmap|Build a CLI task manager, a log analyzer, and a capstone app, then see what comes next.",
+      "8|PART VIII|Networking, Data, Concurrency & Tooling|Use std.json, TCP/UDP, HTTP, threads, atomics, logging, build.tnc, and cross-compiling.",
+      "9|APPENDICES|Complete Tinoc Reference|Look up every keyword, operator, 39 @ builtins, stdlib module, and CLI flag."
     ] %}
 
-    {% for spec in toc_parts %}
-      {% set pieces = spec | split(pat="|") %}
-      {% set pnum = pieces[0] | int %}
-      {% set pcode = pieces[1] %}
-      {% set ptitle = pieces[2] %}
-      <div class="book-toc-part">
-        <h3><span class="part-num">{{ pcode }}</span> {{ ptitle }}</h3>
-        <ol class="book-toc-list">
-          {% for ch in chapters_sec.pages %}
-            {% if ch.extra.part == pnum %}
-              <li>
-                <a href="{{ ch.permalink }}">
-                  <span class="toc-ch-title">{{ ch.extra.short_label | default(value=ch.title) }}</span>
-                </a>
-              </li>
-            {% endif %}
-          {% endfor %}
-        </ol>
-      </div>
-    {% endfor %}
+    <div class="roadmap-grid">
+      {% for spec in toc_parts %}
+        {% set pieces = spec | split(pat="|") %}
+        {% set pnum = pieces[0] | int %}
+        {% set pcode = pieces[1] %}
+        {% set ptitle = pieces[2] %}
+        {% set pdesc = pieces[3] %}
+        <div class="part-card" id="part-{{ pnum }}">
+          <div class="part-card-head">
+            <span class="part-card-code">{{ pcode }}</span>
+          </div>
+          <h3 class="part-card-title">{{ ptitle }}</h3>
+          <p class="part-card-desc">{{ pdesc }}</p>
+          <ol class="part-card-list">
+            {% for ch in chapters_sec.pages %}
+              {% if ch.extra.part == pnum %}
+                <li>
+                  <a href="{{ ch.permalink }}" data-ch-path="{{ ch.path }}">
+                    <span class="toc-ch-title">{{ ch.extra.short_label | default(value=ch.title) }}</span>
+                    <span class="ch-read-dot" aria-hidden="true"></span>
+                  </a>
+                </li>
+              {% endif %}
+            {% endfor %}
+          </ol>
+        </div>
+      {% endfor %}
+    </div>
   </section>
 
   <footer class="book-colophon">
-    Typeset in <em>Source Serif 4</em>, <em>Space Grotesk</em>, and <em>Cascadia Code</em>. Dual-licensed under Apache-2.0 or MIT.
+    <span>Typeset in Archivo, IBM Plex Sans, and Martian Mono.</span>
+    <span>Dual-licensed under Apache-2.0 or MIT.</span>
   </footer>
 </article>
 {% endblock content %}
