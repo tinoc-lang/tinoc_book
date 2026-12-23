@@ -34,34 +34,34 @@
     <div class="terminal-card" data-terminal-switcher>
       <div class="terminal-head">
         <div class="terminal-tabs" role="tablist" aria-label="Tinoc commands">
-          <button type="button" class="terminal-tab" role="tab" aria-selected="true" data-tab="install-unix">Linux / Termux</button>
-          <button type="button" class="terminal-tab" role="tab" aria-selected="false" data-tab="install-win">Windows</button>
-          <button type="button" class="terminal-tab" role="tab" aria-selected="false" data-tab="run">tinoc run</button>
-          <button type="button" class="terminal-tab" role="tab" aria-selected="false" data-tab="check">tinoc check</button>
+          <button type="button" class="terminal-tab" role="tab" aria-selected="true" data-tab="install-unix">Unix</button>
+          <button type="button" class="terminal-tab" role="tab" aria-selected="false" data-tab="install-win">Win</button>
+          <button type="button" class="terminal-tab" role="tab" aria-selected="false" data-tab="run">run</button>
+          <button type="button" class="terminal-tab" role="tab" aria-selected="false" data-tab="check">check</button>
         </div>
         <button type="button" class="terminal-copy" id="hero-term-copy" aria-label="Copy command">Copy</button>
       </div>
       <div class="terminal-body">
         <pre class="terminal-pane" role="tabpanel" data-pane="install-unix" data-copy="git clone https://github.com/tinoc-lang/tinoc.git &amp;&amp; cd tinoc &amp;&amp; ./install.sh"><code><span class="t-prompt">$</span> git clone https://github.com/tinoc-lang/tinoc.git
 <span class="t-prompt">$</span> cd tinoc &amp;&amp; ./install.sh
-<span class="t-muted"># Works on Linux, macOS, and Android Termux.</span>
-<span class="t-muted"># Includes builtin libtcc for instant JIT runs.</span></code></pre>
+<span class="t-muted"># Linux, macOS, and Android Termux.</span>
+<span class="t-muted"># Includes builtin libtcc JIT.</span></code></pre>
 
         <pre class="terminal-pane" role="tabpanel" data-pane="install-win" data-copy="git clone https://github.com/tinoc-lang/tinoc.git; cd tinoc; .\install.ps1" hidden><code><span class="t-prompt">&gt;</span> git clone https://github.com/tinoc-lang/tinoc.git
 <span class="t-prompt">&gt;</span> cd tinoc; .\install.ps1
-<span class="t-muted"># Installs tinoc and the standard library on Windows.</span></code></pre>
+<span class="t-muted"># Installs tinoc and stdlib on Windows.</span></code></pre>
 
         <pre class="terminal-pane" role="tabpanel" data-pane="run" data-copy="tinoc run code/ch01/01_hello.tnc" hidden><code><span class="t-prompt">$</span> tinoc run code/ch01/01_hello.tnc
-<span class="t-muted">╭─ tinoc[RUN] ─────────────────────────</span>
+<span class="t-muted">╭─ tinoc[RUN] ───────────────────</span>
 <span class="t-muted">│</span> front   9.47 ms
 <span class="t-muted">│</span> cc      2.15 ms &lt;jit&gt;
 <span class="t-ok">╰─ ok     11.62 ms</span>
 Hello, Tinoc!</code></pre>
 
         <pre class="terminal-pane" role="tabpanel" data-pane="check" data-copy="tinoc check src/main.tnc" hidden><code><span class="t-prompt">$</span> tinoc check src/main.tnc
-<span class="t-err">error:</span> type mismatch: expected i32, got []u8
+<span class="t-err">error:</span> expected i32, got []u8
   <span class="t-muted">--&gt; src/main.tnc:4:17</span>
-<span class="t-muted"># Fast front-end check with zero C codegen.</span></code></pre>
+<span class="t-muted"># Fast check with zero C codegen.</span></code></pre>
       </div>
     </div>
   </section>

@@ -114,7 +114,7 @@
     }
   }
 
-  // 4. Code block header bar (filename/language + always-visible offline-safe Copy button)
+  // 4. Code block header bar (smart filename/output/language detection + always-visible Copy button)
   var copyIcon = '<svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="1"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>Copy</span>';
   var checkIcon = '<svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copied</span>';
 
@@ -122,14 +122,18 @@
     if (pre.parentElement && pre.parentElement.classList.contains('code-block')) return;
 
     var codeEl = pre.querySelector('code');
-    var lang = pre.getAttribute('data-lang') || '';
+    var rawText = (codeEl ? codeEl.textContent : pre.textContent) || '';
+    var lang = (pre.getAttribute('data-lang') || '').toLowerCase();
     if (!lang && codeEl) {
       var cls = codeEl.className || '';
       var mLang = cls.match(/language-([a-z0-9_-]+)/i);
-      if (mLang) lang = mLang[1];
+      if (mLang) lang = mLang[1].toLowerCase();
     }
 
     var label = '';
+    var isOutput = false;
+    var isShell = (lang === 'sh' || lang === 'bash' || lang === 'shell' || lang === 'powershell');
+
     var prev = pre.previousElementSibling;
     if (prev && prev.tagName === 'P') {
       var txt = prev.textContent.trim();
@@ -137,24 +141,37 @@
       if (mList) {
         label = txt;
         prev.classList.add('listing-caption-merged');
+      } else if (/^(exact\s+)?(terminal\s+)?output:?$/i.test(txt) || /^expected\s+output:?$/i.test(txt)) {
+        label = 'output';
+        isOutput = true;
       }
     }
 
     if (!label) {
-      if (lang === 'sh' || lang === 'bash' || lang === 'shell' || lang === 'powershell') {
+      if (isShell) {
         label = 'terminal';
+      } else if (/tinoc\[(RUN|BUILD|TEST|CHECK)\]/i.test(rawText) || lang === 'text' || lang === 'plaintext' || lang === 'txt' || lang === 'output') {
+        label = 'output';
+        isOutput = true;
       } else if (lang) {
         label = lang;
+      } else if (/^\s*(\$|tinoc\s)/m.test(rawText)) {
+        label = 'terminal';
+        isShell = true;
+      } else if (/\b(proc|import\s+std|return\s+\d+;)\b/.test(rawText)) {
+        label = 'tinoc';
       } else {
         label = 'code';
       }
     }
 
+    var hasBoxDrawing = /[╭╮╰╯│├┤┬┴┼─]/.test(rawText);
+
     var wrap = document.createElement('div');
     wrap.className = 'code-block';
-    if (lang === 'sh' || lang === 'bash' || lang === 'shell' || lang === 'powershell') {
-      wrap.classList.add('code-block-term');
-    }
+    if (isShell) wrap.classList.add('code-block-term');
+    if (isOutput) wrap.classList.add('code-block-output');
+    if (hasBoxDrawing) wrap.classList.add('code-block-boxdraw');
 
     var head = document.createElement('div');
     head.className = 'code-header';
