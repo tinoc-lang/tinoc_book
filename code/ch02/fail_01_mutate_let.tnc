@@ -1,8 +1,0 @@
-import std.io;
-
-proc main(): i32 {
-    let lives: i32 = 3;
-    lives = 2; // Compile error: cannot assign to immutable 'let' variable
-    io.println(lives);
-    return 0;
-}
