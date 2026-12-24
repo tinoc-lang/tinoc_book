@@ -9,6 +9,11 @@ SRC_DIR = ROOT / "chapters"
 OUT_DIR = ROOT / "pdf" / "generated"
 
 LISTING_RE = re.compile(r"^\*\*Listing\s+[^*]+\*\*\s*$")
+LEAD_TERM_RE = re.compile(
+    r"^\*\*(Exact\s+terminal\s+output|Terminal\s+output|Expected\s+output|Output|Compiler\s+error|Example\s+output|Error\s+output):?\*\*:?\s*$",
+    re.I,
+)
+WEB_NAV_RE = re.compile(r"^\[Previous:[^\]]+\]\([^)]+\)\s*\|\s*\[Next:[^\]]+\]\([^)]+\)\s*$")
 
 
 def strip_frontmatter(text: str) -> tuple[dict[str, str], str]:
@@ -23,6 +28,16 @@ def strip_frontmatter(text: str) -> tuple[dict[str, str], str]:
             k, v = line.split(":", 1)
             meta[k.strip()] = v.strip().strip('"').strip("'")
     return meta, text[end + 5 :].lstrip("\n")
+
+
+def chapter_label_for_stem(stem: str) -> str | None:
+    m_ch = re.match(r"^(\d+)-", stem)
+    if m_ch:
+        return f"ch-{int(m_ch.group(1)):02d}"
+    m_app = re.match(r"^appendix-([a-z])-", stem)
+    if m_app:
+        return f"app-{m_app.group(1)}"
+    return None
 
 
 def split_md_table_row(line: str) -> list[str]:
@@ -60,20 +75,51 @@ def split_md_table_row(line: str) -> list[str]:
     return cells
 
 
-def escape_typst_inline(text: str) -> str:
+def add_code_break_points(code_span: str) -> str:
+    """Allow long unbreakable dotted/slashed inline code spans inside tables to wrap cleanly."""
+    if len(code_span) < 18:
+        return code_span
+    inner = code_span[1:-1]
+    # Insert zero-width space after '.', '/', or '|' when surrounded by non-space
+    inner = re.sub(r"([./|])(?=[A-Za-z0-9_<])", "\\1\u200b", inner)
+    return f"`{inner}`"
+
+
+def escape_typst_inline(text: str, in_table: bool = False) -> str:
     # 1. Protect inline code spans first so markdown transforms never touch code.
     code_spans: list[str] = []
 
     def hold_code(m: re.Match) -> str:
         idx = len(code_spans)
-        code_spans.append(m.group(0))
+        span = m.group(0)
+        if in_table:
+            span = add_code_break_points(span)
+        code_spans.append(span)
         return f"\x00CODE{idx}\x00"
 
     protected = re.sub(r"`[^`]+`", hold_code, text)
 
-    # 2. Convert internal chapter links [Chapter 8](./08-foo.md) -> **Chapter 8** in print PDF.
-    protected = re.sub(r"\*\*\[([^\]]+)\]\(\./[a-z0-9-]+\.md\)\*\*", r"**\1**", protected)
-    protected = re.sub(r"\[([^\]]+)\]\(\./[a-z0-9-]+\.md\)", r"**\1**", protected)
+    # 2. Convert internal chapter links [Chapter 8](./08-foo.md) -> clickable Typst PDF links!
+    int_links: list[str] = []
+
+    def hold_internal_link(m: re.Match) -> str:
+        bold = m.group(1) == "**"
+        label = m.group(2)
+        target_stem = m.group(3)
+        lbl = chapter_label_for_stem(target_stem)
+        idx = len(int_links)
+        if lbl:
+            inner = f"*{label}*" if bold else label
+            int_links.append(f"#link(<{lbl}>)[{inner}]")
+        else:
+            int_links.append(f"*{label}*" if bold else label)
+        return f"\x00ILINK{idx}\x00"
+
+    protected = re.sub(
+        r"(\*\*|)\[([^\]]+)\]\(\./([a-z0-9-]+)\.md(?:#[^)]*)?\)\1",
+        hold_internal_link,
+        protected,
+    )
 
     # 3. Protect external links [Text](https://...) -> #link("https://...")[Text]
     ext_links: list[str] = []
@@ -94,7 +140,6 @@ def escape_typst_inline(text: str) -> str:
     protected = protected.replace("_", "\\_")
 
     # 5. Convert Markdown **bold** -> Typst *bold* and *italic* -> Typst _italic_
-    #    Protect bold spans first so single-* italic pass does not touch them.
     bold_spans: list[str] = []
 
     def hold_bold(m: re.Match) -> str:
@@ -113,6 +158,8 @@ def escape_typst_inline(text: str) -> str:
 
     for idx, b in enumerate(bold_spans):
         protected = protected.replace(f"\x00BOLD{idx}\x00", b)
+    for idx, link_expr in enumerate(int_links):
+        protected = protected.replace(f"\x00ILINK{idx}\x00", link_expr)
     for idx, link_expr in enumerate(ext_links):
         protected = protected.replace(f"\x00LINK{idx}\x00", link_expr)
     for idx, span in enumerate(code_spans):
@@ -122,6 +169,50 @@ def escape_typst_inline(text: str) -> str:
 
 def typst_string(s: str) -> str:
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def wrap_long_output_lines(code_lines: list[str], max_len: int = 86) -> list[str]:
+    """Soft-wrap overly long unbreakable output lines (e.g. compact JSON) so they never overflow ISO B5 margins."""
+    out: list[str] = []
+    for ln in code_lines:
+        if len(ln) <= max_len or " " in ln.strip()[:max_len]:
+            out.append(ln)
+            continue
+        # Hard-wrap compact unspaced tokens cleanly at commas/braces/brackets or max_len
+        cur = ln
+        while len(cur) > max_len:
+            cut = cur.rfind(",", 40, max_len)
+            if cut == -1:
+                cut = cur.rfind("}", 40, max_len)
+            if cut == -1:
+                cut = cur.rfind("/", 40, max_len)
+            if cut == -1:
+                cut = max_len - 1
+            out.append(cur[: cut + 1])
+            cur = "  " + cur[cut + 1 :]
+        out.append(cur)
+    return out
+
+
+def compute_table_columns(header: list[str], body: list[list[str]]) -> str:
+    """Compute proportional fractional column widths based on content length."""
+    cols = len(header)
+    if cols <= 1:
+        return str(cols)
+    weights: list[float] = []
+    for c in range(cols):
+        lens = [len(re.sub(r"[`*]", "", header[c]))]
+        for row in body:
+            if c < len(row):
+                lens.append(len(re.sub(r"[`*]", "", row[c])))
+        # Blend max and average length so short label columns stay tight
+        avg_l = sum(lens) / max(1, len(lens))
+        max_l = max(lens)
+        w = max(8.0, min(60.0, 0.45 * avg_l + 0.55 * max_l))
+        weights.append(round(w, 1))
+    total = sum(weights)
+    fracs = [f"{round(w / total * cols, 2)}fr" for w in weights]
+    return "(" + ", ".join(fracs) + ")"
 
 
 def emit_numbered_run(items: list[tuple[int, str]], out: list[str]) -> None:
@@ -139,12 +230,14 @@ def emit_numbered_run(items: list[tuple[int, str]], out: list[str]) -> None:
         out.append(")")
 
 
-def md_to_typst(md_text: str, title: str) -> str:
+def md_to_typst(md_text: str, title: str, stem: str) -> str:
+    lbl = chapter_label_for_stem(stem)
+    lbl_suffix = f" <{lbl}>" if lbl else ""
     lines = md_text.splitlines()
     out: list[str] = [
-        '#import "../template.typ": code-box, note, pro-tip, watch-out, try-it',
+        '#import "../template.typ": code-box, terminal-box, note, pro-tip, watch-out, try-it',
         "",
-        f"= {escape_typst_inline(title)}",
+        f"= {escape_typst_inline(title)}{lbl_suffix}",
         "",
     ]
     i = 0
@@ -157,8 +250,13 @@ def md_to_typst(md_text: str, title: str) -> str:
             i += 1
             continue
 
+        # Strip web-only Previous/Next navigation lines from print PDF
+        if WEB_NAV_RE.match(line.strip()):
+            i += 1
+            continue
+
         if re.match(r"^\s*---\s*$", line):
-            out.append("#line(length: 100%, stroke: 0.5pt + luma(215))")
+            out.append("#line(length: 100%, stroke: 0.45pt + rgb(\"#C4CBC7\"))")
             out.append("")
             i += 1
             continue
@@ -178,8 +276,37 @@ def md_to_typst(md_text: str, title: str) -> str:
                     code_lines.append(lines[i])
                     i += 1
                 i += 1
+                brk = "true" if len(code_lines) > 28 else "false"
                 out.append(
-                    f"#code-box(title: {typst_string(caption_clean)}, lang: {typst_string(lang)})["
+                    f"#code-box(title: {typst_string(caption_clean)}, lang: {typst_string(lang)}, breakable: {brk})["
+                )
+                out.append(f"```{lang}")
+                out.extend(code_lines)
+                out.append("```")
+                out.append("]")
+                out.append("")
+                continue
+
+        # Bind **Compiler error:** / **Exact terminal output:** directly onto following code block
+        m_term = LEAD_TERM_RE.match(line.strip())
+        if m_term:
+            look = i + 1
+            while look < n and lines[look].strip() == "":
+                look += 1
+            if look < n and lines[look].startswith("```"):
+                label_txt = m_term.group(1).strip()
+                is_err = "error" in label_txt.lower()
+                lang = lines[look][3:].strip().split()[0] if len(lines[look]) > 3 else ""
+                code_lines = []
+                i = look + 1
+                while i < n and not lines[i].startswith("```"):
+                    code_lines.append(lines[i])
+                    i += 1
+                i += 1
+                code_lines = wrap_long_output_lines(code_lines, max_len=86)
+                brk = "true" if len(code_lines) > 26 else "false"
+                out.append(
+                    f"#terminal-box(title: {typst_string(label_txt)}, is-error: {'true' if is_err else 'false'}, breakable: {brk})["
                 )
                 out.append(f"```{lang}")
                 out.extend(code_lines)
@@ -259,6 +386,8 @@ def md_to_typst(md_text: str, title: str) -> str:
                 code_lines.append(lines[i])
                 i += 1
             i += 1
+            if lang in ("text", "plain", "plaintext", "output", ""):
+                code_lines = wrap_long_output_lines(code_lines, max_len=86)
             out.append(f"```{lang}")
             out.extend(code_lines)
             out.append("```")
@@ -273,16 +402,21 @@ def md_to_typst(md_text: str, title: str) -> str:
             if len(rows) >= 2:
                 header = rows[0]
                 body = rows[2:]
-                cols = len(header)
-                out.append(f"#table(columns: {cols},")
+                col_spec = compute_table_columns(header, body)
+                keep_together = len(body) <= 10
+                if keep_together:
+                    out.append("#block(breakable: false, width: 100%)[")
+                out.append(f"#table(columns: {col_spec},")
                 out.append("  table.header(")
                 for cell in header:
-                    out.append(f"    [{escape_typst_inline(cell)}],")
+                    out.append(f"    [{escape_typst_inline(cell, in_table=True)}],")
                 out.append("  ),")
                 for row in body:
                     for cell in row:
-                        out.append(f"  [{escape_typst_inline(cell)}],")
+                        out.append(f"  [{escape_typst_inline(cell, in_table=True)}],")
                 out.append(")")
+                if keep_together:
+                    out.append("]")
                 out.append("")
             continue
 
@@ -331,7 +465,7 @@ def main() -> None:
         raw = md_file.read_text(encoding="utf-8")
         meta, body = strip_frontmatter(raw)
         title = meta.get("title", md_file.stem)
-        typ = md_to_typst(body, title)
+        typ = md_to_typst(body, title, md_file.stem)
         (OUT_DIR / f"{md_file.stem}.typ").write_text(typ, encoding="utf-8")
         count += 1
     print(f"Generated {count} Typst chapter(s) in {OUT_DIR.relative_to(ROOT)}")

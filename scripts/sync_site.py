@@ -110,7 +110,7 @@ def convert_callouts_for_zola(body: str) -> str:
 
 def convert_links_for_zola(body: str) -> str:
     # Convert [Chapter 8](./08-procedures-and-scope.md) -> [Chapter 8](/chapters/08-procedures-and-scope/)
-    return re.sub(r"\]\(\./([a-z0-9-]+)\.md\)", r"](/chapters/\1/)", body)
+    return re.sub(r"\]\(\./([a-z0-9-]+)\.md(#[^)]+)?\)", r"](/chapters/\1/\2)", body)
 
 
 def main() -> None:
