@@ -1,3 +1,11 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tinoc-lang/tinoc/main/assets/svg/tinoc-banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/tinoc-lang/tinoc/main/assets/svg/tinoc-banner-light.svg">
+    <img alt="Tinoc — Procedural Systems Language" src="https://raw.githubusercontent.com/tinoc-lang/tinoc/main/assets/svg/tinoc-banner-dark.svg" width="100%">
+  </picture>
+</p>
+
 # The Tinoc Programming Book
 
 A hands-on book for learning **Tinoc** (`beta-v1.0-p1` -> `v1.0-p1`), written for both complete beginners and experienced programmers.

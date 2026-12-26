@@ -7,13 +7,18 @@
   <meta name="description" content="{% block description %}{{ config.description }}{% endblock %}">
   <meta name="theme-color" id="theme-color-meta" content="#fbfcfb">
   <link rel="icon" type="image/svg+xml" href="{{ get_url(path='favicon.svg') }}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ get_url(path='favicon-32.png') }}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{{ get_url(path='favicon-16.png') }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ get_url(path='apple-touch-icon.png') }}">
   {% if page %}<link rel="canonical" href="{{ page.permalink }}">{% else %}<link rel="canonical" href="{{ config.base_url }}">{% endif %}
   <meta property="og:site_name" content="{{ config.title }}">
   <meta property="og:type" content="{% if page %}article{% else %}website{% endif %}">
   <meta property="og:title" content="{% if page %}{{ page.title }} · {{ config.title }}{% else %}{{ config.title }}{% endif %}">
   <meta property="og:description" content="{% if page %}{{ page.description | default(value=config.description) }}{% else %}{{ config.description }}{% endif %}">
   <meta property="og:url" content="{% if page %}{{ page.permalink }}{% else %}{{ config.base_url }}{% endif %}">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="{{ get_url(path='og-card.png') }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{ get_url(path='og-card.png') }}">
   <meta name="twitter:title" content="{% if page %}{{ page.title }} · {{ config.title }}{% else %}{{ config.title }}{% endif %}">
   <meta name="twitter:description" content="{% if page %}{{ page.description | default(value=config.description) }}{% else %}{{ config.description }}{% endif %}">
   <link rel="preload" href="{{ get_url(path='fonts/ibm-plex-sans-latin-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
