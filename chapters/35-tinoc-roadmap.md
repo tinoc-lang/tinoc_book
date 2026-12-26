@@ -1,9 +1,9 @@
 ---
-title: "35. The Tinoc Roadmap (p1, p2, p3 and DDPP)"
-description: "Understand Tinoc's three-phase evolution: Phase 1 (C + PP), Phase 2 (self-hosted + expanded std), and Phase 3 (self-hosted + DDPP)."
+title: "35. The Tinoc Roadmap (p1/p2 PP and Planned p3 DDPP)"
+description: "Understand Tinoc's three-phase evolution: Phase 1 (C + PP), Phase 2 (self-hosted + PP + expanded std), and Phase 3 (planned self-hosted + DDPP)."
 ---
 
-# Chapter 35: The Tinoc Roadmap (`p1`, `p2`, `p3`, and DDPP)
+# Chapter 35: The Tinoc Roadmap (`p1`/`p2` PP and Planned `p3` DDPP)
 
 Everything you learned in Chapters 1–34—plus the networking, JSON, crypto, concurrency, logging, build-script, and cross-compilation chapters in Part VIII ([Chapters 36–43](./36-encodings-and-crypto.md))—targets **`beta-v1.0-p1`** (`-> v1.0-p1`), which is **Phase 1** of Tinoc's long-term design.
 
@@ -14,8 +14,8 @@ Understanding all three phases helps you write clean, forward-compatible Tinoc c
 | Phase | Version Line | Compiler Implementation | Core Focus |
 | :--- | :--- | :--- | :--- |
 | **Phase 1 (`p1`)** | `beta-v1.0-p1` -> `v1.0-p1` | Written in C (zero external deps, C11/C23 output + builtin `libtcc`) | **PP (Procedural Programming):** explicit memory, generics, comptime, allocators, C interop, `std.net`/`std.http`/`std.json`/`std.crypto`/`std.encoding`/`std.sync`/`std.log`, `build.tnc`, workspaces, SHA-256 `tinoc.lock`, and `tinoc target` cross-compilation |
-| **Phase 2 (`p2`)** | `v2.0-p2` | **Self-hosted** (compiler rewritten in Tinoc itself) | Bootstrap independence, faster compiler internals using Tinoc's own `Arena`/`StrPool`/`Vec`, native TLS/async I/O, and deeper optimizer passes |
-| **Phase 3 (`p3`)** | `v3.0-p3` | Self-hosted Tinoc compiler | **DDPP (Data-Driven Procedural Programming):** first-class data-oriented layout tools (such as built-in Struct-of-Arrays / SoA tables, batch pipelines, and cache-friendly transformations) built directly into the language |
+| **Phase 2 (`p2`)** | `v2.0-p2` | **Self-hosted** (compiler rewritten in Tinoc itself) | **PP (Procedural Programming):** bootstrap independence, faster compiler internals using Tinoc's own `Arena`/`StrPool`/`Vec`, native TLS/async I/O, and deeper optimizer passes |
+| **Phase 3 (`p3`)** | `v3.0-p3` (planned) | Self-hosted Tinoc compiler | **Planned — DDPP (Data-Driven Procedural Programming):** first-class data-oriented layout tools (such as built-in Struct-of-Arrays / SoA tables, batch pipelines, and cache-friendly transformations) built directly into the language |
 
 ### Phase 1 (`p1`): Solid Procedural Foundations (Today)
 
@@ -24,26 +24,26 @@ Phase 1 proves the core language and toolchain in real-world code:
 - **Single-binary toolchain:** compiler, formatter, test runner, LSP, and `tinoc.tncc` package manager all ship in one small executable.
 - **Direct C11/C23 interop:** any C library works directly, and `tinoc emit` keeps Tinoc portable across Linux, macOS, Windows, and Termux.
 
-### Phase 2 (`p2`): Self-Hosting and Bigger `std`
+### Phase 2 (`p2`): Self-Hosting, Bigger `std`, and Mature PP
 
-Once `v1.0-p1` is stable, Phase 2 rewrites the Tinoc compiler in Tinoc itself. Self-hosting is the best real-world test: the compiler becomes its own biggest codebase, which helps us improve error messages, compile speed, and the standard library.
+Once `v1.0-p1` is stable, Phase 2 stays a **Procedural Programming (PP)** language while rewriting the Tinoc compiler in Tinoc itself. Self-hosting is the best real-world test: the compiler becomes its own biggest codebase, which helps us improve error messages, compile speed, and the standard library.
 
-### Phase 3 (`p3`): Data-Driven Procedural Programming (DDPP)
+### Phase 3 (`p3`, Planned): Data-Driven Procedural Programming (DDPP)
 
 Traditional object-oriented languages group cold metadata and hot numeric fields together inside heap-allocated objects (Array-of-Structs, or **AoS**), causing CPU cache misses when iterating thousands of items.
 
-**Data-Driven Procedural Programming (DDPP)** flips the design around the data:
+Planned for `p3`, **Data-Driven Procedural Programming (DDPP)** will flip the design around the data:
 - Keep data plain, contiguous, and separated by access pattern (**Struct-of-Arrays**, or **SoA**).
 - Write small, focused procedures that transform whole slices of data in tight, cache-friendly loops.
 - Manage lifetimes in bulk with `Arena`, `PoolAllocator`, and explicit `Allocator` injection.
 
-## Writing Data-Driven Tinoc Today (AoS vs. SoA)
+## Writing Cache-Friendly SoA in Procedural Tinoc Today (AoS vs. SoA)
 
-You do not have to wait for `p3` to get the speed and clarity of data-driven design! Even in `beta-v1.0-p1`, Tinoc's `Arena` and contiguous `[]mut T` slices make **Struct-of-Arrays (SoA)** natural and fast.
+Tinoc is not yet a DDPP language—`p1` and `p2` are **Procedural Programming (PP)**, and DDPP arrives in `p3`—but you can still apply cache-friendly layout habits manually in today's procedural Tinoc! Even in `beta-v1.0-p1`, Tinoc's `Arena` and contiguous `[]mut T` slices make writing **Struct-of-Arrays (SoA)** by hand natural and fast.
 
 In Listing 35.1, `ParticleAoS` packs hot physics fields (`x`, `y`, `vx`, `vy`) next to cold metadata (`owner_id`, `flags`), making each struct 40 bytes. `ParticlesSoA` stores each hot field in its own tight contiguous slice so the physics loop streams only the bytes it actually touches.
 
-**Listing 35.1: Data-Driven AoS vs. SoA in `beta-v1.0-p1` (`code/ch35/01_data_driven_soa.tnc`)**
+**Listing 35.1: Manual AoS vs. SoA in Procedural `beta-v1.0-p1` (`code/ch35/01_data_driven_soa.tnc`)**
 
 ```tinoc
 import std {

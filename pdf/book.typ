@@ -124,7 +124,7 @@
 #part-page(
   "VII",
   "Real Projects and the Tinoc Roadmap",
-  "CLI Task Manager, Fast Text and Log Analyzer, Capstone Project (engine, zero-leak tests, shipping), and the p1/p2/p3 + DDPP Roadmap.",
+  "CLI Task Manager, Fast Text and Log Analyzer, Capstone Project (engine, zero-leak tests, shipping), and the p1/p2 (PP) and planned p3 (DDPP) Roadmap.",
   chapters: (
     link(<ch-31>)[31. Mini-Project 1: CLI Task Manager],
     link(<ch-32>)[32. Mini-Project 2: Log Analyzer],
